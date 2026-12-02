@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="32044-local-20261202-133042">
+<title>PR #32044 campr</title>
+<meta property="og:title" content="PR #32044: CAM: Generalize the asset manager to multiple stores">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/32044">FreeCAD PR #32044</a><span>1 review</span></div>
+<h1>CAM: Generalize the asset manager to multiple stores</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-02 13:40</span><span>Review 1 · head 86d1768 · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="32044-local-20261202-133042" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-02 13:40 · PR head 86d176883fc · main 8f24c2f2d06 · requested by @Connor9220</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2240 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>PR: deleting 5mm Endmill in the Toolbit Selector and removing the Default library in the Library Editor; both are listed again right away (stock copies from the builtin store).</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Toolbit Selector, All Tools</span><span class="det">Default stores (local, builtin). 5mm Endmill is in the user&#x27;s own tool folder.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="5.65"><span class="t">0:05</span><span><span class="cap">Delete 5mm Endmill (confirmed Yes)</span><span class="det">Its file is removed from the user&#x27;s tool folder.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="11.15"><span class="t">0:11</span><span><span class="cap">5mm Endmill is still listed</span><span class="det">The stock copy from the builtin store now shows instead, and without the new [builtin] badge. On main it is gone.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="15.65"><span class="t">0:15</span><span><span class="cap">Library Editor: Default and MyShop</span><span class="det">Default is selected.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="20.65"><span class="t">0:20</span><span><span class="cap">Remove the Default library (confirmed Yes)</span><span class="det">Default.fctl is deleted from the user&#x27;s folder, but the stock Default library is listed again. On main it is gone.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="25.69"><span class="t">0:25</span><span><span class="cap">Done</span><span class="det"></span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/delete_after.png"><img src="1/delete_after.png" alt="PR, same view after deleting 5mm Endmill: its local file is gone, but the stock copy is listed again, with no store badge."></a><figcaption>PR, same view after deleting 5mm Endmill: its local file is gone, but the stock copy is listed again, with no store badge.</figcaption></figure><figure class="shot"><a href="1/delete_before.png"><img src="1/delete_before.png" alt="PR, Toolbit Selector, All Tools, search &#x27;Endmill&#x27;: 5mm Endmill before the delete."></a><figcaption>PR, Toolbit Selector, All Tools, search &#x27;Endmill&#x27;: 5mm Endmill before the delete.</figcaption></figure><figure class="shot"><a href="1/editor_default_after_remove.png"><img src="1/editor_default_after_remove.png" alt="PR, Library Editor after removing the Default library: Default.fctl is gone from the user folder, but the stock Default library is still listed and selectable."></a><figcaption>PR, Library Editor after removing the Default library: Default.fctl is gone from the user folder, but the stock Default library is still listed and selectable.</figcaption></figure><figure class="shot"><a href="1/no_badges_selector.png"><img src="1/no_badges_selector.png" alt="PR, Toolbit Selector with stores local, team, builtin: &#x27;Team 3mm Endmill&#x27; (team store) and &#x27;5mm Drill&#x27; (builtin only) show no store badge."></a><figcaption>PR, Toolbit Selector with stores local, team, builtin: &#x27;Team 3mm Endmill&#x27; (team store) and &#x27;5mm Drill&#x27; (builtin only) show no store badge.</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li><strong>Deleted tools and libraries come back.</strong> The tool browsers now list the builtin store too, but deleting a tool bit or a library only removes the user's own copy, so the stock copy shows up again right away. Stock tools or the Default library that a user deleted earlier also come back after updating. On main, deletes stick.</li>
+<li><strong>The new store badges never appear.</strong> The Toolbit Selector and Library Editor show no badge, not even for tools from an extra store or tools that exist only in the builtin store.</li>
+<li><strong>One store that can't be read breaks the Toolbit Selector.</strong> If a registered store (e.g. an offline team server) fails to list, the selector can't open at all. Single-tool lookups skip that store, but listings don't.</li>
+<li><strong>Closed tool browsers stay subscribed.</strong> Each time the Toolbit Selector is opened and closed, it leaves a hidden browser behind that still refreshes (re-reads every tool) on every later tool save.</li>
+</ul>
+<p>No toolpath changes: this PR only touches the tool asset manager and the tool browsers.</p>
+<h2>What I checked</h2>
+<ul>
+<li>Read the PR text, the four commits and the full diff, and ran <code>/code-review medium 32044</code> (10 candidate findings). Four are reproduced below, two are listed as code-only, and four are dropped: one is a duplicate, and three are efficiency notes, not defects.</li>
+<li>A/B main (8f24c2f2d06) vs the PR with <code>cam-ab</code>, headless, with the &quot;local&quot; store pointed at a fresh temporary folder seeded from builtin.</li>
+<li>GUI on the PR build (off-screen test display): Toolbit Selector (<code>ToolBitLibraryDock</code>) and Library Editor, opened without the modal <code>exec_()</code> so they could be driven and grabbed. For these tests the &quot;local&quot; store pointed at a throwaway folder, and the extra stores were in-memory <code>MemoryStore</code>s. The real tool folder was never written. All patched state was restored afterwards.</li>
+<li>Unit tests: full CAM suite, <code>Ran 2240 tests ... OK (skipped=11, expected failures=4)</code>. The new tests in TestPathToolAssetManager.py and TestUpdateDocumentTools.py cover multi-store listing and deduplication, the write store, observers and <code>resolve_library_source</code> through the search order. They test the manager API, not the browser paths where the findings below are.</li>
+<li>Old files: no document or file-format change. Existing tool folders are what change behavior (see finding 1).</li>
+</ul>
+<h2>Findings</h2>
+<h3>1. Deleted tool bits and libraries come back (stock copy from builtin)</h3>
+<p>On main, the Toolbit Selector's &quot;All Tools&quot;, the Library Editor's &quot;All Toolbits&quot; and the library lists read only the user's &quot;local&quot; store (the base <code>AssetManager</code> defaults were <code>&quot;local&quot;</code>; <code>CamAssetManager</code> only overrode <code>get</code>/<code>get_or_none</code>). With this PR, <code>fetch()</code> and <code>list_assets()</code> default to the search order <code>local,builtin</code>. But <code>delete()</code> still only deletes from the write store <code>local</code>. So when you delete a tool bit or library that also ships with FreeCAD, the builtin copy takes its place at once. Deleting it again does nothing, because <code>FileStore.delete</code> of a missing file does not raise.</p>
+<p>The same applies to existing setups: stock tools or a Default library that a user deleted on an older FreeCAD reappear after updating. This contradicts &quot;Default behavior with no additional stores registered is unchanged&quot; in the PR text.</p>
+<p><code>cam-ab</code> probe, same calls as the editor's library list (<code>fetch(&quot;toolbitlibrary&quot;)</code>), the editor's Remove Library (<code>delete(library_uri)</code>), &quot;All Tools&quot; (<code>fetch(&quot;toolbit&quot;)</code>) and the browser's delete (<code>delete(toolbit_uri)</code>):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>libraries after removing Default (MyShop kept)</td>
+<td>MyShop</td>
+<td><strong>Default</strong>, MyShop</td>
+</tr>
+<tr>
+<td>5mm_Endmill listed after delete</td>
+<td>no</td>
+<td><strong>yes</strong></td>
+</tr>
+<tr>
+<td>tool bits in All Tools (17 before)</td>
+<td>16</td>
+<td><strong>17</strong></td>
+</tr>
+<tr>
+<td>local <code>5mm_Endmill.fctb</code> after delete</td>
+<td>gone</td>
+<td>gone</td>
+</tr>
+</tbody>
+</table>
+<p>GUI: the same on the PR build. 5mm Endmill is still listed in the Toolbit Selector after Delete + Yes (<code>delete_after.png</code>). The Default library is still listed and selectable in the Library Editor after Remove + Yes (<code>editor_default_after_remove.png</code>, <code>demo.mp4</code>).</p>
+<p>Repro:</p>
+<ol>
+<li>Library Editor with Default plus one more library. Select Default, press Remove Library, then Yes.</li>
+<li>Default is still in the list (main: gone).</li>
+<li>Toolbit Selector, All Tools: select 5mm Endmill, press Delete, then Yes. It is still listed (main: gone).</li>
+</ol>
+<p>Code: <code>library/ui/browser.py:240</code> and <code>:662</code>, <code>library/ui/editor.py:305</code> (lists now span the search order), and <code>library/ui/editor.py:420</code>, <code>toolbit/ui/browser.py:520</code> (delete only touches the write store).</p>
+<h3>2. Store badges are never shown</h3>
+<p><code>_refresh_store_attribution()</code> runs only in <code>ToolBitBrowserWidget.refresh()</code>. <code>LibraryBrowserWidget</code> overrides <code>refresh()</code> and <code>_reload_assets_from_library()</code> and never calls it, so <code>_store_by_id</code> stays empty and <code>_store_badge_for()</code> always returns None. <code>LibraryBrowserWidget</code> and <code>LibraryBrowserWithCombo</code> are the only browsers in use (Library Editor, Toolbit Selector), so the badge feature never runs.</p>
+<p>Tested with search order <code>local, team, builtin</code>: a &quot;Team 3mm Endmill&quot; in an extra <code>team</code> store and a 5mm Drill that exists only in builtin. <code>list_assets_attributed</code> attributes them correctly (<code>team</code>, <code>builtin</code>). In the Toolbit Selector, <code>_store_by_id</code> has 0 entries and every row's <code>store_badge</code> is empty (<code>no_badges_selector.png</code>).</p>
+<p>Repro:</p>
+<ol>
+<li>Register a second store and put it in the search order between local and builtin, holding one tool bit.</li>
+<li>Open the Toolbit Selector, All Tools. That tool shows no <code>[team]</code> badge, and builtin-only tools show no <code>[builtin]</code> badge.</li>
+</ol>
+<h3>3. A store that fails to list breaks the Toolbit Selector</h3>
+<p><code>list_assets_attributed_async</code> (<code>assets/manager.py:915</code>) awaits each store's <code>list_assets()</code> with no error handling. Unregistered stores are skipped, but a registered store that raises (an addon remote store that is offline) aborts the whole listing. <code>get()</code> and <code>exists()</code> skip a failing store and go on, so lookups survive but every listing fails.</p>
+<p>Tested with a registered store whose <code>list_assets</code> raises <code>ConnectionError(&quot;server offline&quot;)</code>, order <code>local, team2, builtin</code>:</p>
+<ul>
+<li><code>get(&quot;toolbit://3.175mm_Endmill&quot;)</code> works.</li>
+<li><code>fetch(&quot;toolbitlibrary&quot;)</code> and <code>fetch(&quot;toolbit&quot;)</code> raise.</li>
+<li><code>ToolBitLibraryDock()</code> raises during construction: dock.py:69 → <code>LibraryBrowserWithCombo.__init__</code> → <code>refresh()</code> (library/ui/browser.py:662) → <code>fetch</code> → manager.py:915. The selector does not open.</li>
+</ul>
+<p>Repro:</p>
+<ol>
+<li>Register an addon store whose listing fails (server unreachable) and add it to the search order.</li>
+<li>Open the Toolbit Selector: it raises instead of opening, with no tools from local or builtin either.</li>
+</ol>
+<h3>4. Closed tool browsers stay subscribed and keep refreshing</h3>
+<p><code>_subscribe_to_asset_changes()</code> (<code>toolbit/ui/browser.py</code>, around line 150) registers an observer closure that captures <code>self</code>. The process-wide <code>cam_assets</code> holds it, so the widget is never released. The <code>destroyed</code> signal never fires, the observer is never removed, and the code comment (&quot;captures the manager and the callback, not the widget&quot;) is wrong.</p>
+<p>Tested: open the Toolbit Selector, press Close, drop all references, run <code>gc.collect()</code>, three times. The observer count goes up by 3 and all three widgets are still valid C++ objects. After six opens, a single <code>add_raw</code> of one tool bit called <code>LibraryBrowserWithCombo.refresh()</code> six times on hidden, closed browsers. Each refresh re-fetches every library and tool. On main there are no observers.</p>
+<p>Repro:</p>
+<ol>
+<li>Open and close the Toolbit Selector a few times.</li>
+<li>Save any tool bit (e.g. edit one in the Library Editor). Every closed selector re-reads all tools in the background. This grows for the whole session.</li>
+</ol>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>toolbit/ui/browser.py:506-536</code>: deleting a tool bit now strips it from libraries found through the whole search order and saves them with <code>add()</code> into the write store. A builtin or addon library that contains the bit gets copied into &quot;local&quot;, even when the file delete removed nothing.</li>
+<li><code>camassets.py:975</code>: <code>ensure_assets_initialized()</code> now seeds the write store instead of &quot;local&quot;. With AssetStoreWriteStore set to an addon store, changing the CAM asset folder no longer seeds the new local folder. If that store is not registered yet, <code>add_file</code> raises inside the preference observer (<code>_on_asset_path_changed</code>). Not reproduced: this needs a non-default preference, and there is no UI for it yet.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>The Toolbit Selector's All Tools, the Library Editor's All Toolbits and both library lists now include the builtin store's tool bits and libraries (main: local only), so stock items a user deleted come back. The PR says default behavior is unchanged. (tested, finding 1)</li>
+<li>Deleting a tool bit now searches and edits libraries from every store in the search order, builtin included, not just local libraries. (not tested)</li>
+<li>Loading a tool library: the per-tool &quot;FCTL DEEP_DESERIALIZE&quot; / &quot;FCTL EXTERNAL&quot; info messages in the Report view are now debug level, and the extra diagnostics after a failed tool lookup are removed. (not tested)</li>
+<li>Shape selector: shapes now come from the search order. Nothing visible changes (one combined list as before), but every builtin shape file is loaded twice, and the new comment about keeping shadowed stock shapes visible doesn't match the code. (not tested)</li>
+</ul>
+<h2>Included from #32043</h2>
+<p>Context only: #32043 (test hygiene) has merged, and this branch is rebased on main. Its changes are not in this diff.</p>
+<h2>Issues</h2>
+<p>None referenced.</p>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>

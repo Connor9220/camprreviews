@@ -1,5 +1,15 @@
 [
  {
+  "pr": 32044,
+  "run": 1,
+  "job": "32044-local-20261202-133042",
+  "title": "CAM: Generalize the asset manager to multiple stores",
+  "date": "2026-12-02 13:40",
+  "requester": "Connor9220",
+  "poster": true,
+  "head": "86d176883fc"
+ },
+ {
   "pr": 34606,
   "run": 1,
   "job": "34606-session-20261202-003651",
