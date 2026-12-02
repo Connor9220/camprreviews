@@ -66,42 +66,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: toolpath binary storage and tool vector.</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-02 00:36</span><span>Review 1 · requested by @Connor9220</span></a></li></ol></nav>
-<section class="review" id="review-1" data-job="34606-session-20261202-003651" data-state="draft">
+<section class="review" id="review-1" data-job="34606-session-20261202-003651" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 1</span><span class="meta">2026-12-02 00:36 · PR head  · main b2f7b0e94bd · requested by @Connor9220</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Saving and reopening a document changes the posted G-code. Values come back one bit low, so a coordinate can post one digit lower.</li>
-<li>The message for an unreadable line in an old file prints <code>%s: %d</code> instead of the file name and count.</li>
-<li><code>addAnnotations()</code> with a large integer raises a <code>SystemError</code>.</li>
-</ul>
-<p>Everything else checked out: old files read back the same commands as on main, annotations and the tool axis survive a save, and the full CAM suite passes (2257 OK). With 408k commands, save went from 0.75 s to 0.08 s, open from 0.27 s to 0.05 s, and the file from 5.5 MB to 2.4 MB.</p>
-<p><strong>Saving changes the posted G-code</strong>
-<code>Reader::column()</code> rebuilds each value as <code>q * Resolution</code>. 1e-6 is not exact in binary, so about 30% of values come back one bit low (0.1 reads back as 0.09999999999999999). <code>static_cast&lt;double&gt;(q) / Scale</code> gives the same double as reading the decimal text.</p>
-<ol>
-<li>Open pocket-island-variants.FCStd (metric), post with linuxcnc.</li>
-<li>Save, reopen, post again.</li>
-<li>8 lines changed, e.g. <code>X28.578</code> became <code>X28.577</code>. On main, nothing changes.</li>
-</ol>
-<p><strong>Unreadable line message</strong>
-<code>Base::Console().error()</code> in <code>Toolpath::RestoreDocFile</code> takes <code>{}</code> placeholders, not <code>%s</code>/<code>%d</code>.</p>
-<ol>
-<li>Add the line <code>G1 Xabc</code> to the <code>.nc</code> file inside a document saved by main.</li>
-<li>Open it: the Report view shows <code>%s: %d line(s) of the stored toolpath ...</code>.</li>
-</ol>
-<p><strong>Large integer annotation</strong>
-<code>addAnnotationsFromDict</code> doesn't check <code>PyLong_AsLong</code> for overflow: <code>Path.Path().addAnnotations({&quot;k&quot;: 2**70})</code> raises <code>SystemError: ... returned a result with an exception set</code>.</p>
-<p><strong>From the code (minor)</strong></p>
-<ul>
-<li>A tool axis is quantized per component and not normalized again on read; <code>Vector(1,1,1)</code> comes back with length 0.9999995.</li>
-</ul>
-<p><strong>Not in the PR description</strong></p>
-<ul>
-<li>Fixes #34607 (<code>&quot;; &quot;</code> inside a comment), only named in the commit message. Tested, fixed.</li>
-<li>A line of an old file that can't be read is kept as a comment instead of ending the toolpath there. Tested.</li>
-</ul>
-</div></section>
+
 <p class="tests">CAM unit tests with the PR applied: <code>no verdict</code></p>
 
 
