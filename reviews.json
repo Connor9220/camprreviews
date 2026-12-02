@@ -1,5 +1,15 @@
 [
  {
+  "pr": 34606,
+  "run": 1,
+  "job": "34606-session-20261202-003651",
+  "title": "CAM: toolpath binary storage and tool vector.",
+  "date": "2026-12-02 00:36",
+  "requester": "Connor9220",
+  "poster": false,
+  "head": ""
+ },
+ {
   "pr": 34536,
   "run": 1,
   "job": "34536-7048989483-r1",
