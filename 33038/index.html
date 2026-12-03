@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="33038-5883937972">
+<meta name="campr-job" content="33038-rereview-20261203-163503">
 <title>PR #33038 campr</title>
-<meta property="og:title" content="PR #33038: CAM: Refactor HandleMultipleFeatures">
-<meta property="og:image" content="1/poster.jpg">
+<meta property="og:title" content="PR #33038: CAM: HandleMultipleFeatures">
+<meta property="og:image" content="2/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -62,12 +62,166 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33038">FreeCAD PR #33038</a><span>1 review</span></div>
-<h1>CAM: Refactor HandleMultipleFeatures</h1>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33038">FreeCAD PR #33038</a><span>2 reviews</span></div>
+<h1>CAM: HandleMultipleFeatures</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-09-29 01:16</span><span>Review 1 · head 309a474 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-1" data-job="33038-5883937972">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-03 17:35</span><span>Review 2 · head 50ebeae · requested by @Connor9220</span></a></li><li><a href="#review-1"><span class="t">2026-09-29 01:16</span><span>Review 1 · head 309a474 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-2" data-job="33038-rereview-20261203-163503" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 2</span><span class="meta">2026-12-03 17:35 · PR head 50ebeae115c · main 861ec1574c1 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>All four problems from the first review are fixed: 3D Pocket paths are unchanged, the Setup Sheet entries work, the Profile default is applied, and old files gain the setting.</li>
+<li>Collectively on Pocket Shape works. Default paths match main on all test files.</li>
+<li>One small issue: under Collectively the Sorting box stays enabled but does nothing.</li>
+</ul>
+<p><strong>Sorting has no effect under Collectively but stays enabled</strong>
+Area skips sorting for Collectively, but the pocket and Profile panels leave Sorting enabled, so a Manual order is silently ignored.</p>
+<ol>
+<li>Pocket Shape on two pocket floors, Collectively.</li>
+<li>Set Sorting = Manual and reorder the base faces.</li>
+<li>The G-code does not change.</li>
+</ol>
+<p><strong>From the code (not reproduced)</strong></p>
+<ul>
+<li>Area.py 482/507: plain attribute access instead of getattr, so an add-on Area op without these properties would raise AttributeError. All in-tree ops have both.</li>
+<li>Area.py 508: excluding the 3D Pocket by module name means a subclass in another module would be merged twice.</li>
+</ul>
+<p><strong>Not in the PR description</strong></p>
+<ul>
+<li>The Profile task panel also gets the box (tested).</li>
+<li>Profile: &quot;Use longest edge&quot; is greyed out under Collectively (tested).</li>
+<li>The legacy Mill Face op gains the property and box. It has no effect, and it defaults to Collectively when scripted but Individually when restored (tested, panel not opened).</li>
+<li>Pocket Shape and Mill Face ops in old files gain it as Individually, paths unchanged (tested).</li>
+<li>Pocket.py SPDX and lint refactors; output unchanged (tested).</li>
+</ul>
+</div></section><section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Prior findings (review 1, head 309a4744256): existing 3D Pocket jobs with base geometry on two model objects changed by themselves (+350 mm rapids); Setup Sheet 3D Pocket HandleMultipleFeatures row blank and throws (enum assigned as tuple); Profile entry gone so a stored Profile default is ignored; ops in saved files never get the new property. Check each is fixed, plus old-file migration.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2259 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-2" src="2/demo.mp4" controls preload="metadata" playsinline poster="2/poster.jpg"></video><figcaption>Pocket Shape on two pockets: Individually vs Collectively, switching the new task panel box, and Sorting = Manual having no effect under Collectively</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-2" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Pocket Shape, two pockets, Individually (default)</span><span class="det">Finishes the rectangular pocket at every level, then moves once to the round pocket</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="4.27"><span class="t">0:04</span><span><span class="cap">Same op with Collectively</span><span class="det">One level across both pockets, then the next level: a red rapid crosses between pockets at every step down</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="8.29"><span class="t">0:08</span><span><span class="cap">Open the task panel: the new &#x27;Handle multiple features&#x27; box</span><span class="det">Shows Collectively for this op</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="17.77"><span class="t">0:17</span><span><span class="cap">Switched to Individually in the panel and applied</span><span class="det">The path goes back to one pocket at a time (single crossing rapid)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="22.27"><span class="t">0:22</span><span><span class="cap">Back to Collectively, then Sorting = Manual</span><span class="det">Sorting stays enabled, but under Collectively it has no effect on the path</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="32.77"><span class="t">0:32</span><span><span class="cap">Close the panel with OK</span><span class="det">Pocket Shape keeps Collectively</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="2/panel_pocketshape.png"><img src="2/panel_pocketshape.png" alt="Pocket Shape task panel with the new Handle multiple features box (Sorting stays enabled next to it)"></a><figcaption>Pocket Shape task panel with the new Handle multiple features box (Sorting stays enabled next to it)</figcaption></figure><figure class="shot"><a href="2/panel_profile.png"><img src="2/panel_profile.png" alt="Profile task panel with the new box set to Collectively: Use longest edge is greyed out, Sorting is not"></a><figcaption>Profile task panel with the new box set to Collectively: Use longest edge is greyed out, Sorting is not</figcaption></figure><figure class="shot"><a href="2/pr_collectively.png"><img src="2/pr_collectively.png" alt="Same op, Collectively: each depth level is cut in both pockets, with a rapid between pockets at every level"></a><figcaption>Same op, Collectively: each depth level is cut in both pockets, with a rapid between pockets at every level</figcaption></figure><figure class="shot"><a href="2/pr_individually.png"><img src="2/pr_individually.png" alt="Pocket Shape, Individually (default): the rectangular pocket is finished, then one rapid to the round pocket"></a><figcaption>Pocket Shape, Individually (default): the rectangular pocket is finished, then one rapid to the round pocket</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li>All four problems from the first review are fixed. Existing 3D Pocket jobs keep their toolpaths, the Setup Sheet entries work, a stored Profile default is applied again, and older files gain the new setting.</li>
+<li>The new Collectively option on Pocket Shape works: two pockets are cut one depth level at a time across both. Default settings give the same toolpaths as main on every test file.</li>
+<li>One small problem: with Collectively selected, the Sorting box stays enabled but no longer does anything.</li>
+</ul>
+<p>Re-review of PR head <code>50ebeae1150</code> (3 commits), applied on main <code>861ec1574c1</code>. Unit tests: <code>TestCAMApp</code> ran 2259 tests, <strong>OK</strong> (skipped=11, expected failures=4).</p>
+<h2>What changed since the first review</h2>
+<p>The PR was reworked. <code>HandleMultipleFeatures</code> now lives on the shared pocket base (<code>PocketBase</code>), so it covers Pocket Shape, 3D Pocket and the legacy Mill Face. Profile keeps its own property. In <code>Area.opExecute</code>, the step that merges features is now on for every Area op except the 3D Pocket, instead of for Profile only. Both task panels (pocket and Profile) get a &quot;Handle multiple features&quot; box.</p>
+<h2>Prior findings, re-checked</h2>
+<table>
+<thead>
+<tr>
+<th>Prior finding (head 309a4744256)</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 3D Pocket with base geometry on two model objects changes by itself (+350 mm of rapids)</td>
+<td><strong>Fixed.</strong> A job with two models and a 3D Pocket on both floors gives the same result on main and the PR: 78 moves, 153.15 mm rapid, 358.41 mm feed, same first cut. The 3D Pocket is excluded from the generic merge.</td>
+</tr>
+<tr>
+<td>Setup Sheet: the 3D Pocket entry is blank and its dropdown throws (enum assigned as a tuple)</td>
+<td><strong>Fixed.</strong> In the GUI, the Setup Sheet prototypes for MillFace, Pocket3D, Pocket Shape, Profile, Surface, Waterline and PlanarSurface all show &quot;an Enumeration&quot; with <code>[Collectively, Individually]</code>. No exception.</td>
+</tr>
+<tr>
+<td>Profile entry missing, so a stored Profile default is ignored</td>
+<td><strong>Fixed.</strong> I stored Setup Sheet defaults (Pocket Shape = Collectively, Profile = Collectively, MillFace = Individually, Pocket3D = Individually) and created new ops under their registered names. All four came out with the stored value.</td>
+</tr>
+<tr>
+<td>Ops in saved files never get the new property</td>
+<td><strong>Fixed.</strong> <code>pocket-island-saved-by-pre30402.FCStd</code> (saved by older main): the three Pocket Shape ops and the Mill Face op gain <code>HandleMultipleFeatures = Individually</code> (group &quot;Pocket&quot;) on open. Their toolpaths are identical to main.</td>
+</tr>
+</tbody>
+</table>
+<h2>Defect</h2>
+<p><strong>With Collectively selected, the Sorting box has no effect but stays enabled.</strong>
+<code>Area.opExecute</code> skips sorting when <code>HandleMultipleFeatures == &quot;Collectively&quot;</code>, but the pocket panel keeps Sorting enabled. The Profile panel does the same, although its property editor hides SortingMode in this case. On Pocket Shape with two pockets and Collectively, I set Sorting to Manual and reversed the face order: the G-code was byte-identical. With Individually, the same change gives a different path. Small, but on Pocket Shape the option is new, so users will now meet it. (The 3D Pocket panel already behaves like this on main.)</p>
+<p>Repro:</p>
+<ol>
+<li>Pocket Shape with two pocket floors selected, Handle multiple features = Collectively.</li>
+<li>Sorting = Manual, then reorder the base faces.</li>
+<li>The path does not change, and the Sorting box gave no sign that it is inactive.</li>
+</ol>
+<h2>Reproducing the PR's claim</h2>
+<p>Test part: a 120 × 70 × 25 block with a 40 × 30 × 6 rectangular pocket around a Ø10 island and a Ø32 × 6 round pocket. 6 mm end mill, Step Down 2 mm, Pocket Shape on both floors. The copy was made with Copy Operation.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Individually</th>
+<th>Collectively</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cut order (Z, pocket)</td>
+<td>23 rect, 21 rect, 19 rect, 23 round, 21 round, 19 round</td>
+<td>23 rect, 23 round, 21 rect, 21 round, 19 rect, 19 round</td>
+</tr>
+<tr>
+<td>feed length</td>
+<td>1760.07 mm</td>
+<td>1760.07 mm</td>
+</tr>
+<tr>
+<td>rapid length</td>
+<td>489.54 mm</td>
+<td>619.19 mm</td>
+</tr>
+<tr>
+<td>cycle time</td>
+<td>2:55</td>
+<td>3:03</td>
+</tr>
+</tbody>
+</table>
+<p>Collectively does what the PR says. Each level is cut across both pockets before stepping down, and the cutting is identical.</p>
+<p>Pictures: <code>pr_individually.png</code>, <code>pr_collectively.png</code>, <code>panel_pocketshape.png</code>, <code>panel_profile.png</code>. The video <code>demo.mp4</code> shows both paths, switching the box in the task panel, and Sorting = Manual doing nothing under Collectively.</p>
+<h2>Compared with main (default settings)</h2>
+<p><code>cam-ab</code>, main <code>861ec1574c1</code> vs the PR, every op touched and recomputed:</p>
+<ul>
+<li><code>pocket-island-variants.FCStd</code> (26 ops: every Pocket pattern, finishing, Profile multi-pass, ramps, MillFace): <strong>identical</strong>.</li>
+<li><code>pocket-island-saved-by-pre30402.FCStd</code> (old file): <strong>identical</strong>.</li>
+<li><code>twp-test-block-job.FCStd</code> (16 ops, work planes): <strong>identical</strong>. &quot;Face Top&quot; fails with &quot;No shape found at final depth&quot; on both sides, so that is also on main.</li>
+<li><code>class-tray-A-no-workplane.FCStd</code> (Profile + Lead In/Out): <strong>identical</strong>.</li>
+<li>Two-model probe: 3D Pocket, Pocket Shape (default) and Profile give the same results on both sides.</li>
+</ul>
+<h2>GUI</h2>
+<ul>
+<li>Pocket Shape panel: the new box lists Collectively / Individually and shows the op's value. Changing it and pressing Apply updates the property and the path. OK keeps it.</li>
+<li>Profile panel (op created with the CAM_Profile command): the box works. Collectively greys out &quot;Use longest edge&quot; and hides SortingMode in the property editor. The Sorting box stays enabled.</li>
+<li>No errors or tracebacks in the Report view during the session.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>src/Mod/CAM/Path/Op/Area.py:482</code> and <code>:507</code>: <code>getattr(obj, &quot;SortingMode&quot;, None)</code> and <code>getattr(obj, &quot;HandleMultipleFeatures&quot;, False)</code> became plain attribute access. Any Area-based op without these properties, for example one from an add-on, would now raise AttributeError when it has more than one shape. All in-tree Area ops (Profile, Pocket Shape, 3D Pocket, Mill Face) have both properties, so I could not trigger it here.</li>
+<li><code>src/Mod/CAM/Path/Op/Area.py:508</code>: the 3D Pocket is excluded from the merge by checking the module name <code>&quot;Path.Op.Pocket&quot;</code>. A subclass of the 3D Pocket defined in another module would be merged a second time on top of its own collective handling. Not reproducible with in-tree ops.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>The Profile task panel also gets the Handle multiple features box (Profile already had the property). Tested.</li>
+<li>Profile panel: &quot;Use longest edge&quot; is now disabled when Collectively is selected, matching what the op already did. Tested.</li>
+<li>The legacy Mill Face op (hidden from the toolbar) also gains the property and the panel box. It has no effect, because Mill Face always produces one shape. An op created by script defaults to Collectively, while one restored from a file gets Individually. Property and defaults tested; Mill Face panel not opened.</li>
+<li>Pocket Shape and Mill Face ops in existing files gain the property on open, set to Individually, with toolpaths unchanged. Tested.</li>
+<li>On Pocket Shape, Collectively also turns off automatic sorting between features (see the defect). Tested.</li>
+<li><code>Pocket.py</code> gets an SPDX header and lint refactors (<code>findSharedEdges</code>, <code>getMinMaxOfFaces</code>, <code>groupConnectedEdges</code>, and others). Not user-facing; 3D Pocket output is identical to main. Tested.</li>
+</ul>
+<h2>Dropped after checking</h2>
+<ul>
+<li>&quot;Very old 3D Pocket files without the property now open as Individually instead of Collectively&quot;: true in the code, but the 3D Pocket has had this property since 2019 (<code>e67fc4e706e</code>). It only affects pre-0.19 files, which are not realistic usage.</li>
+<li>&quot;Enum labels use the PathProfile translation context&quot;: <code>CAM.ts</code> already has &quot;Collectively&quot;/&quot;Individually&quot; in that context, so nothing visible is lost.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-1" data-job="33038-5883937972">
+<details class="run">
 <summary><span class="rn">Review 1</span><span class="meta">2026-09-29 01:16 · PR head 309a4744256 · main 5591937592c · requested by @tarman3</span></summary>
 <div class="body">
 
