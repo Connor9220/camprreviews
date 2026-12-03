@@ -1,0 +1,275 @@
+<section class="review" id="review-1" data-job="34144-mine-20261203-163503" data-state="draft">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-03 17:00 · PR head 6a4475f1f2c · main 861ec1574c1 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Pockets with an island near a wall get new overloads, up to 2.2x the stepover load (main: at most 1.26x).</li>
+<li>Profile loop closure (#34143) improves overall, but 3x peaks remain and 3 of 8 settings get worse.</li>
+<li>Existing documents keep their old Adaptive paths after recompute.</li>
+</ul>
+<p><strong>Overload next to an island</strong>
+Passes beside the island cut about 42 % of the tool diameter at a 20 % stepover. 3 of 8 pocket settings regress, none improve.</p>
+<ol>
+<li>Pocket with a round island 8 mm from the wall, 6 mm end mill.</li>
+<li>Adaptive, Clearing Inside, 20 % stepover.</li>
+<li>Compare with main.</li>
+</ol>
+<p><strong>#34143 not fixed</strong>
+Across 8 profile settings, path above 1.5x load drops from 352 to 223 mm. At 6 mm / 20 %, a 38 mm pass runs at 1.3–2.1x (main: a 9 mm spot).</p>
+<p><strong>Generator version not bumped</strong>
+<code>ADAPTIVE_GENERATOR_VERSION</code> is unchanged, so saved ops reuse their cached path.</p>
+<ol>
+<li>Save an Adaptive op on main.</li>
+<li>Open it on the PR, touch, recompute: the path is unchanged.</li>
+</ol>
+<p><strong>From the code (not reproduced)</strong></p>
+<ul>
+<li>Adaptive.cpp:1114: the two-point sort ignores conventional, so the early exit can pick a conventional point.</li>
+<li>Adaptive.cpp:1090: <code>bothSides()</code> no longer requires a non-conventional point.</li>
+<li>Adaptive.cpp:1130-1133: an interpolated conventional point can replace the only bound with error ≥ 0.</li>
+</ul>
+<p><strong>Not in the PR description</strong></p>
+<ul>
+<li>All Adaptive paths change on regeneration, at default settings too (tested)</li>
+<li>Planar Surface Z-level Adaptive pattern also changes (not tested)</li>
+</ul>
+</div></section><section class="notes"><h2>Requested by @Connor9220</h2><p>First review. Adaptive next-point search fix for overcut/heavy load when closing a loop (#34143). Compare with main on adaptive profile and pocket jobs: engagement at loop closure, no new gouges or leftover stock, path length/time changes, and the two minor bug fixes the issue mentions.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2259 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>Main vs PR on the same Adaptive ops: Profile (around the part) and Pocket (island near a wall). Orange/magenta marks where the real cut load is over 1.25x the stepover.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Test part: Adaptive profile around the block and an Adaptive pocket with an island near the wall (6 mm end mill, 20% stepover)</span><span class="det">PR build. Model shown transparent; paths in green, rapids/links in red.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="7.77"><span class="t">0:07</span><span><span class="cap">Main: Adaptive profile. Orange = stretches cut above 1.25x the target load</span><span class="det">One short stretch at the left, peak 2.9x. 9 mm of path above 1.5x.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="14.73"><span class="t">0:14</span><span><span class="cap">PR: same profile. Magenta = stretches cut above 1.25x the target load</span><span class="det">Peak drops to 2.2x, but a 38 mm pass along the right side runs at 1.3-2.1x (41 mm above 1.5x).</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="20.77"><span class="t">0:20</span><span><span class="cap">Main: pocket, close-up of the gap between the wall and the island</span><span class="det">No stretch above 1.25x anywhere in this pocket (worst 1.22x).</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="26.77"><span class="t">0:26</span><span><span class="cap">PR: same pocket. Two clearing arcs at the left wall cut at up to 2.2x the target load</span><span class="det">About 42% of the tool diameter instead of 20%, over ~3 mm each (magenta).</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/pocket_main.png"><img src="1/pocket_main.png" alt="Main, Adaptive pocket 20% stepover (blue): no stretch over 1.25x the target load (worst 1.22x)."></a><figcaption>Main, Adaptive pocket 20% stepover (blue): no stretch over 1.25x the target load (worst 1.22x).</figcaption></figure><figure class="shot"><a href="1/pocket_pr.png"><img src="1/pocket_pr.png" alt="PR, same pocket (green): two clearing arcs at the left wall, beside the island, cut at up to 2.2x the target load (magenta)."></a><figcaption>PR, same pocket (green): two clearing arcs at the left wall, beside the island, cut at up to 2.2x the target load (magenta).</figcaption></figure><figure class="shot"><a href="1/profile_main.png"><img src="1/profile_main.png" alt="Main, Adaptive profile 20% around the part (blue): one short overloaded stretch at the left, up to 2.9x (orange)."></a><figcaption>Main, Adaptive profile 20% around the part (blue): one short overloaded stretch at the left, up to 2.9x (orange).</figcaption></figure><figure class="shot"><a href="1/profile_pr.png"><img src="1/profile_pr.png" alt="PR, same profile (green): lower peak (2.2x) but a 38 mm stretch along the right side at 1.3-2.1x (magenta)."></a><figcaption>PR, same profile (green): lower peak (2.2x) but a 38 mm stretch along the right side at 1.3-2.1x (magenta).</figcaption></figure></div>
+
+<div class="summary"><h1>PR #34144 review: CAM: Adaptive fix overcut bug</h1>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>Pockets with an island near a wall get worse.</strong> On the PR, some clearing passes beside the island cut at up to 2.2x the stepover load. Main stays at or below 1.26x on the same pocket. 3 of 8 pocket settings tested regress, and none improve.</li>
+<li><strong>The loop-closing overload (#34143) is reduced but not fixed.</strong> Over 8 Adaptive profile settings, the path length cut above 1.5x load drops by about a third (352 → 223 mm). Three settings get worse, and peaks of 2.2x to 3.3x remain.</li>
+<li><strong>Existing documents don't get the change.</strong> The generator version isn't bumped, so an Adaptive op saved before this PR keeps its old path after a recompute until a setting is changed.</li>
+<li>No gouges and no change in leftover stock. Unit tests pass (2259 tests).</li>
+</ul>
+<h2>How the load was measured</h2>
+<p>The PR's claim is about real cut load, so I measured that on the generated G-code rather than reading path stats.
+<code>probe_engage.py</code> (run through <code>cam-ab</code>, with side A on a full build of main 861ec1574c1 and side B on this PR's build) works like this:</p>
+<ul>
+<li>It rasterizes the material at the floor level on a 0.05 mm grid: stock minus model.</li>
+<li>It sweeps a 6 mm (or 5 mm) flat end mill along every move at the floor, and clears helix/ramp bores without counting them.</li>
+<li>It records the area removed per mm of travel. Load is that area ÷ tool diameter over a 1 mm window, shown as a multiple of the op's stepover. 1.0x means the op cuts exactly its stepover.</li>
+</ul>
+<p>For straight cuts, area per distance equals the radial engagement, so this is the same quantity Adaptive itself targets (<code>optimalCutAreaPD</code>).</p>
+<p>Adaptive caches its result in the document (<code>AdaptiveOutputState</code>). Every probe clears that cache first; otherwise both builds just replay the stored path (my first run did exactly that, and that is also the third finding below).</p>
+<p>Test part (built for this review, <code>models/adaptive-test.FCStd</code>):</p>
+<ul>
+<li>A 70×50×20 block with stock extended 12 mm in X and Y.</li>
+<li>A 36×28×8 pocket with a Ø10 island 8 mm from the left wall (a 2 mm gap per side for the 6 mm tool).</li>
+<li>A Ø18×8 round pocket.</li>
+</ul>
+<p>Every op runs a single level, from Z 20 down to Z 12.</p>
+<h2>Findings</h2>
+<h3>1. Pockets: new overloads beside an island near a wall (reproduced)</h3>
+<p>With Adaptive Clearing Inside on the pocket floor (6 mm end mill, 20 % stepover, other settings default), the PR path has two clearing arcs at the left wall, next to the island. They cut at up to <strong>2.21x</strong> the target load, about 42 % of the tool diameter instead of 20 %, over about 3 mm each.
+These are ordinary G1 cutting moves at Z 12 (commands 2050–2061 and 2544–2555 of the PR path), not links. Main's path for the same pocket never goes above <strong>1.22x</strong>.</p>
+<p>Sweep over the same pocket (mm of path above the given load, main → PR):</p>
+<table>
+<thead>
+<tr>
+<th>config</th>
+<th>max load</th>
+<th>&gt; 1.25x</th>
+<th>&gt; 1.5x</th>
+<th>&gt; 2x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ø5, 15 %</td>
+<td>1.26 → 1.20</td>
+<td>0.05 → 0</td>
+<td>0 → 0</td>
+<td>0 → 0</td>
+</tr>
+<tr>
+<td>Ø5, 20 %</td>
+<td>1.26 → 1.19</td>
+<td>0.05 → 0</td>
+<td>0 → 0</td>
+<td>0 → 0</td>
+</tr>
+<tr>
+<td><strong>Ø5, 25 %</strong></td>
+<td><strong>1.24 → 2.23</strong></td>
+<td><strong>0 → 17.9</strong></td>
+<td><strong>0 → 17.6</strong></td>
+<td><strong>0 → 2.7</strong></td>
+</tr>
+<tr>
+<td>Ø5, 30 %</td>
+<td>1.20 → 1.16</td>
+<td>0 → 0</td>
+<td>0 → 0</td>
+<td>0 → 0</td>
+</tr>
+<tr>
+<td>Ø6, 15 %</td>
+<td>1.25 → 1.23</td>
+<td>0 → 0</td>
+<td>0 → 0</td>
+<td>0 → 0</td>
+</tr>
+<tr>
+<td><strong>Ø6, 20 %</strong></td>
+<td><strong>1.22 → 2.21</strong></td>
+<td><strong>0 → 8.1</strong></td>
+<td><strong>0 → 6.9</strong></td>
+<td><strong>0 → 1.7</strong></td>
+</tr>
+<tr>
+<td>Ø6, 25 %</td>
+<td>1.18 → 1.21</td>
+<td>0 → 0</td>
+<td>0 → 0</td>
+<td>0 → 0</td>
+</tr>
+<tr>
+<td><strong>Ø6, 30 %</strong></td>
+<td><strong>1.99 → 2.09</strong></td>
+<td><strong>4.7 → 8.3</strong></td>
+<td><strong>3.2 → 7.5</strong></td>
+<td><strong>0 → 0.25</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Repro:</p>
+<ol>
+<li>Make a block with a pocket and a round island whose gap to the pocket wall is only a little wider than the tool (here an 8 mm gap with a 6 mm tool).</li>
+<li>Add Adaptive, Clearing, Inside on the pocket floor, 6 mm end mill, 20 % stepover.</li>
+<li>Compare with main: on the PR, the passes in the gap change from tight loops to back-and-forth slices, and two of them bite into the wall-side strip.</li>
+</ol>
+<p>Screenshots: <code>pocket_main.png</code> and <code>pocket_pr.png</code>; video steps 4–5.</p>
+<h3>2. Issue #34143 (load at loop closure): reduced, not fixed</h3>
+<p>Adaptive Profiling Outside around the block (UseOutline on), mm of path above the given load, main → PR:</p>
+<table>
+<thead>
+<tr>
+<th>config</th>
+<th>max load</th>
+<th>&gt; 1.25x</th>
+<th>&gt; 1.5x</th>
+<th>&gt; 2x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ø5, 15 %</td>
+<td>2.28 → 2.29</td>
+<td>36.1 → 29.0</td>
+<td>34.1 → 27.6</td>
+<td>12.8 → 9.0</td>
+</tr>
+<tr>
+<td>Ø5, 20 %</td>
+<td>3.27 → 3.31</td>
+<td>45.8 → 45.9</td>
+<td>43.6 → 44.0</td>
+<td>14.9 → 15.1</td>
+</tr>
+<tr>
+<td>Ø5, 25 %</td>
+<td>2.16 → <strong>3.09</strong></td>
+<td>15.9 → 17.6</td>
+<td>15.1 → 16.8</td>
+<td>2.4 → <strong>8.1</strong></td>
+</tr>
+<tr>
+<td>Ø5, 30 %</td>
+<td>2.21 → 2.11</td>
+<td>47.4 → 16.3</td>
+<td>45.0 → 15.2</td>
+<td>2.9 → 0.6</td>
+</tr>
+<tr>
+<td>Ø6, 15 %</td>
+<td>2.36 → 2.40</td>
+<td>151.7 → 80.1</td>
+<td>148.2 → 78.0</td>
+<td>96.5 → 41.5</td>
+</tr>
+<tr>
+<td>Ø6, 20 %</td>
+<td>2.91 → 2.18</td>
+<td>10.2 → <strong>48.6</strong></td>
+<td>9.2 → <strong>41.0</strong></td>
+<td>1.7 → 1.1</td>
+</tr>
+<tr>
+<td>Ø6, 25 %</td>
+<td>2.18 → 1.21</td>
+<td>34.0 → 0</td>
+<td>24.3 → 0</td>
+<td>4.5 → 0</td>
+</tr>
+<tr>
+<td>Ø6, 30 %</td>
+<td>2.05 → 1.18</td>
+<td>40.4 → 0</td>
+<td>32.5 → 0</td>
+<td>0.9 → 0</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td></td>
+<td><strong>382 → 237</strong></td>
+<td><strong>352 → 223</strong></td>
+<td><strong>136 → 75</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Overall the PR cuts the overloaded length by about a third, and two settings become clean. But the issue's own expected result (&quot;no segment more than 5 % over target&quot;) isn't met: peaks of 2.2–3.3x remain.
+In three settings it gets worse. At Ø6 / 20 %, main's single 2.9x spot at the left becomes a 38 mm pass along the right side of the part at 1.3–2.1x (<code>profile_main.png</code>, <code>profile_pr.png</code>, video steps 2–3). At Ø5 / 25 % the peak goes from 2.2x to 3.1x.</p>
+<p>Note: this measures the smoothed output path. The issue's criterion is about unsmoothed segments, but the author estimates smoothing at about 10 %, far below these peaks.</p>
+<p>Adaptive Clearing Outside (8 configs) and the round pocket (8 configs) were already at or below 1.31x on main and stay there on the PR, with small peak improvements (Ø5/30 % outside: 1.31 → 1.20).</p>
+<h3>3. Existing documents keep the old path (reproduced)</h3>
+<p><code>Adaptive.py</code> reuses the stored <code>AdaptiveOutputState</code> when the input state is unchanged. That input state includes <code>ADAPTIVE_GENERATOR_VERSION</code> (still &quot;1.0.3&quot;). Earlier generator fixes bumped it (ebc9817c3bf, 3705fcc8c54) so that saved ops regenerate.
+This PR changes the generator but not the version. A document saved on main (<code>models/saved-by-main.FCStd</code>, made by the main build) still gives main's path on the PR after touch + recompute: 4838 commands, where the PR's generator produces 5009. Users won't get the fix (or the change) on existing ops until they edit a setting.</p>
+<p>Repro:</p>
+<ol>
+<li>Save a document with an Adaptive op on main.</li>
+<li>Open it on the PR and recompute (touch the op first).</li>
+<li>The path is unchanged. Clearing <code>AdaptiveOutputState</code> gives the PR's path.</li>
+</ol>
+<h2>From the code (not reproduced)</h2>
+<p>Taken from <code>/code-review medium 34144</code>. I can't observe these from outside without instrumenting the C++, and they may or may not be behind finding 1.</p>
+<ul>
+<li><code>Adaptive.cpp:1114</code> (two-point sort): when neither point is &quot;valid&quot;, <code>m_best</code> becomes the lower signed error even if it is conventional. The old code, and the three-point branch's <code>betterThanBest</code>, prefer the non-conventional point. When the search ends on adjacent integers, the early exit takes <code>m_best</code>, so it can pick a conventional point, which fails the step and ends the pass early.</li>
+<li><code>Adaptive.cpp:1090</code> (<code>bothSides()</code>): the requirement that one of the two points is non-conventional was removed. Two conventional points on opposite sides of zero now skip the MAX_ANGLE probe at iteration 2 and interpolate between conventional angles.</li>
+<li><code>Adaptive.cpp:1130-1133</code>: with a valid <code>m_best</code>, any interpolated non-valid point (<code>allowSkip == false</code>) replaces <code>m_bound</code>. That includes a conventional point with error &lt; 0 replacing the only bound with error ≥ 0. The zero bracket is lost, and the next interpolation extrapolates between two negative errors. The old code kept the bracket here.</li>
+</ul>
+<p>Dropped: a &quot;new bracketing point is skipped&quot; finding (the old code skipped it too), the <code>iterationAngle</code> reported on early exit and the last-tried point used after MAX_ITERATIONS (both also on main), and a redundant first clause in the safety condition (no effect on output).</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Every Adaptive toolpath changes when regenerated, at default settings too. The step-length change alone affects every step. Tested: all 32 sweep configs differ from main, with feed length within ±2 %.</li>
+<li>Planar Surface's Z-level &quot;Adaptive&quot; pattern (<code>surface_zlevel.py</code>, via <code>adaptive_common.py</code>) runs the same Adaptive2d engine, so its paths change too. Not tested: the A/B on <code>planar-pocket-floor.FCStd</code> with Z-level Hybrid + Adaptive timed out after 15 min on both builds.</li>
+<li>No properties, enum options, task-panel widgets or file-format changes (checked in the diff: the only file is <code>libarea/Adaptive.cpp</code>).</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#34143 (Fixes): <strong>not fixed.</strong> Adaptive profile loops still overload at 2.2–3.3x on the PR. The overloaded length drops by about a third across 8 settings, but 3 settings get worse (see finding 2).</li>
+</ul>
+<h2>Other checks</h2>
+<ul>
+<li><strong>Gouges:</strong> none. The raster check found 0 model hits in all 64 sweep ops on both builds; <code>cam_gouge_check</code> on the PR pocket found 0 gouges in 4721 cutting moves.</li>
+<li><strong>Leftover stock:</strong> identical on both builds in every config (pocket corners only: 3.44 mm² with Ø5, 5.39 mm² with Ø6).</li>
+<li><strong>Path length and time:</strong> feed length within ±2 % of main in every config (e.g. Profile Ø6/15 % cut length 3933 → 4007 mm). Recompute times varied with machine load from run to run; a clean best-of-3 run showed no consistent difference.</li>
+<li><strong>The two minor fixes</strong> (re-initializing <code>pointNotInterp</code> at iteration 3, and using the real rounded step length in the area-per-distance math): read and fine. Their output effect is folded into the totals above.</li>
+<li><strong>Unit tests:</strong> full CAM suite OK (2259 tests, 11 skipped, 4 expected failures). The PR adds no tests.</li>
+<li><strong>GUI:</strong> no task panel or property changes, so there was no panel to check.</li>
+</ul>
+<h2>Media</h2>
+<ul>
+<li><code>demo.mp4</code>: profile and pocket, main vs PR, with overloaded stretches highlighted (orange = main, magenta = PR).</li>
+<li><code>pocket_main.png</code> / <code>pocket_pr.png</code>, <code>profile_main.png</code> / <code>profile_pr.png</code>.</li>
+</ul>
+<p>Probes and raw A/B JSON: <code>probe_engage.py</code>, <code>probe_sweep.py</code>, <code>ab_engage.json</code>, <code>ab_sweep.json</code>, <code>ab_oldfile.json</code>.</p>
+</div>
+</div>
+</details>
+</section>
