@@ -66,41 +66,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Rotary Surface - Refactor gui</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-03 17:22</span><span>Review 1 · head f7baecf · requested by @Connor9220</span></a></li></ol></nav>
-<section class="review" id="review-1" data-job="33720-mine-20261203-163503" data-state="draft">
+<section class="review" id="review-1" data-job="33720-mine-20261203-163503" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 1</span><span class="meta">2026-12-03 17:22 · PR head f7baecf4196 · main 861ec1574c1 · requested by @Connor9220</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Most Rotary Surface panel tooltips lost their explanations. Feed Mode now says only &quot;Feed-rate strategy.&quot;</li>
-<li>Jobs saved before this PR show the old Step Over / Max Feed text, including the wrong &quot;tool controller rapid rate&quot; fallback.</li>
-<li>Bindings work, G-code is unchanged, and the CAM tests pass.</li>
-</ul>
-<p><strong>Ten tooltips are now the short property descriptions</strong>
-Only Step Over and Max Feed got the .ui text. The other ten fields lost their explanations. For example, Stop X no longer says it must be greater than Start X. Moving each .ui text into its property description would fix it.</p>
-<ol>
-<li>Create a Rotary Surface op.</li>
-<li>Hover Feed Mode, Cut Mode and Stop X, and compare with main.</li>
-</ol>
-<p><strong>Old files keep the old descriptions</strong>
-Property descriptions are saved in the file and never refreshed on restore. An old job shows &quot;0 means fall back to the tool controller rapid rate&quot; on Max Feed and &quot;(spiral pitch)&quot; on Step Over. Main shows the correct .ui text for the same file.</p>
-<ol>
-<li>Save a Rotary Surface job on main.</li>
-<li>Open it with this PR and edit the op.</li>
-<li>Hover Max Feed and Step Over.</li>
-</ol>
-<p><strong>From the code (not reproduced)</strong></p>
-<ul>
-<li>None.</li>
-</ul>
-<p><strong>Not in the PR description</strong></p>
-<ul>
-<li>Ten panel tooltips are shorter (tested)</li>
-<li>Property View tooltips for Step Over / Max Feed changed (tested)</li>
-<li>Old files keep the old descriptions (tested)</li>
-<li>Tooltips now use App::Property translations; the new strings are untranslated for now (not tested)</li>
-</ul>
-</div></section><section class="notes"><h2>Requested by @Connor9220</h2><p>First review (sliptonic assigned it to me). Not just a refactor: property descriptions now come from the .ui tooltips, so user-visible text changes. sliptonic flagged MaxFeed (0 = TC rapid, but RotarySurface.py uses max(horizRapid, vertRapid, 1000)) and StepOver (spiral pitch only); tarman3 changed both. Check every changed tooltip/description against the code, and that panel/property bindings still work, incl. old files.</p></section>
+<section class="notes"><h2>Requested by @Connor9220</h2><p>First review (sliptonic assigned it to me). Not just a refactor: property descriptions now come from the .ui tooltips, so user-visible text changes. sliptonic flagged MaxFeed (0 = TC rapid, but RotarySurface.py uses max(horizRapid, vertRapid, 1000)) and StepOver (spiral pitch only); tarman3 changed both. Check every changed tooltip/description against the code, and that panel/property bindings still work, incl. old files.</p></section>
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2259 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>Rotary Surface panel on the PR: Max Feed, Feed Mode and Cut Mode tooltips on a new op, then Max Feed and Step Over on the same job saved before the PR (old text comes back).</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">New Rotary Surface op on the PR: Max Feed tooltip</span><span class="det">Tooltips now come from the property descriptions. The rewritten Max Feed text matches the code.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="5.97"><span class="t">0:05</span><span><span class="cap">Feed Mode tooltip on the PR: only &#x27;Feed-rate strategy.&#x27;</span><span class="det">On main it explained Axial Only vs Surface Speed (F = HorizFeed x 360 / (2 pi r), capped by Max Feed).</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="11.05"><span class="t">0:11</span><span><span class="cap">Cut Mode tooltip on the PR: &#x27;Climb or Conventional cutting direction.&#x27;</span><span class="det">On main it said which way the rotary advances (sign of A) for each mode.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="16.05"><span class="t">0:16</span><span><span class="cap">Open the same job saved before the PR and edit the op</span><span class="det">Property descriptions are stored in the file, so the panel shows the old text.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="21.97"><span class="t">0:21</span><span><span class="cap">Old file on the PR: Max Feed tooltip is the wrong text again</span><span class="det">&#x27;0 means fall back to the tool controller rapid rate&#x27; - the code uses max(HorizRapid, VertRapid, 1000). Main shows the correct .ui text here.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="27.05"><span class="t">0:27</span><span><span class="cap">Old file on the PR: Step Over tooltip says &#x27;(spiral pitch)&#x27; only</span><span class="det">Rings and Parallel use Step Over too; a new op shows the full text.</span></span></button></li></ol>
 <div class="shots"><figure class="shot"><a href="1/old_file_maxfeed_tooltip.png"><img src="1/old_file_maxfeed_tooltip.png" alt="PR, job saved before the PR: Max Feed shows the old stored text &#x27;0 means fall back to the tool controller rapid rate&#x27;, which is wrong."></a><figcaption>PR, job saved before the PR: Max Feed shows the old stored text &#x27;0 means fall back to the tool controller rapid rate&#x27;, which is wrong.</figcaption></figure><figure class="shot"><a href="1/old_file_stepover_tooltip.png"><img src="1/old_file_stepover_tooltip.png" alt="PR, job saved before the PR: Step Over shows the old &#x27;(spiral pitch)&#x27; text with no Rings/Parallel meaning."></a><figcaption>PR, job saved before the PR: Step Over shows the old &#x27;(spiral pitch)&#x27; text with no Rings/Parallel meaning.</figcaption></figure><figure class="shot"><a href="1/pr_feedmode_tooltip.png"><img src="1/pr_feedmode_tooltip.png" alt="PR, new op: the Feed Mode tooltip is now only &#x27;Feed-rate strategy.&#x27; (main explained Axial Only vs Surface Speed)."></a><figcaption>PR, new op: the Feed Mode tooltip is now only &#x27;Feed-rate strategy.&#x27; (main explained Axial Only vs Surface Speed).</figcaption></figure><figure class="shot"><a href="1/pr_new_op_maxfeed_tooltip.png"><img src="1/pr_new_op_maxfeed_tooltip.png" alt="PR, new op: the rewritten Max Feed tooltip, which matches the code."></a><figcaption>PR, new op: the rewritten Max Feed tooltip, which matches the code.</figcaption></figure></div>
