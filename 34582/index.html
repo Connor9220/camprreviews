@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="34582-local-20261202-212602">
+<title>PR #34582 campr</title>
+<meta property="og:title" content="PR #34582: CAM: Remove unused precision post-processor properties">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34582">FreeCAD PR #34582</a><span>1 review</span></div>
+<h1>CAM: Remove unused precision post-processor properties</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-02 21:50</span><span>Review 1 · head d358ca2 · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="34582-local-20261202-212602" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-02 21:50 · PR head d358ca2fe48 · main ac22393f26c · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>Brad asks: dig deeper, is it good to go?</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2232 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>PR build: an old machine file with the three removed keys opens cleanly; the Postprocessor tab no longer lists them, the old values never reach the G-code, and the Options tab precision drives X/F/S decimals.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Old machine file opens in the Machine Editor</span><span class="det">The file still has axis_precision=5, feed_precision=1, spindle_decimals=2 on the Postprocessor tab. With the PR those three fields are gone: TLO after tool-change is now followed by Output F for G0. Validate reports nothing about them.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="8.38"><span class="t">0:08</span><span><span class="cap">The old keys never reached the G-code</span><span class="det">Posting with linuxcnc gives 3 axis decimals and 3 feed decimals from the Options tab, not the 5 / 1 / 2 stored in the old keys. Main gives the same bytes.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="16.38"><span class="t">0:16</span><span><span class="cap">Options tab: Axis Precision = 5</span><span class="det">Precision Options on the Options tab is now the only place to set it. X/Y/Z/I/J go to 5 decimals.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="25.43"><span class="t">0:25</span><span><span class="cap">Options tab: Feed Precision = 1, Spindle = 2</span><span class="det">F words get 1 decimal and S gets 2. The Options tab drives the output, as on main.</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/pr_options_tab_drives_gcode.png"><img src="1/pr_options_tab_drives_gcode.png" alt="PR: Options tab set to 5 / 1 / 2 gives 5-decimal axes, 1-decimal F and S14000.00 from the linuxcnc post, while the stale keys in the file are ignored."></a><figcaption>PR: Options tab set to 5 / 1 / 2 gives 5-decimal axes, 1-decimal F and S14000.00 from the linuxcnc post, while the stale keys in the file are ignored.</figcaption></figure><figure class="shot"><a href="1/pr_options_tab_precision.png"><img src="1/pr_options_tab_precision.png" alt="PR: Options tab, Precision Options (Axis, Feed, Spindle) is now the only precision setting, loaded from the old machine file as 3 / 3 / 0."></a><figcaption>PR: Options tab, Precision Options (Axis, Feed, Spindle) is now the only precision setting, loaded from the old machine file as 3 / 3 / 0.</figcaption></figure><figure class="shot"><a href="1/pr_postprocessor_tab.png"><img src="1/pr_postprocessor_tab.png" alt="PR: Machine Editor Postprocessor tab. On main, Axis / Feedrate / Spindle-speed precision sat between &#x27;TLO after tool-change&#x27; and &#x27;Output F parameter for G0&#x27;; they are gone."></a><figcaption>PR: Machine Editor Postprocessor tab. On main, Axis / Feedrate / Spindle-speed precision sat between &#x27;TLO after tool-change&#x27; and &#x27;Output F parameter for G0&#x27;; they are gone.</figcaption></figure></div>
+
+<div class="summary"><h1>PR #34582 review: CAM: Remove unused precision post-processor properties</h1>
+<h2>TL;DR</h2>
+<ul>
+<li>No defects found. As far as this review could test, it is good to go.</li>
+<li>G-code is byte-identical to main on 13 posts for every valid machine file, including old files that still carry the removed keys. The removed fields really had no effect.</li>
+<li>The only output change is for a machine with an invalid precision value (negative or missing): it now falls back to 3 / 3 / 0 instead of 2 / 3 / 1, so an integer-S post no longer writes <code>S14000.0</code>. The PR describes this.</li>
+<li>Old machine files load and validate with no warnings about the removed names.</li>
+</ul>
+<p>Requester note (&quot;dig deeper, is it good to go?&quot;): yes. Details below.</p>
+<h2>What the PR does</h2>
+<p>It removes <code>axis_precision</code>, <code>feed_precision</code> and <code>spindle_decimals</code> from the common post-processor property schema (the Machine Editor's Postprocessor tab), and the per-post default overrides of them in dynapath, generic_multi_axis_industrial, heidenhain and mach3_mach4. <code>machine.output.precision</code> (Options tab) becomes the only source. <code>_merge_machine_config()</code> now falls back to <code>PrecisionOptions()</code> defaults when the machine value is invalid. The validator skips the three old names, so old <code>.fcm</code> files don't get &quot;unknown property&quot; warnings.</p>
+<h2>What I checked</h2>
+<p><strong>Unit tests.</strong> <code>TestCAMApp</code> on the PR build: 2232 tests, OK (11 skipped, 4 expected failures). The new tests <code>test123b_invalid_precision_falls_back_to_defaults</code> and <code>test071_removed_postprocessor_property_is_not_reported</code> run and pass, and they cover the two claims (fallback, and old files staying valid).</p>
+<p><strong>A/B G-code, main vs PR (<code>cam-ab</code>, side A = the PR's base commit <code>ac22393f26c</code>).</strong> I posted the CAM 101 class tray job (multi-pass Profile, pocket, Lead In/Out) with 15 posts and 5 machine setups each. The machine was a fresh 3-axis config with remote posting off, so nothing could be uploaded.</p>
+<table>
+<thead>
+<tr>
+<th>Machine setup</th>
+<th>Result on 13 working posts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default machine</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Old file keys <code>axis_precision=5, feed_precision=1, spindle_decimals=2</code> in postprocessor properties</td>
+<td>identical (keys ignored on main too)</td>
+</tr>
+<tr>
+<td>Options tab precision 4 / 1 / 2</td>
+<td>identical (Options tab drives output on both)</td>
+</tr>
+<tr>
+<td>Inch output</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Invalid precision (axis -1, feed/spindle None)</td>
+<td><strong>differs as documented</strong>: main 2 / 3 / 1, PR 3 / 3 / 0</td>
+</tr>
+</tbody>
+</table>
+<p>The 13 posts: linuxcnc, generic, heidenhain, mach3_mach4, dynapath, generic_multi_axis_industrial, grbl, centroid, fanuc, haas, masso_g3, marlin, estlcam and smoothie. Example of the invalid case (linuxcnc): main <code>M3 S14000.0</code> / <code>G0 X95.25 Y66.68</code>, PR <code>M3 S14000</code> / <code>G0 X95.248 Y66.683</code>.</p>
+<p>Even in the invalid case, main did not use the per-post overrides the PR deletes. Heidenhain, dynapath, mach3_mach4 and generic_multi_axis_industrial all fell back to the common 2 / 1 on main, not their own 3 / 0 / 0. So those overrides were dead on main in every case, which supports the PR's claim. The new 3 / 3 / 0 fallback suits those controllers better.</p>
+<p>The opensbp post fails on both sides with <code>Only ... allowed for G2, saw ['K']</code> on the Lead In/Out arc. This also happens on main and has nothing to do with this PR.</p>
+<p><strong>Old machine files.</strong> I made a copy of the NibblerBOT <code>.fcm</code> (post set to linuxcnc, remote posting off) with the three old keys added at 5 / 1 / 2.</p>
+<ul>
+<li>It loads and <code>validate_machine</code> reports nothing about the three names. The only warning is about <code>translate_drill_cycles</code>, which is unrelated and also on main.</li>
+<li>The keys stay in <code>postprocessor_properties</code> and are written back on save (<code>to_dict()</code> still holds them). That does no harm, see the scope list.</li>
+<li>Posting from it gives 3 / 3 / 0 from the Options tab, the same as main.</li>
+</ul>
+<p><strong>GUI (Machine Editor on the PR build).</strong></p>
+<ul>
+<li>The Postprocessor tab no longer has the three precision fields. &quot;TLO after tool-change&quot; is now followed directly by &quot;Output F parameter for G0&quot;.</li>
+<li>Options tab → Precision Options shows Axis / Feed / Spindle loaded from the file (3 / 3 / 0).</li>
+<li>Setting them to 5 / 1 / 2 in the editor changes the linuxcnc output to <code>X5.16544</code>, <code>F30.1</code> and <code>S14000.00</code>.</li>
+<li>The post-processing dialog shows only job- and run-scope properties. The removed ones were machine scope, so the dialog never showed them and a job could not have stored an override for them.</li>
+</ul>
+<p><strong>Code review (<code>/code-review medium</code>).</strong> It returned five notes. None is a defect in this PR:</p>
+<ul>
+<li>Precision override through job JSON acts differently on old vs new files. Not reachable: the dialog only writes job/run-scope keys, and these were machine scope. Dropped.</li>
+<li>Old keys are never stripped from machine files. True, but harmless (validator skips them, output ignores them). Listed under scope below.</li>
+<li>The <code>setdefault</code> fallback doesn't apply when <code>values</code> was pre-filled by <code>init_values</code>. In the real post flow <code>apply_configuration_bundle()</code> starts from an empty dict, so the fallback works. Only test helpers call <code>_merge_machine_config()</code> directly. Dropped.</li>
+<li><code>test123_spindle_decimals</code> can't fail, because spindle 0 is the default. It was the same on main. Dropped.</li>
+<li>Heidenhain's integer F / S intent is gone. It never took effect on main (A/B above), so output is unchanged. Klartext also accepts decimal F and S. Dropped.</li>
+</ul>
+<h2>Notes (not defects, also on main)</h2>
+<ul>
+<li>The Options tab precision spin boxes accept negative numbers (range −999999…999999). That is how a user can reach the &quot;invalid&quot; fallback path from the GUI. The behavior is the same on main, and the PR's fallback handles it better.</li>
+<li>As the author says in the thread, <code>output_tool_length_offset</code> has the same duplicate problem: &quot;TLO after tool-change&quot; on the Postprocessor tab and &quot;Output Tool Length Offset (G43)&quot; on the Options tab. The author plans a separate PR for it.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<p>None.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Machine Editor: the Postprocessor tab loses &quot;Axis precision in output&quot;, &quot;Feedrate precision in output&quot; and &quot;Spindle-speed precision in output&quot;. The description says the properties are removed but not that these fields go away. (tested)</li>
+<li>Old keys are kept in a machine file's postprocessor properties and written back on save. They are never cleaned up, so the validator's skip list has to stay. (tested)</li>
+<li>For an invalid machine precision, the fallback for every post changes from 2 / 3 / 1 to 3 / 3 / 0. The description covers the fallback but not that the old fallback was the common 2 / 3 / 1, not the per-post values. (tested)</li>
+<li>Add-on or user posts that override these three schema names, or read them from <code>postprocessor_properties</code>, lose that hook. In-tree, nothing reads them directly. (not tested, add-on posts not available)</li>
+</ul>
+<h2>Issues</h2>
+<p>None referenced by the PR.</p>
+<h2>Media</h2>
+<ul>
+<li><code>demo.mp4</code>: an old file in the Machine Editor; the removed fields; the old keys ignored; the Options tab driving the output.</li>
+<li><code>pr_postprocessor_tab.png</code>, <code>pr_options_tab_precision.png</code>, <code>pr_options_tab_drives_gcode.png</code>.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>
