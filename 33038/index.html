@@ -66,37 +66,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: HandleMultipleFeatures</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-03 17:35</span><span>Review 2 · head 50ebeae · requested by @Connor9220</span></a></li><li><a href="#review-1"><span class="t">2026-09-29 01:16</span><span>Review 1 · head 309a474 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-2" data-job="33038-rereview-20261203-163503" data-state="draft">
+<section class="review" id="review-2" data-job="33038-rereview-20261203-163503" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 2</span><span class="meta">2026-12-03 17:35 · PR head 50ebeae115c · main 861ec1574c1 · requested by @Connor9220</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>All four problems from the first review are fixed: 3D Pocket paths are unchanged, the Setup Sheet entries work, the Profile default is applied, and old files gain the setting.</li>
-<li>Collectively on Pocket Shape works. Default paths match main on all test files.</li>
-<li>One small issue: under Collectively the Sorting box stays enabled but does nothing.</li>
-</ul>
-<p><strong>Sorting has no effect under Collectively but stays enabled</strong>
-Area skips sorting for Collectively, but the pocket and Profile panels leave Sorting enabled, so a Manual order is silently ignored.</p>
-<ol>
-<li>Pocket Shape on two pocket floors, Collectively.</li>
-<li>Set Sorting = Manual and reorder the base faces.</li>
-<li>The G-code does not change.</li>
-</ol>
-<p><strong>From the code (not reproduced)</strong></p>
-<ul>
-<li>Area.py 482/507: plain attribute access instead of getattr, so an add-on Area op without these properties would raise AttributeError. All in-tree ops have both.</li>
-<li>Area.py 508: excluding the 3D Pocket by module name means a subclass in another module would be merged twice.</li>
-</ul>
-<p><strong>Not in the PR description</strong></p>
-<ul>
-<li>The Profile task panel also gets the box (tested).</li>
-<li>Profile: &quot;Use longest edge&quot; is greyed out under Collectively (tested).</li>
-<li>The legacy Mill Face op gains the property and box. It has no effect, and it defaults to Collectively when scripted but Individually when restored (tested, panel not opened).</li>
-<li>Pocket Shape and Mill Face ops in old files gain it as Individually, paths unchanged (tested).</li>
-<li>Pocket.py SPDX and lint refactors; output unchanged (tested).</li>
-</ul>
-</div></section><section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Prior findings (review 1, head 309a4744256): existing 3D Pocket jobs with base geometry on two model objects changed by themselves (+350 mm rapids); Setup Sheet 3D Pocket HandleMultipleFeatures row blank and throws (enum assigned as tuple); Profile entry gone so a stored Profile default is ignored; ops in saved files never get the new property. Check each is fixed, plus old-file migration.</p></section>
+<section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Prior findings (review 1, head 309a4744256): existing 3D Pocket jobs with base geometry on two model objects changed by themselves (+350 mm rapids); Setup Sheet 3D Pocket HandleMultipleFeatures row blank and throws (enum assigned as tuple); Profile entry gone so a stored Profile default is ignored; ops in saved files never get the new property. Check each is fixed, plus old-file migration.</p></section>
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2259 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-2" src="2/demo.mp4" controls preload="metadata" playsinline poster="2/poster.jpg"></video><figcaption>Pocket Shape on two pockets: Individually vs Collectively, switching the new task panel box, and Sorting = Manual having no effect under Collectively</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-2" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Pocket Shape, two pockets, Individually (default)</span><span class="det">Finishes the rectangular pocket at every level, then moves once to the round pocket</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="4.27"><span class="t">0:04</span><span><span class="cap">Same op with Collectively</span><span class="det">One level across both pockets, then the next level: a red rapid crosses between pockets at every step down</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="8.29"><span class="t">0:08</span><span><span class="cap">Open the task panel: the new &#x27;Handle multiple features&#x27; box</span><span class="det">Shows Collectively for this op</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="17.77"><span class="t">0:17</span><span><span class="cap">Switched to Individually in the panel and applied</span><span class="det">The path goes back to one pocket at a time (single crossing rapid)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="22.27"><span class="t">0:22</span><span><span class="cap">Back to Collectively, then Sorting = Manual</span><span class="det">Sorting stays enabled, but under Collectively it has no effect on the path</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="32.77"><span class="t">0:32</span><span><span class="cap">Close the panel with OK</span><span class="det">Pocket Shape keeps Collectively</span></span></button></li></ol>
 <div class="shots"><figure class="shot"><a href="2/panel_pocketshape.png"><img src="2/panel_pocketshape.png" alt="Pocket Shape task panel with the new Handle multiple features box (Sorting stays enabled next to it)"></a><figcaption>Pocket Shape task panel with the new Handle multiple features box (Sorting stays enabled next to it)</figcaption></figure><figure class="shot"><a href="2/panel_profile.png"><img src="2/panel_profile.png" alt="Profile task panel with the new box set to Collectively: Use longest edge is greyed out, Sorting is not"></a><figcaption>Profile task panel with the new box set to Collectively: Use longest edge is greyed out, Sorting is not</figcaption></figure><figure class="shot"><a href="2/pr_collectively.png"><img src="2/pr_collectively.png" alt="Same op, Collectively: each depth level is cut in both pockets, with a rapid between pockets at every level"></a><figcaption>Same op, Collectively: each depth level is cut in both pockets, with a rapid between pockets at every level</figcaption></figure><figure class="shot"><a href="2/pr_individually.png"><img src="2/pr_individually.png" alt="Pocket Shape, Individually (default): the rectangular pocket is finished, then one rapid to the round pocket"></a><figcaption>Pocket Shape, Individually (default): the rectangular pocket is finished, then one rapid to the round pocket</figcaption></figure></div>
