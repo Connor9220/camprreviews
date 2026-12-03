@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="33275-7045494046">
+<meta name="campr-job" content="33275-rereview-20261203-163503">
 <title>PR #33275 campr</title>
 <meta property="og:title" content="PR #33275: CAM: Fix edgeForCmd">
-<meta property="og:image" content="2/poster.jpg">
+<meta property="og:image" content="3/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -62,12 +62,141 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33275">FreeCAD PR #33275</a><span>2 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33275">FreeCAD PR #33275</a><span>3 reviews</span></div>
 <h1>CAM: Fix edgeForCmd</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-11-20 12:30</span><span>Review 2 · head 8cf9a2c · requested by @davidgilkaufman</span></a></li><li><a href="#review-1"><span class="t">2026-11-14 23:57</span><span>Review 1 · head 4c0a91f · requested by @Connor9220</span></a></li></ol></nav>
-<section class="review" id="review-2" data-job="33275-7045494046" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-03 17:12</span><span>Review 3 · head 2e910f6 · requested by @Connor9220</span></a></li><li><a href="#review-2"><span class="t">2026-11-20 12:30</span><span>Review 2 · head 8cf9a2c · requested by @davidgilkaufman</span></a></li><li><a href="#review-1"><span class="t">2026-11-14 23:57</span><span>Review 1 · head 4c0a91f · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-3" data-job="33275-rereview-20261203-163503" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 3</span><span class="meta">2026-12-03 17:12 · PR head 2e910f6bfe4 · main 861ec1574c1 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Both earlier problems are fixed. Saved half circles and arcs just over 180° now follow G2/G3, and a Boundary2 on a reopened Deburr keeps every hole clockwise.</li>
+<li>#33146 stays fixed: short arcs read at their real length down to the save rounding (about 1 µm).</li>
+<li>No reproduced defects. Toolpaths match main on all three test documents.</li>
+</ul>
+<p><strong>From the code (not reproduced)</strong></p>
+<ul>
+<li><code>arcToHelix()</code> returns a flat piece at Z=0, not z0 (Geom.py:606): <code>splitEdgeAt()</code> on <code>G2 ... Z-5.999999</code> from Z-6 gives both halves at Z0 (main: Z-6). Only Tags calls it; no op reached it.</li>
+<li><code>edgeForCmd()</code> raises &quot;Intersection cannot be computed&quot; for unrounded arcs of 1.5e-6 to 2e-5 mm at R 50-500 (Geom.py:500). Main reads them as full loops instead. No op produced one.</li>
+</ul>
+<p><strong>Not in the PR description</strong></p>
+<ul>
+<li>Engrave/Deburr write full circles and arcs over 180° as two moves (tested)</li>
+<li>Boundary, Boundary2 and Tags output split the same way (tested on Boundary2)</li>
+<li>Hand-written arcs over 180° now read the long way, as G2/G3 means (tested)</li>
+<li>A G2/G3 ending near, but not exactly at, its start is no longer a full circle (tested)</li>
+<li>Boundary no longer writes bare G2 moves without I/J (not tested this round)</li>
+<li><code>arcToHelix()</code> rewritten (tested)</li>
+</ul>
+<p><strong>Issues</strong></p>
+<ul>
+<li>#33146: fixed (the issue's arc and short-arc sweeps; the issue's file was not opened)</li>
+</ul>
+</div></section><section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Prior findings (review 2, head 8cf9a2c4b15): saved half circles read backwards after save/reopen (cross-product d vs 6-decimal rounding); arcs just over 180 deg same; arcToHelix raises when z0==z1. I then suggested G2/G3 + diffAngle() in edgeForCmd with a failing test (comment 7077500673); tarman3 says Done. Check each is fixed, run that test, recheck #33146, small arcs, near/full circles, &gt;180 deg arcs, save/reload.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2261 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-3" src="3/demo.mp4" controls preload="metadata" playsinline poster="3/poster.jpg"></video><figcaption>Rotated plate, Deburr saved and reopened: Boundary2 over everything keeps all holes G2; a box cutting the large hole keeps the 276 degree arc inside it</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-3" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Deburr on three holes, plate rotated 23 degrees</span><span class="det">With the PR each hole is written as two G2 half circles (clockwise). The file was saved and reopened, so the arcs are rounded to 6 decimals.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="7.58"><span class="t">0:07</span><span><span class="cap">Boundary2 with a box around everything</span><span class="det">After reopening, all six half circles stay G2, the same path as the Deburr. The earlier PR version turned one hole into G3 here.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="15.58"><span class="t">0:15</span><span><span class="cap">Boundary2 with a box (blue) that cuts the large hole</span><span class="det">The 276 degree arc that is left is written as two G2 moves and read back correctly: nothing outside the box, 40.9 mm long.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="23.58"><span class="t">0:23</span><span><span class="cap">Make the box narrower: Width 30 -&gt; 22 mm</span><span class="det">The box top moves down past the hole&#x27;s center. The dressup keeps only the arc still inside the box, as one G2.</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="3/pr_boundary2_partial_box.png"><img src="3/pr_boundary2_partial_box.png" alt="PR: Boundary2 with a box (blue) cutting the large hole keeps the 276 degree arc, read back correctly after reopening"></a><figcaption>PR: Boundary2 with a box (blue) cutting the large hole keeps the 276 degree arc, read back correctly after reopening</figcaption></figure><figure class="shot"><a href="3/setup_rotated_plate_deburr.png"><img src="3/setup_rotated_plate_deburr.png" alt="Test setup: plate rotated 23 degrees with three holes, Deburr path (each hole written as two G2 half circles)"></a><figcaption>Test setup: plate rotated 23 degrees with three holes, Deburr path (each hole written as two G2 half circles)</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="3/rotplate.FCStd">rotplate.FCStd</a></li></ul></section>
+<div class="summary"><h1>Review of PR #33275 &quot;CAM: Fix edgeForCmd&quot; (head 2e910f6bfe4, round 3)</h1>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>Both earlier defects are fixed.</strong> Half circles in saved files and arcs just over 180° now come back with the direction G2/G3 asks for. A Boundary2 on a reopened Deburr keeps every hole clockwise.</li>
+<li><strong>#33146 is still fixed.</strong> Short arcs read at their real length. They only turn into loops at about 1 µm, which is the size of the save rounding. Main turns every arc under 0.001 mm into a loop.</li>
+<li><strong>No reproduced defects.</strong> Two small things from the code: a flat arc split by the Tags dressup can come back at Z=0, and arcs of a few µm on a large radius raise an error (main draws a full loop instead). I could not make an operation hit either one.</li>
+<li>Toolpaths with default settings are identical to main on all three test documents.</li>
+</ul>
+<h2>What changed since the last review (head 8cf9a2c4b15)</h2>
+<ul>
+<li><code>edgeForCmd()</code> no longer uses the cross product <code>d</code>. The midpoint is now half the sweep from the start, in the G2/G3 direction, found with <code>diffAngle()</code> (the change suggested in comment 7077500673).</li>
+<li><code>arcToHelix()</code> returns the input edge when <code>z0 == z1</code> instead of raising.</li>
+<li>New <code>test22</code>: a saved half circle whose G3 must not turn into G2.</li>
+</ul>
+<p>Status of the earlier findings:</p>
+<table>
+<thead>
+<tr>
+<th>Earlier finding</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saved half circles read backwards (6-decimal rounding vs the 1e-6 check on <code>d</code>)</td>
+<td><strong>Fixed.</strong> Hand-written half circles, 144 seams × G2/G3 at R 3/10/50/200: 0 of 1152 wrong at 6 decimals and 0 of 1152 at 4 decimals. Main gets 0 and 124 wrong. Rotated-plate Deburr, saved and reopened, plus Boundary2 over everything: all six half circles stay G2 (the previous head turned hole 3 into G3).</td>
+</tr>
+<tr>
+<td>Arcs just over 180° (π+1e-8, π+5e-7) not split and read on the wrong side</td>
+<td><strong>Fixed.</strong> Every case from π−1e-3 to π+1e-3, R 5 and 50, CW and CCW, exact, 6 and 4 decimals is correct. Main gets π+1e-5 (R 50) and π+1e-3 wrong.</td>
+</tr>
+<tr>
+<td><code>arcToHelix()</code> raises when z0 == z1</td>
+<td><strong>Fixed</strong> (no exception). See &quot;From the code&quot; for the Z it returns.</td>
+</tr>
+</tbody>
+</table>
+<p>The requested test (comment 7077500673, now <code>test22</code>) passes on the PR. It also passes on main, because main's 0.005 check catches that case. It guards the regression the previous head had.</p>
+<h2>Defects</h2>
+<p>None reproduced.</p>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><strong>A flat arc from <code>arcToHelix()</code> comes back at Z=0, not at z0</strong> (<code>Path/Geom.py:605-606</code>). <code>splitEdgeAt()</code> flattens the arc to Z=0 with <code>helixToArc(edge, 0)</code>. When a piece rises less than 1e-6, the new code returns that Z=0 arc unchanged. The old code rebuilt it at z0. Direct call: a <code>G2 X-5 Y0 Z-5.999999 I-5 J0</code> from (5, 0, -6) split at its middle gives both halves at Z0 on the PR and at Z-6/-5.999999 on main. The Tags dressup is the only caller. No saved path in the test models has an arc whose Z changes by 1e-6 to 2e-5, so no operation reached it. Fix: <code>return edge.translated(Vector(0, 0, z0 - edge.Vertexes[0].Z))</code>.</li>
+<li><strong>Arcs a few µm long on a large radius raise &quot;Intersection cannot be computed&quot;</strong> (<code>Path/Geom.py:500</code>, <code>Part.Arc(start, mid, end)</code> with three almost equal points). Unrounded G2/G3 at R 50 to 500 with chords of 1.5e-6 to 2e-5 mm fail in up to 46% of the seam angles tried (e.g. R 500, 1e-5 mm: 29 of 72). Main never raises; it reads all of these as full circles of 314 to 3142 mm. The PR still replaces a silent loop with an error, but no operation produced such an arc: 60 random Boundary2 boxes over the class-tray Profile gave no errors or loops on either side. Possible fix: return <code>None</code> (like a zero-length line) when the chord is below <code>Tolerance</code>·R or so, or build the arc with <code>Part.ArcOfCircle(circle, a0, a1)</code> from the angles.</li>
+</ul>
+<p>Dropped code-review findings: a full-circle G2 built as CCW from +X, and a full-turn helix (<code>G2 X5 Y0 Z-1 I-5 J0</code> from (5,0,0)) raising ZeroDivisionError. Both are also on main and the PR does not touch them.</p>
+<h2>Edge cases the requester asked about</h2>
+<p>All of these come from one headless A/B probe, the PR's base commit vs the PR. &quot;Correct&quot; means right length and every piece's midpoint lies on the original arc.</p>
+<ul>
+<li><strong>Small arcs:</strong> hand-written G2/G3, 72 seams per length, R 2.4/10/100.
+<ul>
+<li>Exact coordinates: the PR reads every arc from 1.5e-6 mm up correctly. Only 1e-7 and 5e-7 mm (below <code>Tolerance</code>) become full circles. Main turns everything up to 0.002 mm (R 2.4) or 0.0005 mm (R 10, R 100) into a loop.</li>
+<li>Rounded to 6 decimals: the PR reads 3e-6 mm and up correctly. At 1.5e-6 mm, 26 to 35 of 72 turn into loops; below that, most do. That is the rounding step itself.</li>
+<li>The issue's arc (<code>test21</code>): 0.00208 mm on the PR, 15.08 mm on main.</li>
+</ul>
+</li>
+<li><strong>Nearly complete circles from <code>cmdsForEdge</code></strong> (2π−1e-8 to 2π−1e-3, R 5 and R 50): split in two, all correct, exact and rounded. Main reads 2π−1e-3 as a 0.005/0.05 mm arc.</li>
+<li><strong>Complete circles:</strong> <code>cmdsForEdge</code> writes two half circles. 576 circles with rotated seams, both directions, rounded to 6 decimals: 0 wrong (main 0).</li>
+<li><strong>Single-command near-full circles</strong> (imported G-code, end 1e-5 to 5e-4 mm off the start): the PR now follows G2/G3. If the end is just past the start in the cut direction, you get a near-full circle (correct). If it lands just short, you get a 0.0000 to 0.001 mm arc. Main reads all of them as full circles. This follows the &quot;full circles have exactly equal end points&quot; decision in the discussion. FreeCAD's own saved paths keep equal end points.</li>
+<li><strong>Arcs over 180°:</strong> <code>flip=True</code> 200°, 270° and 359° are correct (main loses 5.6 to 50 mm). A hand-written <code>G3 X0 Y-10 I-10 J0</code> from (10,0) now reads as the 270° arc, 47.1 mm (main reads 15.7 mm). That was listed last round as a problem also on main; this PR now fixes it.</li>
+<li><strong><code>arcToHelix</code>:</strong> 90° to 300°, CW and CCW: start, middle and end match main to 0.0001 mm. For flat input, see above.</li>
+<li><strong>Save/reload:</strong> rotated plate (three holes at non-round positions, 23°), Deburr, saved and reopened in the GUI. A Boundary2 over everything gives the same six G2 half circles. A Boundary2 box cutting the 20 mm hole keeps a 276° arc as two G2 moves, 40.9 mm, nothing outside the box. A narrower box leaves one G2. Main could not recompute these Boundary2 dressups headless on this file; I did not look into why.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Engrave, Deburr and any op that writes arcs through <code>cmdsForEdge</code> now emit full circles and arcs over 180° as two G2/G3 moves (tested: Deburr, 3 holes → 6 moves).</li>
+<li>Boundary, Boundary2 and Tags dressup output is split the same way (tested on Boundary2; Boundary and Tags not tested).</li>
+<li><code>edgeForCmd</code> now follows G2/G3 for every planar arc, so hand-written or imported arcs over 180° read the long way around, as G-code means (tested).</li>
+<li>A single G2/G3 whose end is not exactly its start is no longer a full circle. It reads in the commanded direction (tested, see edge cases).</li>
+<li>The Boundary dressup no longer renames the last move of a clipped arc or helix to the original command name. Main wrote bare <code>G2</code> moves with no I/J (tested in the previous round; that code has not changed since; not retested).</li>
+<li><code>arcToHelix()</code> is rewritten to build the helix directly (tested, matches main except flat input).</li>
+</ul>
+<p>No properties, enum options, panel widgets, defaults or file formats change.</p>
+<h2>Toolpaths, A/B against main (default settings, every op recomputed)</h2>
+<ul>
+<li>pocket-island-variants (26 ops): identical.</li>
+<li>class-tray-A: identical.</li>
+<li>twp-test-block-job (16 ops): identical. &quot;Face Top&quot; fails with &quot;No shape found at final depth&quot; on both sides.</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li><strong>#33146: fixed.</strong> The issue's arc and every short arc down to the rounding step read at their real length. 60 Boundary2 boxes on a real Profile gave no extra loops. The issue's attached file could not be downloaded in this run, so its own job was not replayed.</li>
+</ul>
+<h2>Unit tests</h2>
+<p>Full CAM suite: 2261 tests, OK (11 skipped, 4 expected failures). <code>test21</code> (the issue's arc) and <code>test22</code> (saved half circle) pass. <code>test41</code> expects two moves for a full circle. No test covers <code>arcToHelix</code> with flat input or very short arcs on a large radius.</p>
+<h2>Media</h2>
+<ul>
+<li><code>setup_rotated_plate_deburr.png</code>: the test plate (transparent) with the Deburr path on three holes.</li>
+<li><code>pr_boundary2_partial_box.png</code>: Boundary2 with a box (blue) cutting the large hole; the remaining 276° arc stays inside the box.</li>
+<li><code>demo.mp4</code>: Deburr, Boundary2 over everything, Boundary2 with the partial box, then a narrower box.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-2" data-job="33275-7045494046" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 2</span><span class="meta">2026-11-20 12:30 · PR head 8cf9a2c4b15 · main e046e64dd31 · requested by @davidgilkaufman</span></summary>
 <div class="body">
 <section class="notes"><h2>Requested by @davidgilkaufman</h2><p>I think it&#x27;s updated since your last review, please look again, check for the problem you found before, check a lot of edge cases in general. Including the effects of save/load rounding, I guess, and small arcs, and nearly complete circles, and actually complete circles. I&#x27;m surprised half circles are an edge case, but i guess it makes sense given the strategy to split at half circle if it&#x27;s more than a half circle, so look at the code for where splits happen and test edge cases around that valu</p></section>
