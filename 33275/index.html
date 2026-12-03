@@ -66,35 +66,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Fix edgeForCmd</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-03 17:12</span><span>Review 3 · head 2e910f6 · requested by @Connor9220</span></a></li><li><a href="#review-2"><span class="t">2026-11-20 12:30</span><span>Review 2 · head 8cf9a2c · requested by @davidgilkaufman</span></a></li><li><a href="#review-1"><span class="t">2026-11-14 23:57</span><span>Review 1 · head 4c0a91f · requested by @Connor9220</span></a></li></ol></nav>
-<section class="review" id="review-3" data-job="33275-rereview-20261203-163503" data-state="draft">
+<section class="review" id="review-3" data-job="33275-rereview-20261203-163503" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 3</span><span class="meta">2026-12-03 17:12 · PR head 2e910f6bfe4 · main 861ec1574c1 · requested by @Connor9220</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Both earlier problems are fixed. Saved half circles and arcs just over 180° now follow G2/G3, and a Boundary2 on a reopened Deburr keeps every hole clockwise.</li>
-<li>#33146 stays fixed: short arcs read at their real length down to the save rounding (about 1 µm).</li>
-<li>No reproduced defects. Toolpaths match main on all three test documents.</li>
-</ul>
-<p><strong>From the code (not reproduced)</strong></p>
-<ul>
-<li><code>arcToHelix()</code> returns a flat piece at Z=0, not z0 (Geom.py:606): <code>splitEdgeAt()</code> on <code>G2 ... Z-5.999999</code> from Z-6 gives both halves at Z0 (main: Z-6). Only Tags calls it; no op reached it.</li>
-<li><code>edgeForCmd()</code> raises &quot;Intersection cannot be computed&quot; for unrounded arcs of 1.5e-6 to 2e-5 mm at R 50-500 (Geom.py:500). Main reads them as full loops instead. No op produced one.</li>
-</ul>
-<p><strong>Not in the PR description</strong></p>
-<ul>
-<li>Engrave/Deburr write full circles and arcs over 180° as two moves (tested)</li>
-<li>Boundary, Boundary2 and Tags output split the same way (tested on Boundary2)</li>
-<li>Hand-written arcs over 180° now read the long way, as G2/G3 means (tested)</li>
-<li>A G2/G3 ending near, but not exactly at, its start is no longer a full circle (tested)</li>
-<li>Boundary no longer writes bare G2 moves without I/J (not tested this round)</li>
-<li><code>arcToHelix()</code> rewritten (tested)</li>
-</ul>
-<p><strong>Issues</strong></p>
-<ul>
-<li>#33146: fixed (the issue's arc and short-arc sweeps; the issue's file was not opened)</li>
-</ul>
-</div></section><section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Prior findings (review 2, head 8cf9a2c4b15): saved half circles read backwards after save/reopen (cross-product d vs 6-decimal rounding); arcs just over 180 deg same; arcToHelix raises when z0==z1. I then suggested G2/G3 + diffAngle() in edgeForCmd with a failing test (comment 7077500673); tarman3 says Done. Check each is fixed, run that test, recheck #33146, small arcs, near/full circles, &gt;180 deg arcs, save/reload.</p></section>
+<section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Prior findings (review 2, head 8cf9a2c4b15): saved half circles read backwards after save/reopen (cross-product d vs 6-decimal rounding); arcs just over 180 deg same; arcToHelix raises when z0==z1. I then suggested G2/G3 + diffAngle() in edgeForCmd with a failing test (comment 7077500673); tarman3 says Done. Check each is fixed, run that test, recheck #33146, small arcs, near/full circles, &gt;180 deg arcs, save/reload.</p></section>
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2261 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-3" src="3/demo.mp4" controls preload="metadata" playsinline poster="3/poster.jpg"></video><figcaption>Rotated plate, Deburr saved and reopened: Boundary2 over everything keeps all holes G2; a box cutting the large hole keeps the 276 degree arc inside it</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-3" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Deburr on three holes, plate rotated 23 degrees</span><span class="det">With the PR each hole is written as two G2 half circles (clockwise). The file was saved and reopened, so the arcs are rounded to 6 decimals.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="7.58"><span class="t">0:07</span><span><span class="cap">Boundary2 with a box around everything</span><span class="det">After reopening, all six half circles stay G2, the same path as the Deburr. The earlier PR version turned one hole into G3 here.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="15.58"><span class="t">0:15</span><span><span class="cap">Boundary2 with a box (blue) that cuts the large hole</span><span class="det">The 276 degree arc that is left is written as two G2 moves and read back correctly: nothing outside the box, 40.9 mm long.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="23.58"><span class="t">0:23</span><span><span class="cap">Make the box narrower: Width 30 -&gt; 22 mm</span><span class="det">The box top moves down past the hole&#x27;s center. The dressup keeps only the arc still inside the box, as one G2.</span></span></button></li></ol>
 <div class="shots"><figure class="shot"><a href="3/pr_boundary2_partial_box.png"><img src="3/pr_boundary2_partial_box.png" alt="PR: Boundary2 with a box (blue) cutting the large hole keeps the 276 degree arc, read back correctly after reopening"></a><figcaption>PR: Boundary2 with a box (blue) cutting the large hole keeps the 276 degree arc, read back correctly after reopening</figcaption></figure><figure class="shot"><a href="3/setup_rotated_plate_deburr.png"><img src="3/setup_rotated_plate_deburr.png" alt="Test setup: plate rotated 23 degrees with three holes, Deburr path (each hole written as two G2 half circles)"></a><figcaption>Test setup: plate rotated 23 degrees with three holes, Deburr path (each hole written as two G2 half circles)</figcaption></figure></div>
