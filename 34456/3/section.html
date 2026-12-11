@@ -1,0 +1,134 @@
+<section class="review" id="review-3" data-job="34456-7625984065" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 3</span><span class="meta">2026-12-11 11:04 · PR head d83ad7b4c6f · main 37f9fac3076 · requested by @tarman3</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2354 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-3" src="3/demo.mp4" controls preload="metadata" playsinline poster="3/poster.jpg"></video><figcaption>Both fixes, then the three remaining problems: Save, Shift, and markers off the part</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-3" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Fixed: clicking the snap marker adds the location</span><span class="det">Center snap on. The marker is clicked and 65, 58 is added.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="13.84"><span class="t">0:13</span><span><span class="cap">Fixed: clicking empty background adds nothing</span><span class="det">Two clicks above the part. The list does not change.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="23.87"><span class="t">0:23</span><span><span class="cap">New: hover, then Save stores the wrong point</span><span class="det">The hole rim shows 90, 35. On the way to Save the fields follow the background.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="36.87"><span class="t">0:36</span><span><span class="cap">Still there: Shift does not lock the direction</span><span class="det">Editing 30, 10 with Shift held and no snap: X and Y both change.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="52.87"><span class="t">0:52</span><span><span class="cap">New: clicks on an off-part marker can be ignored</span><span class="det">Extension snap: the first click works. Leave the line, come back: two clicks do nothing.</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="3/extension_marker_ignored.png"><img src="3/extension_marker_ignored.png" alt="The extension marker and its coordinates show, but after leaving the line and coming back two clicks added nothing"></a><figcaption>The extension marker and its coordinates show, but after leaving the line and coming back two clicks added nothing</figcaption></figure><figure class="shot"><a href="3/marker_click_fixed.png"><img src="3/marker_click_fixed.png" alt="Fixed: clicking the center marker on the round boss adds 65, 58"></a><figcaption>Fixed: clicking the center marker on the round boss adds 65, 58</figcaption></figure><figure class="shot"><a href="3/save_background_point.png"><img src="3/save_background_point.png" alt="Pointing at the large hole&#x27;s rim, then Save: row 3 is 171.17, 37.50, off the part, instead of 90, 35"></a><figcaption>Pointing at the large hole&#x27;s rim, then Save: row 3 is 171.17, 37.50, off the part, instead of 90, 35</figcaption></figure><figure class="shot"><a href="3/shift_not_locked.png"><img src="3/shift_not_locked.png" alt="Editing 30, 10 with Shift held and no snap: X and Y both changed, to 100.06, 14.80"></a><figcaption>Editing 30, 10 with Shift held and no snap: X and Y both changed, to 100.06, 14.80</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li>Clicking the snap marker and adding a holding tag with Save, both broken in the last review, now work.</li>
+<li>New: pointing at a hole and pressing Save drills somewhere else, because the coordinates change on the way to the button.</li>
+<li>Minor: clicks on an extension or grid marker off the part are sometimes ignored.</li>
+<li>Minor, still there: holding Shift doesn't lock the direction when nothing snaps.</li>
+</ul>
+<h2>Earlier findings</h2>
+<table>
+<thead>
+<tr>
+<th>Reported</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clicks on the snap marker are ignored</td>
+<td>Fixed. Seven clicks on and around a face-center marker in a tilted view all counted. Inside a through hole the marker now disappears instead of ignoring the click</td>
+</tr>
+<tr>
+<td>Holding Tags: Save doesn't add the tag</td>
+<td>Fixed. Works after pointing at the path and after typing coordinates</td>
+</tr>
+<tr>
+<td>Shift doesn't lock the direction</td>
+<td>Still there (defect 3)</td>
+</tr>
+<tr>
+<td>First mouse move in a new view can be wrong</td>
+<td>Fixed in the code: the marker is now read after <code>snap()</code> (not run)</td>
+</tr>
+<tr>
+<td>Unsnapped picks land in the wrong place</td>
+<td>Still fixed</td>
+</tr>
+<tr>
+<td>Clicking empty background adds a location</td>
+<td>Still fixed</td>
+</tr>
+<tr>
+<td>Wrong coordinates if Draft's working plane isn't XY</td>
+<td>Still fixed</td>
+</tr>
+<tr>
+<td>Apply stays grayed out on the Location page</td>
+<td>Still fixed</td>
+</tr>
+</tbody>
+</table>
+<h2>Defects</h2>
+<h3>1. Base Location: pointing at a spot and pressing Save stores the wrong point</h3>
+<p>Over empty background, X and Y now follow the cursor, projected onto Draft's working plane. In the last version they
+stayed at the last point on the part. The way from the part to Save crosses the background, so Save stores the spot
+where the mouse left the view.</p>
+<p>Pointing at the hole rim showed 90, 35. Save then stored 171.17, 37.50, which is 51 mm outside the part. Clicking the rim
+instead stores 90, 35 correctly. Typed coordinates are overwritten the same way if the mouse passes over the view before
+Save.</p>
+<p>The Holding Tags picker keeps the last point, so it doesn't have this. On main the picker is broken by the error, so
+there is nothing to compare with.</p>
+<p>Possible fix: leave the displayed point alone when the marker is hidden and nothing is under the cursor. Skip the
+<code>self.pt = p</code> and <code>displayPoint(p)</code> there, or set <code>p = None</code>.</p>
+<h3>2. Clicks on a marker off the part can be ignored</h3>
+<p>Extension and grid markers off the part can now be clicked, but only while the picker still remembers an object from
+before. Moving over unsnapped background clears that object, and reaching the next marker doesn't set it again.</p>
+<table>
+<thead>
+<tr>
+<th>Step (Extension, Endpoint, Midpoint and Center snaps on)</th>
+<th>Marker</th>
+<th>Click</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>From the edge, along its extension to 132, 70</td>
+<td>shown</td>
+<td>added</td>
+</tr>
+<tr>
+<td>Off the line and back to 132, 70</td>
+<td>shown</td>
+<td>ignored</td>
+</tr>
+</tbody>
+</table>
+<p>Grid markers do the same if the mouse hasn't been over an object since.</p>
+<p>Possible fix: decide whether a click counts from &quot;marker visible or something under the cursor&quot;, not from <code>self.obj</code>.</p>
+<h3>3. Shift doesn't lock the direction when nothing snaps</h3>
+<p>Same as in the last review: the fallback replaces the point Draft locked with the raw pick. Editing a location at
+30, 10 and moving over the top face with Shift held gave 100.06, 14.80. One of the two values should have stayed put.
+In a second test the lock worked over the background and was lost over the part.</p>
+<p>Possible fix: skip the fallback while Shift is down.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Any object under the cursor is accepted, even the operation's own toolpath. After Apply, a rapid over a 6 mm hole was
+picked instead of its rim, so the click stored 109.31, 60.64 instead of 110, 60. (tested)</li>
+<li>Extension and grid points off the part can be picked, with the limit in defect 2. (tested)</li>
+<li>Unsnapped picks use the point on the face, and Draft's working plane is no longer applied to the result. (tested)</li>
+<li>Holding Tags: Save accepts typed coordinates that are on the path. (tested)</li>
+<li>License header replaced with the SPDX form. (not tested)</li>
+</ul>
+<h2>Checked, fine</h2>
+<ul>
+<li>Remove, then Apply: 4 holes became 3. Nothing recomputes before Apply or OK.</li>
+<li>Cancel after adding and removing: the locations and holes come back as they were.</li>
+<li>Holding Tags: clicking the path, editing a tag, and background clicks (ignored).</li>
+<li>Unit tests: 2354 run, all pass (11 skipped, 4 expected failures). None cover this picker.</li>
+</ul>
+<p>Only Drilling and Holding Tags were tested. Tapping, Pocket and Adaptive share the Base Location page.</p>
+<h2>Seen once, not from this PR</h2>
+<ul>
+<li>Opening the Drilling panel failed with <code>Internal C++ object (PySide6.QtWidgets.QWidget) already deleted</code>, in <code>getForm()</code>
+of <code>CircularHoleBase.py</code>, a file this PR doesn't change. The next try worked. Not run on main.</li>
+</ul>
+<h2>Dropped from the code review</h2>
+<ul>
+<li>Work plane picks, editing a tag on a work plane, and removing several rows: also on main, in code this PR doesn't change.</li>
+<li>Clicks on geometry from another document: a Job's model is in the active document.</li>
+<li>A click right after reopening the picker: the mouse has to move into the view first, which refreshes the object.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
