@@ -10,6 +10,16 @@
   "head": "af35875aec5"
  },
  {
+  "pr": 34456,
+  "run": 1,
+  "job": "34456-local-20261210-191626",
+  "title": "CAM: Fix GetPoint",
+  "date": "2026-12-10 19:38",
+  "requester": "Connor9220",
+  "poster": true,
+  "head": "7458205a77f"
+ },
+ {
   "pr": 33969,
   "run": 2,
   "job": "33969-local-20261210-191626",

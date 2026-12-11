@@ -1,0 +1,131 @@
+<section class="review" id="review-1" data-job="34456-local-20261210-191626" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-10 19:38 · PR head 7458205a77f · main ab389665230 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>First review of this small PR (GetPoint.py, 41+/41-): Snapper lost lastSnappedObject in #20200. Reproduce the AttributeError on main with the steps in the PR, then check the fix with the real mouse: Drilling &gt; Base Location &gt; Add, hover and click vertices, edges, circular edges and faces of the model; check the picked coordinates are right (including a Job whose model is moved/rotated), Esc/cancel, right-click, edit an existing location, and that other users of GetPoint (grep for them: e.g. start point, Tags, Boundary) still work. Note the diff is larger than the one attribute: list what else changed.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2349 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>The PR with the real mouse: picking works, an unsnapped pick lands off the part, a snapped pick is right, and background clicks add locations.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Picking drill locations works again</span><span class="det">Drilling &gt; Base Location &gt; Add. On main, moving the mouse here only logs an AttributeError.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="6.98"><span class="t">0:06</span><span><span class="cap">Click the top face at the red dot</span><span class="det">Draft&#x27;s factory snap settings, isometric view. The dot is at X 60, Y 60.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="14.98"><span class="t">0:14</span><span><span class="cap">The location lands 28 mm away, off the part</span><span class="det">Top view: red = where we clicked, yellow = where it will drill (X 40, Y 80).</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="20.98"><span class="t">0:20</span><span><span class="cap">With Draft&#x27;s snaps turned on, the pick is right</span><span class="det">Clicking the rim of the hole gives its center: X 90, Y 35.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="29.98"><span class="t">0:29</span><span><span class="cap">Now click the empty background twice</span><span class="det">Two more locations appear, at a point the mouse only passed over.</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/background_clicks.png"><img src="1/background_clicks.png" alt="PR: one real pick (row 1), then two clicks on empty background (rows 2 and 3)."></a><figcaption>PR: one real pick (row 1), then two clicks on empty background (rows 2 and 3).</figcaption></figure><figure class="shot"><a href="1/main_error.png"><img src="1/main_error.png" alt="main: moving the mouse over the model only logs the AttributeError, and X/Y stay at 0."></a><figcaption>main: moving the mouse over the model only logs the AttributeError, and X/Y stay at 0.</figcaption></figure><figure class="shot"><a href="1/pick_off_top.png"><img src="1/pick_off_top.png" alt="PR, Draft&#x27;s default snaps: the red dot is where we clicked in the isometric view, the yellow dot is where it will drill."></a><figcaption>PR, Draft&#x27;s default snaps: the red dot is where we clicked in the isometric view, the yellow dot is where it will drill.</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li>The error is fixed: picking drill locations with the mouse works again, and snapped picks are correct.</li>
+<li>With Draft's default snap settings, a pick in a tilted view lands in the wrong place (28 mm off in our test, outside the part).</li>
+<li>Clicking empty background adds a drill location, once per click.</li>
+<li>Picks are also wrong when Draft's working plane isn't XY.</li>
+</ul>
+<h2>The fix</h2>
+<p>On main, with the PR's steps, every mouse move over the model logs
+<code>AttributeError: 'Snapper' object has no attribute 'lastSnappedObject'</code>, X/Y stay at 0, and clicks do nothing.
+With the PR there is no error, the fields follow the mouse, and clicks add locations.</p>
+<p>Tested with the real mouse on a 120 x 70 x 20 block with a pocket, an island and a 20 mm through hole.</p>
+<h2>Defects</h2>
+<h3>1. Unsnapped picks land in the wrong place</h3>
+<p>When no Draft snap catches, <code>Snapper.snap()</code> returns the cursor projected onto Draft's working plane (normally Z0),
+not the point on the face under it. The PR accepts that point because the pick ray hit an object.</p>
+<p>Draft's factory setting has every snap type off (<code>snapModes</code> = <code>100000000000000</code>, only the master switch on), so this
+is what someone who never set up Draft gets.</p>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Draft snaps</th>
+<th>Clicked</th>
+<th>Location stored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Isometric</td>
+<td>factory</td>
+<td>top face at 60, 60</td>
+<td>40.4, 79.8 (28 mm off; the part ends at Y 70)</td>
+</tr>
+<tr>
+<td>Isometric</td>
+<td>factory</td>
+<td>hole rim at 90, 25</td>
+<td>70.4, 44.7</td>
+</tr>
+<tr>
+<td>Isometric</td>
+<td>factory</td>
+<td>corner at 120, 0</td>
+<td>100.4, 19.8</td>
+</tr>
+<tr>
+<td>Top</td>
+<td>factory</td>
+<td>top face at 60, 60</td>
+<td>60.0, 59.6 (right, to the pixel)</td>
+</tr>
+<tr>
+<td>Isometric</td>
+<td>Endpoint + Midpoint + Center</td>
+<td>hole rim</td>
+<td>90, 35 (hole center, right)</td>
+</tr>
+<tr>
+<td>Isometric</td>
+<td>Endpoint + Midpoint + Center</td>
+<td>corner at 120, 0</td>
+<td>120, 0 (right)</td>
+</tr>
+</tbody>
+</table>
+<p>The error grows with the height of the face above Z0. A toolpath under the cursor does the same even with snaps on.</p>
+<p>Possible fix: when nothing was snapped, use the <code>x</code>, <code>y</code>, <code>z</code> that <code>getObjectInfo()</code> already returned.</p>
+<h3>2. Clicking empty background adds a location</h3>
+<p>When nothing is under the cursor, <code>mouseMove</code> skips everything, so <code>self.obj</code> and the displayed point keep their last
+values and <code>click()</code> still accepts. <code>self.obj</code> isn't reset when the picker opens either.</p>
+<ul>
+<li>One good pick at 90, 35, then two background clicks: 60, 70 is added twice. The mouse only passed over that point.</li>
+<li>The duplicates are drilled: the path has two G81 moves at the same X/Y.</li>
+<li>Close the picker, press Add and click only the background: adds 0, 0.</li>
+</ul>
+<p>Possible fix: set <code>self.obj = None</code> when <code>getObjectInfo()</code> returns nothing, and at the start of <code>getPoint()</code>.
+The Holding Tags picker has the same stale click; that branch is the same on main.</p>
+<h3>3. Wrong coordinates when Draft's working plane isn't XY</h3>
+<p><code>DraftWorkingPlane.getLocalCoords()</code> converts the point to working-plane coordinates, which are then stored as global
+ones. With the working plane on Auto in an isometric view, the hole center at 90, 35, 20 is stored as
+88.4, -6.1, 43.3. The default working plane is XY, so this needs a changed preference or a plane set earlier in
+Draft. The line is also on main, but the error stopped it from having any effect.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Coordinates only update while the mouse is over an object, so grid and extension points off the part can't be
+picked. They freeze at the last point on the part. (tested)</li>
+<li>The picked object is now whatever is under the cursor, including toolpaths. (tested)</li>
+<li>The license header is replaced with the SPDX form, LGPL 2.1 or later. (not tested)</li>
+</ul>
+<p>The <code>click()</code> change only merges two <code>if</code> statements, with no change in behavior.</p>
+<h2>Checked, fine</h2>
+<ul>
+<li>Model moved and rotated in the Job: five picks around the rim all gave the exact hole center.</li>
+<li>Edit an existing location; Edit then Close (no change); typed coordinates with Save.</li>
+<li>Right-click adds nothing.</li>
+<li>Esc the first time closes the picker and keeps the locations.</li>
+<li>Holding Tags: adding a tag by clicking the path works. Editing a tag was not tested.</li>
+<li>Set Start Point does not use this file, and nothing named Boundary does either (from the code, not run).</li>
+<li>Unit tests: 2349 run, all pass (11 skipped, 4 expected failures). None cover this picker.</li>
+</ul>
+<p>The Base Location page is shared by Drilling, Tapping, Pocket and Adaptive. Only Drilling was tested.</p>
+<h2>Also on main</h2>
+<ul>
+<li><strong>Esc after a second Add closes the whole panel.</strong> Add, click, Esc, Add, click, Esc: the second Esc cancels the
+Drilling panel and discards its changes. On the PR, every mouse move over the model then logs an error.</li>
+<li><strong>Work planes.</strong> Locations are read in the operation's work plane, but picks are stored in world coordinates. On a
+20-degree hole whose plane starts at X15 Y25, a rim pick was stored as 18.2, 25 instead of 3, 0. Seen on the PR; the
+code that stores it is unchanged from main.</li>
+<li><strong>Other add-ons.</strong> If an add-on creates Draft's snapper without loading Draft's tools, main fails with
+<code>module 'FreeCAD' has no attribute 'DraftWorkingPlane'</code> instead. The PR reads the same attribute, so it should fail
+too (not run on the PR).</li>
+</ul>
+<h2>Dropped from the code review</h2>
+<ul>
+<li>&quot;Clicks on geometry from another document are ignored&quot;: a Job's model is in the active document.</li>
+<li>&quot;Editing a tag ignores the work plane&quot;: unchanged from main, and in a file this PR doesn't touch.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
