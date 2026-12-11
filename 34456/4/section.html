@@ -1,0 +1,102 @@
+<section class="review" id="review-4" data-job="34456-7632548204" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 4</span><span class="meta">2026-12-11 15:06 · PR head 11018afaa2c · main efc4b46503f · requested by @tarman3</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again
+
+Questions about issues which was found
+How behavior compared, if `getPoint` in `main` branch broken and raise error `AttributeError: &#x27;Snapper&#x27; object has no attribute &#x27;lastSnappedObject&#x27;`?
+
+**Minor: clicks on markers off the part are sometimes ignored.**
+Is this really a issue? Step 2 on video showing the same behavior like a correct
+
+**Minor, still there: Shift doesn&#x27;t lock the direction when nothing snaps.**
+I do not see any methods in `getPoint` which can provide such be</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2355 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-4" src="4/demo.mp4" controls preload="metadata" playsinline poster="4/poster.jpg"></video><figcaption>Drilling Base Location on the PR: center snap on the hole, click to add, fields hold over the background, then Edit with Shift held (snaps off) where X and Y both follow the mouse, then Apply</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-4" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Drilling &gt; Base Location &gt; Add, point at the hole</span><span class="det">Center snap: the marker sits on the hole center and the fields read 90, 35 mm (shown in inches)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="8.93"><span class="t">0:08</span><span><span class="cap">Click the marker: the location is added</span><span class="det">90.00, 35.00 appears in the table; the path is not recomputed until Apply</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="15.45"><span class="t">0:15</span><span><span class="cap">Move off the part</span><span class="det">Over empty background the fields keep the last point instead of following the mouse (fixed since the last review)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="21.45"><span class="t">0:21</span><span><span class="cap">Finding: snaps off, Edit the location, hold Shift</span><span class="det">Moving to 62, 52 on the top face: X and Y both change (62.03, 51.83). Draft&#x27;s snapper locked X to 90, but the picker replaces that with the raw face point</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="31.95"><span class="t">0:31</span><span><span class="cap">Close the picker and press Apply</span><span class="det">The drill path is recomputed only now</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="4/pr_center_snap.png"><img src="4/pr_center_snap.png" alt="PR: Add, hovering the hole. The Center snap marker sits on the hole center and the fields read 3.543307 in, 1.377953 in (90, 35 mm)"></a><figcaption>PR: Add, hovering the hole. The Center snap marker sits on the hole center and the fields read 3.543307 in, 1.377953 in (90, 35 mm)</figcaption></figure><figure class="shot"><a href="4/shift_lock_lost.png"><img src="4/shift_lock_lost.png" alt="Finding: editing the location at 90, 35 with Shift held and snaps off, cursor at 62, 52 on the top face. The fields show 2.442189 in, 2.040679 in (62.03, 51.83 mm): both axes moved, no lock"></a><figcaption>Finding: editing the location at 90, 35 with Shift held and snaps off, cursor at 62, 52 on the top face. The fields show 2.442189 in, 2.040679 in (62.03, 51.83 mm): both axes moved, no lock</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li>Fixed: pointing at a hole and pressing Save no longer stores a point off the part. Over empty background the fields keep the last point on the part, and Save stores what they show.</li>
+<li>Minor, still there: holding Shift while editing a location doesn't lock the direction when nothing snaps. Draft's snapper returns the locked point, and the picker replaces it with the raw point on the face.</li>
+<li>Dropped: lost clicks on markers off the part. It still happens, but only where nothing is under the cursor, which is not a place anyone drills.</li>
+</ul>
+<p>PR head 11018afaa, applied on main and built. Tested in the GUI on the pocket-island job (120x70x20 block with a Ø20 hole at 90, 35) with a Drilling operation, driving the real mouse on the test display.</p>
+<h2>Answers to the questions</h2>
+<p><strong>How was this compared with main, when the picker is broken there?</strong> The picker itself can't be compared: on main every mouse move over the view raises the <code>lastSnappedObject</code> error. Picker findings are judged against what the panel shows (the marker and the X/Y fields) and against what Draft's snapper returns for the same mouse position. Code outside the picker was compared with main in the earlier runs: Remove/Apply, and Holding Tags picks, which go through the path branch that still works on main.</p>
+<p><strong>Clicks on markers off the part: is it really an issue?</strong> It still happens. Follow an edge's extension off the part and click: the location is added. That is the case in step 2 of the last video, where the mouse comes straight from the edge. Then move off the line and back onto the marker: the marker and the numbers are there, but the click does nothing. It only happens where nothing is under the cursor, off the model, and nobody puts a drill location there. With the stock shown, the cursor near the model hits the model's own snaps anyway. So it is no longer listed as a defect.</p>
+<p><strong>Shift: there's no such method in getPoint.</strong> The lock comes from Draft. Line 148 passes <code>constrain=shift</code> to <code>Snapper.snap()</code>, and Draft returns the locked point. Measured: editing a location at 132.04, 70 with snaps off and the cursor at 80, 50 on the top face, <code>snap()</code> returned 132.04, 49.96 (X held). Lines 150-153 then replace that point with <code>snapInfo</code>'s raw point whenever the marker is hidden. The fields showed 80, 49.8. When a snap marker is showing, the PR keeps Draft's point, so the lock only works when something snaps.</p>
+<h2>Earlier findings</h2>
+<table>
+<thead>
+<tr>
+<th>Reported last time</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pointing at a hole, then Save, stores a point off the part</td>
+<td><strong>Fixed.</strong> Over the background the fields keep the last point on the part. Hovering the hole gave 90, 35. Leaving the part over its right edge snapped 120, 35, and the background kept 120, 35 at three spots. Save stored 120, 35, which matches the fields</td>
+</tr>
+<tr>
+<td>Clicks on a marker off the part can be ignored</td>
+<td>Still there (extension marker at 132, 70: first click added, after leaving the line and coming back the click was ignored). Dropped, see above</td>
+</tr>
+<tr>
+<td>Shift doesn't lock the direction when nothing snaps</td>
+<td><strong>Still there</strong> (defect 1)</td>
+</tr>
+<tr>
+<td>Clicks on the snap marker ignored; Holding Tags Save</td>
+<td>Marker clicks work (hole-center marker, in the video). Tags not retested: that branch is unchanged since the last run</td>
+</tr>
+</tbody>
+</table>
+<h2>Defects</h2>
+<h3>1. Shift doesn't lock the direction when nothing snaps (minor)</h3>
+<p>Editing the location at 90, 35 with all snaps off, then moving to 62, 52 on the top face with Shift held: the fields read 62.03, 51.83. Both X and Y moved. Over empty background the fields freeze instead. The same move with snaps on is caught by Ortho/Center snaps and Draft's own result is used, so it mostly shows when no marker is visible.</p>
+<p>Repro:</p>
+<ol>
+<li>Drilling &gt; Base Location: add a location, select it, press Edit.</li>
+<li>Turn snaps off (or keep the cursor away from snap points).</li>
+<li>Hold Shift and move over a face: X and Y both change.</li>
+</ol>
+<p>Possible fix: skip the fallback while Shift is down, e.g. <code>if tracker is not None and tracker.switch.whichChild.getValue() == -1 and not shift:</code>.</p>
+<h2>From the code (not reproduced)</h2>
+<p>None kept. The code review's findings were checked and dropped:</p>
+<ul>
+<li>No recompute after Add/Edit/Remove: stated in the PR description. Checked: the path updates on Apply.</li>
+<li>Lookup by <code>ActiveDocument</code> misses objects from other documents: a Job's model clone is in the Job's document.</li>
+<li>The returned object can differ from the snapped spot: only the click gate uses it (covered by the dropped off-part item). <code>addLocationAt</code> ignores it, and <code>addNewTagAt</code> no longer reads it.</li>
+<li>Locations get the face's Z: Drilling takes depth from its own properties, and main's old code also passed Draft's 3D point.</li>
+<li><code>snap()</code> returning None while busy: events run one at a time on the GUI thread.</li>
+<li>Editing a tag on a work plane, and the point rounded to the field precision: also on main, in code this PR doesn't change.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Any object under the cursor is accepted, even the operation's own toolpath. (tested in the last run, code unchanged)</li>
+<li>Extension and grid points off the part can be picked, but only right after hovering an object. (tested)</li>
+<li>Unsnapped picks use the point on the face, including its Z, and Draft's working plane is no longer applied (snaps off, top face: 100.01, 44.76, Z 20). (tested)</li>
+<li>Over empty background the X/Y fields stop following the mouse and keep the last point on the part, so Save stores that. (tested)</li>
+<li>Holding Tags: Save accepts typed coordinates that lie on the path. (tested in the last run, not retested)</li>
+<li>License header replaced with the SPDX form. (not tested)</li>
+</ul>
+<h2>Checked, fine</h2>
+<ul>
+<li>Center snap on the hole: the marker sits at the hole center, the fields read 90, 35, and a click adds 90.00, 35.00.</li>
+<li>Add, Edit and Remove don't recompute. Apply does: the path went from no holes to 90, 35, 120, 35 and 132.04, 70, and Remove + Apply brought it back down.</li>
+<li>Clicks on empty background add nothing.</li>
+<li>Unit tests: 2355 run, all pass (11 skipped, 4 expected failures). None cover this picker.</li>
+</ul>
+<p>Only Drilling was tested this time. Tapping, Pocket and Adaptive share the Base Location page.</p>
+<h2>Seen, not from this PR</h2>
+<ul>
+<li>Removing several selected rows at once raises <code>Internal C++ object (QTableWidgetItem) already deleted</code> in <code>removeLocation()</code>. That loop is unchanged from main.</li>
+<li>In this test session, the first mouse move raised <code>module 'FreeCAD' has no attribute 'DraftWorkingPlane'</code>, and Shift raised <code>no attribute 'draftToolBar'</code>. After that the snapper stayed &quot;running&quot; and never snapped again. Cause: the test harness had created <code>Gui.Snapper</code> without loading Draft's GUI, so the picker's <code>import DraftTools</code> guard was skipped. Removing that leftover Snapper, the picker loaded Draft itself and snapping worked with no errors, as in a normal session. Not a PR issue.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
