@@ -1,0 +1,117 @@
+<section class="review" id="review-2" data-job="34487-local-20261211-172712" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 2</span><span class="meta">2026-12-11 17:40 · PR head 385e3df3c8b · main 219f9adde32 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Prior review (head 671d732, posted) found: 1) Heidenhain test_cam_allowed_commands_are_classified lost; 2) scope check could not fail (property_scope maps unknown scopes); 3) empty post list -&gt; NameError at import of CAMTests (del _name, _class); 4) user&#x27;s macro-folder post tested instead of the shipped one (also on main); 5) README: --safe-mode, build after cmake; from code: TestPostContract.py:58 supported_commands-only posts skip the command check, :263 M2/M30/T never sent; PR text</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2508 tests · FAILED (errors=2, skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="2/pr_merged_nameerror.png"><img src="2/pr_merged_nameerror.png" alt="PR #34487 applied on current main: the Dynapath and Heidenhain post tests added by #34709 stop with NameError, because the PR removed their PostTestMocks import (2 errors in 115 tests)."></a><figcaption>PR #34487 applied on current main: the Dynapath and Heidenhain post tests added by #34709 stop with NameError, because the PR removed their PostTestMocks import (2 errors in 115 tests).</figcaption></figure><figure class="shot"><a href="2/pr_with_import_ok.png"><img src="2/pr_with_import_ok.png" alt="The same two test classes with &#x27;from CAMTests import PostTestMocks&#x27; put back: all 115 tests pass. The import is the whole fix."></a><figcaption>The same two test classes with &#x27;from CAMTests import PostTestMocks&#x27; put back: all 115 tests pass. The import is the whole fix.</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Two post tests break once this PR is on current main.</strong> #34709 (now merged) added one Dynapath test and one Heidenhain test that call <code>PostTestMocks.moveZero()</code>. This PR removes that import from both files. Git merges the two without a conflict, so the PR's own CI stays green, but the CAM suite on main would get 2 errors. Putting the import back fixes it.</li>
+<li><strong>All earlier findings are fixed.</strong> The Heidenhain refused-command test is back, unchanged from main. The scope check now catches a bad scope. An empty post list no longer stops the CAM tests from loading. The README now uses <code>--safe-mode</code> and says to build after <code>cmake</code>.</li>
+</ul>
+<h2>What was checked</h2>
+<p>This re-review covers head <code>385e3df3c8b</code>. The earlier review covered <code>671d732ef7c</code>. The new commit only changes test code and the README.</p>
+<p>The PR's branch is based on <code>51089c6d8e4</code>, 217 commits behind main. campr applied both commits onto main <code>219f9adde32</code> and built it. The PR changes no compiled code, only <code>CMakeLists.txt</code> test lists, so no toolpath A/B was needed. Main's results come from the full main build (<code>mainref</code>).</p>
+<p>Full CAM suite on the PR applied to main: 2508 tests, 11 skipped, 4 expected failures, <strong>2 errors</strong>, both in the finding below.</p>
+<h2>Finding: two #34709 tests fail with NameError on main</h2>
+<p><code>TestDynapathPost.test_second_reference_plane_is_measured_from_the_zero</code> (line 294) and <code>TestHeidenhainPost.test_blk_form_is_measured_from_the_zero</code> (line 161) came in with #34709 (Job zero). Both call <code>PostTestMocks.moveZero(...)</code>. This PR replaces <code>from CAMTests import PostTestMocks</code> in both files with <code>from CAMTests import PostTestSupport</code>. Each change merges cleanly by itself, but the result uses a name it no longer imports.</p>
+<p>The earlier review flagged this as a hidden conflict while #34709 was still open. #34709 is now on main, so the break is real. GitHub still shows the PR as mergeable, and its CI runs on the old base, so neither shows the break.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Dynapath + Heidenhain tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main <code>219f9adde32</code></td>
+<td>116 run, all pass</td>
+</tr>
+<tr>
+<td>PR applied on main</td>
+<td>115 run, <strong>2 errors</strong> (NameError)</td>
+</tr>
+<tr>
+<td>PR on main + the import put back</td>
+<td>115 run, all pass</td>
+</tr>
+</tbody>
+</table>
+<p>(Main has one more test because the PR folds Heidenhain's schema test into the contract.)</p>
+<p>Fix: rebase onto main and keep <code>from CAMTests import PostTestMocks</code> in both files. Another option is to have <code>PostTestSupport</code> re-export <code>moveZero</code>. <code>moveZero()</code> registers its own cleanup, so it works with the shared mock job of <code>MachinePostTestBase</code>. That was checked by putting the import back.</p>
+<p>Repro:</p>
+<ol>
+<li>Rebase the PR onto current main and build.</li>
+<li><code>bin/FreeCADCmd --safe-mode -t TestCAMApp.TestDynapathPost</code></li>
+<li>The second reference plane test fails with <code>NameError: name 'PostTestMocks' is not defined</code>. <code>TestHeidenhainPost</code> fails the same way.</li>
+</ol>
+<h2>Earlier findings, rechecked</h2>
+<table>
+<thead>
+<tr>
+<th>Earlier finding</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Heidenhain <code>test_cam_allowed_commands_are_classified</code> lost</td>
+<td><strong>Fixed.</strong> Restored, the same as main's, and it passes.</td>
+</tr>
+<tr>
+<td>2. Scope check could not fail</td>
+<td><strong>Fixed.</strong> Giving the first property the scope <code>&quot;bogus&quot;</code> now fails the check for heidenhain, dynapath, generic_multi_axis_industrial and linuxcnc. The unchanged posts pass.</td>
+</tr>
+<tr>
+<td>3. Empty post list: NameError at import</td>
+<td><strong>Fixed.</strong> With <code>machine_post_names()</code> returning <code>[]</code>, the module imports and keeps <code>TestPostContractSubjects</code> and <code>TestPostContract_PostProcessor</code>.</td>
+</tr>
+<tr>
+<td>4. Contract tests the user's macro-folder post</td>
+<td>Still there, also on main. Main's LinuxCNC test loads posts the same way. Not counted against this PR.</td>
+</tr>
+<tr>
+<td>5. README: <code>--safe-mode</code>, build after <code>cmake</code></td>
+<td><strong>Fixed.</strong></td>
+</tr>
+<tr>
+<td><code>load_post()</code> comment about script wrappers</td>
+<td><strong>Fixed.</strong></td>
+</tr>
+<tr>
+<td>A post that loses <code>POST_TYPE</code> silently leaves the contract</td>
+<td>Still there. This is a weak spot of the design, not a defect.</td>
+</tr>
+</tbody>
+</table>
+<h2>Code review (<code>/code-review medium</code>)</h2>
+<ul>
+<li>The NameError above: confirmed (see Finding).</li>
+<li><code>make_rotary_machine()</code> changes the Fanuc and Haas tilted-plane machines to print every word: <strong>wrong, dropped.</strong> <code>Machine.create_3axis_config()</code> already gives metric output with duplicate commands and parameters on. The only real change there is the added toolhead, which is listed below.</li>
+<li><code>MachinePostTestBase.setUpClass</code> does not call <code>super()</code>, and <code>_replaces_pipeline()</code> swallows load errors: no current test is affected, dropped.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>TestPostContract.py:273</code>: the per-command loop reuses one post. <code>reinitialize()</code> does not clear state a post keeps on itself, such as OpenSBP's <code>_current_move_speed_xy</code> and <code>_z</code>. A failure could be reported against the wrong command. No current post fails this way.</li>
+<li><code>TestPostContract.py:56</code>: a post that changes only its schema defaults, such as its supported commands, is not a pipeline post, so it skips the per-command check. Still as in the earlier review.</li>
+<li><code>TestPostContract.py:264</code>: M2, M30 and the T word are never sent, though the description says each command CAM can give a post is checked. Still as in the earlier review.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>The description and commit message say <code>ArgumentPostTestBase</code>. The code has <code>LegacyPostTestBase</code> (tested).</li>
+<li>The dialect tests no longer look up a machine file. They use a test machine built in code (tested).</li>
+<li>Test machines changed: the spindle limit is 24000 rpm everywhere. Dynapath had 6000, and Heidenhain and the industrial post had 12000. The rotary test machines now have a toolhead (tested, all pass).</li>
+<li>Heidenhain's and the industrial post's <code>test_property_schema_is_well_formed</code> move into the contract. Dynapath's becomes <code>test_property_schema_names</code> (tested).</li>
+<li>The README is installed with FreeCAD (not tested).</li>
+</ul>
+<p>There are no user-facing changes. The PR touches only tests, the README and the CMake test lists.</p>
+<h2>Media</h2>
+<p>Two screenshots of the test run inside the PR's FreeCAD: the NameError as merged, and the passing run with the import put back. No video: the PR changes no toolpath or GUI, and the repro is one test command.</p>
+</div>
+</div>
+</details>
+</section>
