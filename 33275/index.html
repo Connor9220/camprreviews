@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="33275-rereview-20261203-163503">
+<meta name="campr-job" content="33275-local-20261210-191626">
 <title>PR #33275 campr</title>
 <meta property="og:title" content="PR #33275: CAM: Fix edgeForCmd">
-<meta property="og:image" content="3/poster.jpg">
+<meta property="og:image" content="4/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -62,12 +62,152 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33275">FreeCAD PR #33275</a><span>3 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33275">FreeCAD PR #33275</a><span>4 reviews</span></div>
 <h1>CAM: Fix edgeForCmd</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-03 17:12</span><span>Review 3 · head 2e910f6 · requested by @Connor9220</span></a></li><li><a href="#review-2"><span class="t">2026-11-20 12:30</span><span>Review 2 · head 8cf9a2c · requested by @davidgilkaufman</span></a></li><li><a href="#review-1"><span class="t">2026-11-14 23:57</span><span>Review 1 · head 4c0a91f · requested by @Connor9220</span></a></li></ol></nav>
-<section class="review" id="review-3" data-job="33275-rereview-20261203-163503" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-4"><span class="t">2026-12-10 19:48</span><span>Review 4 · head f0c41e2 · requested by @Connor9220</span></a></li><li><a href="#review-3"><span class="t">2026-12-03 17:12</span><span>Review 3 · head 2e910f6 · requested by @Connor9220</span></a></li><li><a href="#review-2"><span class="t">2026-11-20 12:30</span><span>Review 2 · head 8cf9a2c · requested by @davidgilkaufman</span></a></li><li><a href="#review-1"><span class="t">2026-11-14 23:57</span><span>Review 1 · head 4c0a91f · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-4" data-job="33275-local-20261210-191626" data-state="final">
 <details class="run" open>
+<summary><span class="rn">Review 4</span><span class="meta">2026-12-10 19:48 · PR head f0c41e234df · main ab389665230 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Last reviewed at head 2e910f6bfe4 (no reproduced defects). On 2026-12-04 the author added a commit &#x27;replace small arc by straight line&#x27; (head f0c41e234d) in answer to our code note about edgeForCmd raising &#x27;Intersection cannot be computed&#x27; for tiny arcs. Review that commit: its threshold, whether it can wrongly turn a real small arc (small tools, engraving, a helix with Z motion, a full circle of tiny radius) into a line, and whether the arcToHelix Z=0 note still holds. Say plainly whether it is ready to merge.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2351 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-4" src="4/demo.mp4" controls preload="metadata" playsinline poster="4/poster.jpg"></video><figcaption>Splitting arcs on this PR: the arc written with I/J goes around the boss (green), the same arc written with R is cut straight through it (red).</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-4" data-t="0.25"><span class="t">0:00</span><span><span class="cap">The part: a plate with a 30 mm boss</span><span class="det">A Custom operation has to go around the boss</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="6.77"><span class="t">0:06</span><span><span class="cap">Arc written with I/J: G2 X58 Y30 I18 J0</span><span class="det">After splitting arcs into lines, the path goes around the boss (green)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="12.95"><span class="t">0:12</span><span><span class="cap">Same arc written with a radius: G2 X58 Y30 R18</span><span class="det">On this PR the split arc is one straight cut through the boss (red), with no warning</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="18.95"><span class="t">0:18</span><span><span class="cap">Both together</span><span class="det">Main refuses the R arc with an error. The PR reads its missing center as a radius of 0, so a &#x27;small arc&#x27;</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="4/issue33146_main_vs_pr.png"><img src="4/issue33146_main_vs_pr.png" alt="Issue #33146, still fixed: main (red) reads the 0.002 mm arc as a full loop, the PR (green) does not. The straight lines were added to show where the arc sits."></a><figcaption>Issue #33146, still fixed: main (red) reads the 0.002 mm arc as a full loop, the PR (green) does not. The straight lines were added to show where the arc sits.</figcaption></figure><figure class="shot"><a href="4/r_arc_intended.png"><img src="4/r_arc_intended.png" alt="What the G-code asks for: the arc goes around the boss."></a><figcaption>What the G-code asks for: the arc goes around the boss.</figcaption></figure><figure class="shot"><a href="4/r_arc_pr_straight.png"><img src="4/r_arc_pr_straight.png" alt="The same arc written with an R word, after splitting arcs on this PR: one straight cut through the boss. Main gives an error instead."></a><figcaption>The same arc written with an R word, after splitting arcs on this PR: one straight cut through the boss. Main gives an error instead.</figcaption></figure></div>
+
+<div class="summary"><h1>Review of PR #33275 &quot;CAM: Fix edgeForCmd&quot; (head f0c41e234d, round 4)</h1>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>Not ready to merge yet, but only because of the last commit.</strong> Everything before it is good to go.</li>
+<li><strong>New problem:</strong> an arc written with a radius (R word) in a Custom operation is now cut as a straight line, with no warning, when its arcs are split. Main gives an error.</li>
+<li><strong>The commit does not fix what it was meant to fix.</strong> It checks for a small radius, but the error comes from very short arcs on a large radius.</li>
+<li>It does no harm to real small arcs: they move by less than 0.01 mm. #33146 is still fixed.</li>
+</ul>
+<h2>The new commit, &quot;replace small arc by straight line&quot;</h2>
+<p>It returns a straight line from <code>edgeForCmd()</code> when the arc radius is under 0.01 mm and the start and end differ (<code>Path/Geom.py:492</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does it fix &quot;Intersection cannot be computed&quot;?</td>
+<td><strong>No.</strong> 24,664 flat arcs (radius 0.002 to 2000 mm, length 1.5e-6 to 0.1 mm): 432 raise before the commit, and 432 after it. All of them have a radius of 50 mm or more.</td>
+</tr>
+<tr>
+<td>Is the 0.01 mm threshold safe?</td>
+<td>Yes for arcs that really are that small. The line ends at the right point and stays within one radius of the arc. The risk is arcs with no I/J, which count as radius 0 (see the defect).</td>
+</tr>
+<tr>
+<td>Small tools, pocket corners</td>
+<td>Fine. Pocket with 2.505 and 2.508 mm corner fillets, 5 mm tool, so the Profile has 0.005 and 0.008 mm arcs: Boundary, Boundary2 and Tags give the same feed length as main.</td>
+</tr>
+<tr>
+<td>Engraving</td>
+<td>Not run as an operation. Only arcs under 0.01 mm radius are affected, and they move by less than 0.01 mm.</td>
+</tr>
+<tr>
+<td>Helix with Z motion</td>
+<td>Fine. The line keeps the full Z move. At this size a full-turn helix is a plunge. Main raises a division by zero on that one.</td>
+</tr>
+<tr>
+<td>Full circle of tiny radius</td>
+<td>Fine, it stays a circle. The check skips arcs that end where they start.</td>
+</tr>
+<tr>
+<td>Does the <code>arcToHelix</code> Z=0 note still hold?</td>
+<td><strong>Yes</strong>, that code has not changed. See below.</td>
+</tr>
+</tbody>
+</table>
+<h2>Defect</h2>
+<h3>An arc written with R, or with no I/J, is cut as a straight line</h3>
+<p>An arc with no I/J puts its center on its own start point, so <code>edgeForCmd()</code> sees a radius of 0. The new check takes it for a small arc and returns a straight line, however far away the end point is. Main, and this PR before the last commit, raise an error there.</p>
+<p>Who is affected: hand-written G-code in a Custom operation, when its arcs are split into lines. That is the AxisMap dressup, or a post with the split-arcs option. The result is a cut straight across the arc.</p>
+<ol>
+<li>Make a Job on a 30 mm cylinder lying along X. Add a Custom operation with <code>G0 X10 Y0 Z5</code>, <code>G1 Z-1 F100</code>, <code>G2 X30 Y0 R10 F200</code>.</li>
+<li>Add an AxisMap dressup, radius 15, Y-&gt;A.</li>
+<li>Main: the dressup fails and has no path. <code>splitArcs()</code> reports &quot;Discretization of edge failed&quot;.</li>
+<li>PR: the dressup succeeds and writes <code>G1 A0 X30 Z-1</code>, one straight cut.</li>
+</ol>
+<p>Written with <code>I10 J0</code> instead of R, the same arc works on both. Direct calls to <code>splitArcs()</code> show the same for a <code>G2</code> with no center at all, with or without a Z change, and for an XZ-plane arc with only K. The posts' split-arcs option calls that same function, but no post was run for this review.</p>
+<h3>A fix for both problems</h3>
+<p>Replace the radius check with one that asks whether the arc is practically straight. In the flat branch, after the full-circle check:</p>
+<pre><code class="language-python">sweep = diffAngle(getAngle(A), getAngle(B), &quot;CW&quot; if cmd.Name in CmdMoveCW else &quot;CCW&quot;)
+if R &gt; Tolerance and sweep &gt; 0 and R * (1 - math.cos(sweep / 2)) &lt; Tolerance:
+    # the arc bulges less than Tolerance from its chord
+    return Part.Edge(Part.LineSegment(startPoint, endPoint))
+</code></pre>
+<p>I tested this rule as a patch. On the same 24,664 arcs nothing raises, every length is right and no arc changes direction. The R-word arc raises an error again, as on main.</p>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><strong>Very short arcs on a large radius still raise</strong> (<code>Path/Geom.py:505</code>): &quot;Intersection cannot be computed&quot; or &quot;Three points are collinear&quot;. Seen on unrounded arcs only, for example R 500 with a 1e-5 mm arc: 80 of 144. Arcs rounded to 6 decimals never raised. Main reads all of these as full loops. No operation produced one.</li>
+<li><strong><code>arcToHelix()</code> still returns a flat piece at Z=0</strong> (<code>Path/Geom.py:610</code>). <code>splitEdgeAt()</code> flattens the arc to Z=0, and a piece that rises less than 1e-6 comes back like that. <code>G2 X-5 Y0 Z-5.999999 I-5 J0</code> from Z-6, split at its middle, gives both halves at Z0 (main: Z-6). Only Tags calls it, and no operation reached it. Fix: <code>return edge.translated(Vector(0, 0, z0 - edge.Vertexes[0].Z))</code>.</li>
+</ul>
+<h2>Earlier findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saved half circles read backwards</td>
+<td>Still fixed (<code>test22</code> passes).</td>
+</tr>
+<tr>
+<td>Arcs over 180° read the short way</td>
+<td>Still fixed.</td>
+</tr>
+<tr>
+<td><code>arcToHelix()</code> raises when z0 == z1</td>
+<td>Still fixed.</td>
+</tr>
+<tr>
+<td><code>arcToHelix()</code> returns flat pieces at Z=0</td>
+<td>Still there.</td>
+</tr>
+<tr>
+<td>&quot;Intersection cannot be computed&quot; on short arcs</td>
+<td>Still there. The new commit misses it.</td>
+</tr>
+</tbody>
+</table>
+<p>Main now stores toolpaths in a binary form (#34606). It rounds to 6 decimals, the same as the old text form, so the earlier results for saved files still apply.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Arcs with a radius under 0.01 mm, and arcs with no I/J, read as straight lines (tested, see the defect).</li>
+<li>Engrave and Deburr write full circles and arcs over 180° as two moves (tested in an earlier round).</li>
+<li>Boundary, Boundary2 and Tags output is split the same way (Boundary2 tested in an earlier round).</li>
+<li>Hand-written arcs over 180° now read the long way, as G2/G3 means (tested).</li>
+<li>A G2/G3 that ends near, but not exactly at, its start is no longer a full circle (tested).</li>
+<li>Boundary no longer writes bare G2 moves without I/J (tested in round 2, not this time).</li>
+</ul>
+<p>No properties, enum options, panel widgets, defaults or file formats change.</p>
+<h2>Toolpaths, A/B against main (every operation recomputed)</h2>
+<ul>
+<li>pocket-island-variants (26 ops): identical.</li>
+<li>class-tray-A: identical.</li>
+<li>twp-test-block-job (16 ops): identical. &quot;Face Top&quot; fails with &quot;No shape found at final depth&quot; on both sides.</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li><strong>#33146: fixed.</strong> The issue's arc reads as 0.00208 mm on the PR and 15.08 mm on main. The issue's attached file was not opened.</li>
+</ul>
+<h2>Unit tests</h2>
+<p>Full CAM suite: 2351 tests, OK (11 skipped, 4 expected failures). The new commit adds no test.</p>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-3" data-job="33275-rereview-20261203-163503" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 3</span><span class="meta">2026-12-03 17:12 · PR head 2e910f6bfe4 · main 861ec1574c1 · requested by @Connor9220</span></summary>
 <div class="body">
 <section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Prior findings (review 2, head 8cf9a2c4b15): saved half circles read backwards after save/reopen (cross-product d vs 6-decimal rounding); arcs just over 180 deg same; arcToHelix raises when z0==z1. I then suggested G2/G3 + diffAngle() in edgeForCmd with a failing test (comment 7077500673); tarman3 says Done. Check each is fixed, run that test, recheck #33146, small arcs, near/full circles, &gt;180 deg arcs, save/reload.</p></section>
