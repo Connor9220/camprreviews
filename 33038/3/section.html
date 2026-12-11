@@ -1,0 +1,120 @@
+<section class="review" id="review-3" data-job="33038-local-20261210-191626" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 3</span><span class="meta">2026-12-10 19:39 · PR head af35875aec5 · main ab389665230 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review. Last reviewed at head 50ebeae115c (no defects but: Sorting stays enabled under Collectively). Since then the author fixed the Sorting box, tried an isinstance check for the 3D Pocket that broke headless (AttributeError: module &#x27;Path.Op&#x27; has no attribute &#x27;Pocket&#x27;), and on 2026-12-04 went back to the simple module-name check (head af35875aec). Verify: the headless crash is gone (FreeCADCmd, Profile on two holes, Collectively), the Sorting box behaves, and nothing else changed. Say plainly whether it is ready to merge. Do not repeat findings already settled in the thread (the getattr one is settled).</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2349 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-3" src="3/demo.mp4" controls preload="metadata" playsinline poster="3/poster.jpg"></video><figcaption>Pocket Shape on two pockets: switching Handle multiple features greys out Sorting, and Apply cuts both pockets level by level</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-3" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Pocket Shape on two pockets, Individually</span><span class="det">One pocket is finished before the other. Sorting is enabled.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="7.27"><span class="t">0:07</span><span><span class="cap">Handle multiple features = Collectively</span><span class="det">The Sorting box now greys out (fixed since the last review)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="14.27"><span class="t">0:14</span><span><span class="cap">Apply: both pockets are cut level by level</span><span class="det">The red rapid moves now cross between the pockets at each depth</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="20.32"><span class="t">0:20</span><span><span class="cap">Back to Individually: Sorting is enabled again</span><span class="det"></span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="27.27"><span class="t">0:27</span><span><span class="cap">Apply: the first path is back</span><span class="det"></span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="3/panel_sorting.png"><img src="3/panel_sorting.png" alt="Pocket Shape panel: Sorting is enabled under Individually (left) and greyed out under Collectively (right)"></a><figcaption>Pocket Shape panel: Sorting is enabled under Individually (left) and greyed out under Collectively (right)</figcaption></figure><figure class="shot"><a href="3/pr_collectively.png"><img src="3/pr_collectively.png" alt="Collectively: each depth level is cut across both pockets"></a><figcaption>Collectively: each depth level is cut across both pockets</figcaption></figure><figure class="shot"><a href="3/pr_individually.png"><img src="3/pr_individually.png" alt="Individually: one pocket is cut to depth, then a single rapid to the other"></a><figcaption>Individually: one pocket is cut to depth, then a single rapid to the other</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li><strong>Ready to merge.</strong> No new defects.</li>
+<li>The headless crash is gone: a Profile on two holes set to Collectively now calculates in FreeCADCmd, with the same path as main.</li>
+<li>The Sorting box greys out under Collectively and comes back under Individually, on all four panels that have it.</li>
+<li>Nothing else changed since the last review, and default settings give the same toolpaths as main on every test file.</li>
+</ul>
+<p>Re-review of PR head <code>af35875aec5</code> (3 commits) on main <code>ab389665230</code>. Unit tests: <code>TestCAMApp</code> ran 2349 tests, <strong>OK</strong> (skipped=11, expected failures=4). CI is green and GitHub reports no conflicts.</p>
+<h2>What changed since the last review</h2>
+<p>I diffed the PR's files at the last reviewed head (<code>50ebeae115c</code>) against the current head. Only two files differ, and only for the Sorting box:</p>
+<ul>
+<li><code>Gui/PocketBase.py</code>: Sorting is enabled only under Individually, and is updated when the box changes.</li>
+<li><code>Gui/Profile.py</code>: the same for Profile.</li>
+</ul>
+<p><code>Area.py</code> is identical to the last reviewed version, so the isinstance check is fully backed out.</p>
+<h2>Checks asked for</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Headless crash (<code>module 'Path.Op' has no attribute 'Pocket'</code>)</td>
+<td><strong>Fixed.</strong> FreeCADCmd, Profile on two holes, Collectively: up to date, 36 commands, same on main and the PR. The two holes alternate at each depth, so the changed code ran. <code>Path.Op.Pocket</code> was never loaded, which is the condition that crashed before. Pocket Shape on two pockets, Collectively, also works headless.</td>
+</tr>
+<tr>
+<td>Sorting box</td>
+<td><strong>Fixed.</strong> See the table below.</td>
+</tr>
+<tr>
+<td>Nothing else changed</td>
+<td><strong>Confirmed</strong> by the diff above and the comparison with main below.</td>
+</tr>
+</tbody>
+</table>
+<p>Sorting box, checked in the task panel:</p>
+<table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>Individually</th>
+<th>Collectively</th>
+<th>Reopened as Collectively</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pocket Shape</td>
+<td>enabled</td>
+<td>greyed out</td>
+<td>greyed out</td>
+</tr>
+<tr>
+<td>3D Pocket</td>
+<td>enabled</td>
+<td>greyed out</td>
+<td>greyed out</td>
+</tr>
+<tr>
+<td>Mill Face</td>
+<td>enabled</td>
+<td>greyed out</td>
+<td>greyed out</td>
+</tr>
+<tr>
+<td>Profile</td>
+<td>enabled</td>
+<td>greyed out</td>
+<td>greyed out</td>
+</tr>
+</tbody>
+</table>
+<p>On Profile, &quot;Use longest edge&quot; follows the same rule.</p>
+<h2>Compared with main (default settings)</h2>
+<p>Every operation recomputed on main <code>ab389665230</code> and on the PR:</p>
+<ul>
+<li><code>pocket-island-variants</code> (26 operations): <strong>identical</strong></li>
+<li><code>pocket-island-saved-by-pre30402</code> (saved by an older version): <strong>identical</strong></li>
+<li><code>class-tray-A-no-workplane</code>: <strong>identical</strong></li>
+<li><code>twp-test-block-job</code> (work planes): <strong>identical</strong>. &quot;Face Top&quot; fails with &quot;No shape found at final depth&quot; on both sides.</li>
+</ul>
+<h2>Also on main, not this PR's fault</h2>
+<p>The code review raised two behaviors of Collectively. Main's 3D Pocket already does both, with the same moves, so I don't count them as defects here. Pocket Shape users can now meet them too:</p>
+<ul>
+<li><strong>Start at: Center has no effect under Collectively.</strong> Two pockets, Offset pattern: the rings are cut from the edge inward, although the panel says Center (the default). The start point is the center of both pockets together, which falls on the wall between them. With Individually, each pocket starts at its own center.</li>
+<li><strong>A large Retract threshold can feed through a thin wall.</strong> The threshold only looks at distance, so it has to be more than wall plus tool diameter. With a 4 mm wall, a 6 mm tool and a 12 mm threshold, the Grid and No clearing patterns feed straight across the wall at depth. The panel's toggle button sets the tool diameter, which did not cross the wall.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<p>None.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Sorting is greyed out under Collectively on every pocket panel and on Profile. Tested.</li>
+<li>Profile: &quot;Use longest edge&quot; is greyed out under Collectively. Tested.</li>
+<li>The legacy Mill Face operation (hidden from the toolbar) also gets the property and the box. Tested.</li>
+<li>Pocket Shape and Mill Face operations in older files gain the setting as Individually. Tested: the property in the last review, unchanged paths again in this one.</li>
+<li>Pocket Shape: Collectively also overrides Start at: Center (see above). Tested.</li>
+<li><code>Pocket.py</code> gets SPDX headers and lint cleanup. Tested: 3D Pocket paths are unchanged.</li>
+</ul>
+<h2>Pictures</h2>
+<ul>
+<li><code>pr_individually.png</code> / <code>pr_collectively.png</code>: Pocket Shape on two pockets. Individually cuts one pocket to depth, then the other. Collectively cuts each level across both.</li>
+<li><code>panel_sorting.png</code>: the Sorting box under each setting.</li>
+<li><code>demo.mp4</code>: switching the box in the task panel.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
