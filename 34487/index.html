@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="34487-local-20261210-204034">
+<title>PR #34487 campr</title>
+<meta property="og:title" content="PR #34487: CAM: Tests: shared post test support and a post contract suite">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34487">FreeCAD PR #34487</a><span>1 review</span></div>
+<h1>CAM: Tests: shared post test support and a post contract suite</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-10 21:03</span><span>Review 1 · head 671d732 · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="34487-local-20261210-204034" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-10 21:03 · PR head 671d732ef7c · main 4c2da58c36a · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>First review. This PR only touches CAM tests (no product code), so what matters is whether the tests still protect what they did before:
+1. Coverage lost: list every test and check the PR deletes or weakens (file by file, main vs PR: test ids and counts run by TestCAMApp), and say where each is now covered, or that it is not. Prove it by mutation on the PR build: break the product code on purpose in a temporary copy (e.g. a post&#x27;s property schema, file extension, a command that should be refused, rotary output, a dialect-specific line) and check that main&#x27;s tests catch it and the PR&#x27;s tests still do.
+2. Does TestPostContract really find and run every shipped machine post, also in a build tree and an installed layout, and does it fail when a post breaks the contract (not silently skip or pass)? Look at the empty except at TestPostContract.py:282 that CodeQL flagged.
+3. Isolation: do the tests depend on, or change, the user&#x27;s preferences, machine files or asset folders; does order or running one class alone (-t CAMTests.X) change the result; are the README&#x27;s commands and statements correct when tried?
+4. Run time of the CAM suite before and after.
+5. PR text vs code (it says ArgumentPostTestBase, the code has LegacyPostTestBase).
+6. Which other open CAM PRs touch the same test files and would conflict (list in summary.md only, not in reply.md).
+There is no GUI change: skip the GUI checks, screenshots and video; media is not required for this one. Say plainly whether it is ready to merge.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2452 tests · OK (skipped=11, expected failures=4)</code></p>
+
+
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li><strong>Not ready to merge yet, but close.</strong> The fixes are small and all in test code.</li>
+<li>One real check was lost: the test that pins which commands the Heidenhain post refuses.</li>
+<li>The new contract suite finds and runs all 14 machine posts and catches crashes and bad schemas. It passes whatever a post refuses, so it cannot replace that test.</li>
+<li>The suite grows from 2349 to 2452 tests and takes about 1 to 2 seconds longer.</li>
+</ul>
+<p><strong>What I would ask for before merging:</strong> keep the Heidenhain test (or list each post's expected refusals), and fix the <code>del _name, _class</code> crash. The other findings can follow.</p>
+<h2>What was checked</h2>
+<p>The PR changes only <code>CAMTests/</code> and <code>CMakeLists.txt</code>, no product code. Side A is a full build of main (<code>4c2da58c36a</code>), side B the PR applied on that same main. Everything ran headless in safe mode.</p>
+<p>The full suite on the PR build is green: 2452 tests, 11 skipped, 4 expected failures. No test that exists on both sides changed its result.</p>
+<h2>Findings</h2>
+<h3>1. The Heidenhain refused-command check is gone</h3>
+<p><code>TestHeidenhainPost.test_cam_allowed_commands_are_classified</code> was deleted as a copy, but nothing else does its job. It failed when a command was neither in the post's supported list nor on an explicit refused list.</p>
+<p>Its replacement, <code>test_each_command_is_converted_or_refused</code>, swallows every <code>CAMError</code> (<code>TestPostContract.py:282</code>, the empty except CodeQL flagged). The except is deliberate, but the test never records or checks what was refused.</p>
+<table>
+<thead>
+<tr>
+<th>Deliberate break</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heidenhain refuses <code>G01</code> but accepts <code>G1</code></td>
+<td>caught</td>
+<td><strong>not caught</strong></td>
+</tr>
+<tr>
+<td>New command added to <code>Constants</code>, Heidenhain not updated</td>
+<td>caught by Heidenhain and OpenSBP</td>
+<td>caught by OpenSBP only</td>
+</tr>
+<tr>
+<td>Marlin refuses drill cycles, coolant and M5</td>
+<td>not caught</td>
+<td>not caught</td>
+</tr>
+<tr>
+<td>Fanuc refuses G55-G59</td>
+<td>not caught</td>
+<td>not caught</td>
+</tr>
+</tbody>
+</table>
+<p>The last two rows are no loss against main, but they show what the contract lets through. It already hides one inconsistency on main: Estlcam ignores <code>G4</code> but refuses <code>G04</code>.</p>
+<p>Refusals the contract accepts today, out of 73 commands: OpenSBP 34, Estlcam 32, Heidenhain 10, Haas 9, all others 0. An expected-refusals list per post would be short.</p>
+<h3>2. The property scope check cannot fail</h3>
+<p><code>TestPostContract.py:220</code> asserts <code>property_scope(prop) in VALID_SCOPES</code>, but <code>property_scope()</code> replaces any unknown scope with a valid one. Setting a scope to <code>&quot;bogus&quot;</code> in the Heidenhain, Dynapath or industrial post passes on both sides. The check was copied from main. Reading <code>prop.get(&quot;scope&quot;)</code> directly would fix it.</p>
+<h3>3. If no machine post is found, all CAM tests fail to load</h3>
+<p><code>del _name, _class</code> (<code>TestPostContract.py:322</code>) raises <code>NameError</code> when the list is empty. <code>CAMTests/__init__.py</code> imports every test module, so no CAM test can load. <code>test_posts_are_found</code>, written for this case, never gets to run. It is unlikely to happen, but easy to fix.</p>
+<h3>4. The contract can test the user's post instead of the shipped one</h3>
+<p>Names come from the shipped scripts folder, but the factory looks in the user's macro folder first. With a modified <code>linuxcnc_post.py</code> there, the contract tested that copy and called its <code>remote_post()</code> 151 times. If that hook uploads to a machine, running the tests uploads. Main's LinuxCNC test does the same (11 calls). The PR extends it to all 14 posts.</p>
+<h3>5. README</h3>
+<ul>
+<li>The run commands lack <code>--safe-mode</code>. The suite changes the default post, output file and output policy preferences and does not restore them. Main's suite does this too, but the README now tells people to run it that way. Whether they are saved on exit was not checked.</li>
+<li>&quot;Add a test file&quot; stops at &quot;Run <code>cmake</code> again&quot;. <code>cmake</code> adds the new name to the module list, but only a build copies the file. Until then <code>import CAMTests</code> fails for every test (simulated).</li>
+</ul>
+<p>The README's other commands and its example class worked when tried.</p>
+<h3>6. Smaller points</h3>
+<ul>
+<li>A post that loses its <code>POST_TYPE</code> line silently drops out of the contract. Seven of the 14 are pinned elsewhere, in <code>TestPostProcessorClassification</code>. Heidenhain, Haas, Fanuc, Dynapath, Estlcam, Marlin and the industrial post are not.</li>
+<li>The comment in <code>load_post()</code> (<code>PostTestSupport.py:141</code>) says it rejects script wrappers. It accepts them: <code>load_post(job, &quot;linuxcnc_legacy&quot;)</code> returns a <code>WrapperPost</code>. The contract still catches a machine post that loads this way.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>TestPostContract.py:58</code>: a post that changes only <code>supported_commands</code> or other schema defaults skips the per-command check.</li>
+<li><code>TestPostContract.py:263</code>: M2, M30 and the T word are never sent, though the description says each command CAM can give is checked.</li>
+</ul>
+<h2>Coverage, main vs PR</h2>
+<p>Four test ids are gone and 107 are new (106 of them in <code>TestPostContract</code>). All other ids are unchanged.</p>
+<table>
+<thead>
+<tr>
+<th>Removed from main</th>
+<th>Covered now by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TestHeidenhainPost.test_cam_allowed_commands_are_classified</code></td>
+<td><strong>Not covered</strong> (finding 1)</td>
+</tr>
+<tr>
+<td><code>TestHeidenhainPost.test_property_schema_is_well_formed</code></td>
+<td><code>TestPostContract_heidenhain</code></td>
+</tr>
+<tr>
+<td><code>TestGenericMultiAxisIndustrial.test_property_schema_is_well_formed</code></td>
+<td><code>TestPostContract_generic_multi_axis_industrial</code>, and now Fanuc and Haas too</td>
+</tr>
+<tr>
+<td><code>TestDynapathPost.test_property_schema_is_well_formed</code></td>
+<td><code>test_property_schema_names</code>, plus <code>TestPostContract_dynapath</code></td>
+</tr>
+</tbody>
+</table>
+<p>The other changed files only swap their own setup for the shared one.</p>
+<h3>Mutation results</h3>
+<p>About 60 deliberate breaks were made in memory and run against each side's post tests.</p>
+<ul>
+<li><strong>Caught on both sides:</strong> wrong file extensions, invalid choice defaults, missing schema values, rigid tap words, Haas G254, LinuxCNC G64, Marlin dwell, Estlcam coolant, refused tool changes, rotary wrap and rotary angle sign, spindle wait, state kept between exports, posts that fail to load.</li>
+<li><strong>Caught only by the PR:</strong> duplicate property names, and a Smoothie post that crashes when created.</li>
+<li><strong>Caught only by main:</strong> Heidenhain refusing <code>G01</code>.</li>
+<li><strong>Caught by neither:</strong> bogus scope, a removed <code>POST_TYPE</code>, and the refusals in finding 1.</li>
+</ul>
+<h2>Does the contract run every machine post?</h2>
+<p>Yes. All 14 posts that declare <code>POST_TYPE = &quot;machine&quot;</code> are found: centroid, dynapath, estlcam, fanuc, generic, generic_multi_axis_industrial, generic_sheet_cutting, haas, heidenhain, linuxcnc, mach3_mach4, marlin, opensbp and smoothie. Ten get all 8 checks. The four that only change settings (centroid, generic, mach3_mach4, smoothie) get 5.</p>
+<p>It works in the build tree and from a relocated copy of the CAM Python. A real installed layout was not tried, but the install lists include every file it needs.</p>
+<p>A post with a syntax error, a crash or a missing class fails the contract, as it should.</p>
+<h2>Isolation</h2>
+<ul>
+<li>Every post test class passes when run alone.</li>
+<li>In three shuffled orders the only failure was <code>TestFileNameGenerator.test045</code>, the same on main.</li>
+<li>Imperial units, a post blacklist and odd default post settings change nothing.</li>
+<li>The contract itself changes no CAM preference and leaves no document open.</li>
+<li>Improvement: the Dynapath, Heidenhain, industrial and OpenSBP tests no longer look up a machine file.</li>
+</ul>
+<h2>Run time</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full CAM suite, two runs</td>
+<td>34.5 s, 35.2 s</td>
+<td>36.8 s, 35.7 s</td>
+</tr>
+<tr>
+<td>Post tests only</td>
+<td>5.6 s</td>
+<td>7.5 s</td>
+</tr>
+</tbody>
+</table>
+<p>The contract accounts for 1.8 s.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>The description and commit message say <code>ArgumentPostTestBase</code>; the code has <code>LegacyPostTestBase</code> (tested).</li>
+<li>The removed Heidenhain test was not a copy (tested, finding 1).</li>
+<li>The dialect tests no longer look up machine files (tested).</li>
+<li>Test machines changed: the spindle limit is now 24000 rpm where Dynapath had 6000 and Heidenhain and the industrial posts 12000; the rotary test machines now have a toolhead (tested, all pass).</li>
+<li>The README is installed with FreeCAD (not tested).</li>
+</ul>
+<h2>Conflicts with other open CAM PRs</h2>
+<p>The PR merges cleanly with current main (<code>bee2c386805</code>).</p>
+<p><strong>One hidden conflict, with #34709.</strong> Git merges the two cleanly, but two tests would then fail. #34709 adds tests to <code>TestDynapathPost</code> and <code>TestHeidenhainPost</code> that call <code>PostTestMocks.moveZero()</code>, and this PR removes that import from both files. The merged files use a name they no longer import. Whichever lands second needs <code>from CAMTests import PostTestMocks</code> in both.</p>
+<p>The simulator PRs #34816, #34955, #34956, #34960, #34961 and #34962 carry the same test changes. The merged result was inspected for #34709, #34816 and #34962.</p>
+<table>
+<thead>
+<tr>
+<th>Open PR</th>
+<th>Same files</th>
+<th>Git merge with this PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#34709, #34816, #34955, #34956, #34960, #34961, #34962</td>
+<td>Dynapath and Heidenhain tests, CMakeLists</td>
+<td>clean, but <strong>two tests break</strong></td>
+</tr>
+<tr>
+<td>#34937</td>
+<td>many test headers</td>
+<td>clean</td>
+</tr>
+<tr>
+<td>#34358</td>
+<td><code>TestPostToolProcessing</code></td>
+<td>clean</td>
+</tr>
+<tr>
+<td>#32925</td>
+<td><code>TestPathRotaryPostRegression</code></td>
+<td>clean</td>
+</tr>
+<tr>
+<td>#34549, #34882, #32728</td>
+<td>CMakeLists</td>
+<td>clean</td>
+</tr>
+<tr>
+<td>#33535</td>
+<td><code>TestPostOutput</code></td>
+<td>conflicts in <code>Processor.py</code>, with main too, so not from this PR</td>
+</tr>
+</tbody>
+</table>
+<p>Once #34549 (Maho MH post) is in, the contract will pick up its post. That combination was not run.</p>
+<h2>Not done</h2>
+<p>GUI checks, screenshots and video were skipped as requested.</p>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>
