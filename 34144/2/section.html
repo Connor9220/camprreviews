@@ -1,0 +1,677 @@
+<section class="review" id="review-2" data-job="34144-local-20261210-191626" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 2</span><span class="meta">2026-12-10 19:55 · PR head 947d1486c91 · main ab389665230 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>Re-review (last reviewed at head 6a4475f1f2c, see the earlier run). On 2026-12-10 the author bumped the adaptive generator version and fixed a nesting check that ruined the newly-cleared-area computation; they say dropped passes came from that, and that their own tests missed it because they computed load from Adaptive&#x27;s internal cleared area, while our review recomputed it from the final toolpath.
+1. Check that the earlier findings (pocket island overload, #34143 loop closure, saved files keeping the old path) are fixed or still there. Rerun the SAME probes on the SAME model so the numbers compare: they are in /home/billy/.local/state/campr-bot/results/34144-local-20261210-191626/assets/ (adaptive-test.FCStd, saved-by-main.FCStd, probe_engage.py, probe_sweep.py, probe_oldfile.py, and the old ab_sweep.json results). Report main vs old PR head vs new PR head side by side in summary.md. main&#x27;s toolpaths may also be unchanged since: measure main again.
+2. MORE INFO is wanted on this PR: which testing model was used, and how the load is calculated. So: save the test model as /home/billy/.local/state/campr-bot/results/34144-local-20261210-191626/adaptive-test.FCStd (it becomes a download on the review page; make sure it opens and recomputes cleanly), and in summary.md write a full section &quot;Testing model and load calculation&quot;: the part&#x27;s dimensions and why it is shaped that way, every op&#x27;s settings, the formula for load in plain words plus math (area removed per mm of travel / tool diameter, as a multiple of the stepover), grid size, window length, what is excluded (helix/ramp entry), what 1.0x / 1.25x / 2x mean physically, worked example numbers for one overloaded spot, the known error sources (grid, window, smoothing, curved passes against a wall), and how this differs from Adaptive&#x27;s own internal target (optimalCutAreaPD, cleared area in Adaptive.cpp) and from the author&#x27;s visualizer. Check the probe&#x27;s math critically before relying on it and say if it was wrong. Also put the probe script text in summary.md. In reply.md add 3-4 lines &quot;Testing model and load calculation&quot; that point to it.
+3. Review the new area/nesting fix in the C++ for correctness.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2349 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-2" src="2/demo.mp4" controls preload="metadata" playsinline poster="2/poster.jpg"></video><figcaption>main vs this PR: the loop-closing overload, the pocket overload, and main&#x27;s rapid through the part are all gone</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-2" data-t="0.25"><span class="t">0:00</span><span><span class="cap">The test part</span><span class="det">70 x 50 mm block, pocket with a round island 8 mm from the left wall, round pocket</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="6.55"><span class="t">0:06</span><span><span class="cap">main: Adaptive Profiling, 6 mm tool, 30 % stepover</span><span class="det">Orange: 36 mm cut at up to 2.0x the stepover load. Thick red: rapids through stock</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="12.55"><span class="t">0:12</span><span><span class="cap">This PR: the same operation</span><span class="det">No overload left: highest load 1.13x, no rapid touches stock</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="18.55"><span class="t">0:18</span><span><span class="cap">main: the pocket, 30 % stepover</span><span class="det">Orange arc at the left wall: 1.9x the stepover load</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="24.55"><span class="t">0:24</span><span><span class="cap">This PR: the same pocket</span><span class="det">Highest load 1.12x</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="30.55"><span class="t">0:30</span><span><span class="cap">main: plain block, 8 mm tool, 5 % stepover</span><span class="det">A dropped pass leaves a G0 at cutting depth. The tool (red band) goes through the part</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="36.55"><span class="t">0:36</span><span><span class="cap">This PR: the same block</span><span class="det">No dropped pass, no rapid through the part</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="2/main_pocket.png"><img src="2/main_pocket.png" alt="main, pocket with island, 30 % stepover: 1.9x load at the left wall (orange). This PR: 1.12x"></a><figcaption>main, pocket with island, 30 % stepover: 1.9x load at the left wall (orange). This PR: 1.12x</figcaption></figure><figure class="shot"><a href="2/main_profile.png"><img src="2/main_profile.png" alt="main, Adaptive Profiling, 6 mm tool, 30 % stepover: orange = cut above 1.25x load (up to 2.0x), thick red = rapids through stock"></a><figcaption>main, Adaptive Profiling, 6 mm tool, 30 % stepover: orange = cut above 1.25x load (up to 2.0x), thick red = rapids through stock</figcaption></figure><figure class="shot"><a href="2/main_rapid.png"><img src="2/main_rapid.png" alt="main, plain block, 8 mm tool, 5 % stepover: a G0 at cutting depth (red band = tool width) goes through the finished part. Gone on this PR"></a><figcaption>main, plain block, 8 mm tool, 5 % stepover: a G0 at cutting depth (red band = tool width) goes through the finished part. Gone on this PR</figcaption></figure><figure class="shot"><a href="2/pr_profile.png"><img src="2/pr_profile.png" alt="This PR, same operation: highest load 1.13x, no rapid touches stock"></a><figcaption>This PR, same operation: highest load 1.13x, no rapid touches stock</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="2/adaptive-test.FCStd">adaptive-test.FCStd</a></li></ul></section>
+<div class="summary"><h1>PR #34144 re-review: CAM: Adaptive fix overcut bug</h1>
+<p>Head <code>947d1486c91</code> against main <code>ab389665230</code>. Last reviewed at <code>6a4475f1f2c</code>.</p>
+<h2>TL;DR</h2>
+<ul>
+<li><strong>All three earlier findings are fixed.</strong> No overload next to the island, none at loop closure (#34143), and saved files now regenerate.</li>
+<li><strong>No new defects found.</strong> On the test part, nothing cuts above 1.25x the stepover load in any of 32 settings. Main reaches 3.3x.</li>
+<li><strong>The fix matters more than the description says.</strong> On main, a dropped pass can leave a rapid at cutting depth that goes through the finished part. This PR removes it.</li>
+</ul>
+<h2>Earlier findings</h2>
+<table>
+<thead>
+<tr>
+<th>Finding (2026-12-03)</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pocket: overload beside an island, up to 2.2x</td>
+<td><strong>Fixed.</strong> Highest 1.23x, nothing above 1.25x</td>
+</tr>
+<tr>
+<td>#34143: overload at loop closure, up to 3.3x</td>
+<td><strong>Fixed.</strong> Highest 1.23x, nothing above 1.25x in all 8 profile settings</td>
+</tr>
+<tr>
+<td>Saved files keep the old path</td>
+<td><strong>Fixed.</strong> A file saved on main goes from 4838 to 5086 commands after touch and recompute, the same as a fresh generation</td>
+</tr>
+</tbody>
+</table>
+<h3>Side by side: main, old head, new head</h3>
+<p>Same probe, same model, same settings as last time. Main's 32 results are identical to last time (commands, peak load, path lengths), so the old-head column still compares.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Peak load: main</th>
+<th>old head</th>
+<th><strong>new head</strong></th>
+<th>mm above 1.5x: main</th>
+<th>old head</th>
+<th><strong>new head</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pocket Ø5, 15 %</td>
+<td>1.26</td>
+<td>1.20</td>
+<td><strong>1.20</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Pocket Ø5, 20 %</td>
+<td>1.26</td>
+<td>1.19</td>
+<td><strong>1.19</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Pocket Ø5, 25 %</td>
+<td>1.24</td>
+<td>2.23</td>
+<td><strong>1.17</strong></td>
+<td>0</td>
+<td>17.6</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Pocket Ø5, 30 %</td>
+<td>1.20</td>
+<td>1.16</td>
+<td><strong>1.16</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Pocket Ø6, 15 %</td>
+<td>1.25</td>
+<td>1.23</td>
+<td><strong>1.23</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Pocket Ø6, 20 %</td>
+<td>1.22</td>
+<td>2.21</td>
+<td><strong>1.22</strong></td>
+<td>0</td>
+<td>6.9</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Pocket Ø6, 25 %</td>
+<td>1.18</td>
+<td>1.21</td>
+<td><strong>1.21</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Pocket Ø6, 30 %</td>
+<td>1.99</td>
+<td>2.09</td>
+<td><strong>1.15</strong></td>
+<td>3.2</td>
+<td>7.5</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Profile Ø5, 15 %</td>
+<td>2.28</td>
+<td>2.29</td>
+<td><strong>1.21</strong></td>
+<td>34.1</td>
+<td>27.6</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Profile Ø5, 20 %</td>
+<td>3.27</td>
+<td>3.31</td>
+<td><strong>1.19</strong></td>
+<td>43.6</td>
+<td>44.0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Profile Ø5, 25 %</td>
+<td>2.16</td>
+<td>3.09</td>
+<td><strong>1.18</strong></td>
+<td>15.1</td>
+<td>16.8</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Profile Ø5, 30 %</td>
+<td>2.21</td>
+<td>2.11</td>
+<td><strong>1.17</strong></td>
+<td>45.0</td>
+<td>15.2</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Profile Ø6, 15 %</td>
+<td>2.36</td>
+<td>2.40</td>
+<td><strong>1.23</strong></td>
+<td>148.2</td>
+<td>78.0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Profile Ø6, 20 %</td>
+<td>2.91</td>
+<td>2.18</td>
+<td><strong>1.21</strong></td>
+<td>9.2</td>
+<td>41.0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Profile Ø6, 25 %</td>
+<td>2.18</td>
+<td>1.21</td>
+<td><strong>1.21</strong></td>
+<td>24.3</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Profile Ø6, 30 %</td>
+<td>2.05</td>
+<td>1.18</td>
+<td><strong>1.18</strong></td>
+<td>32.5</td>
+<td>0</td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The other 16 settings (round pocket, outside clearing) stay below 1.24x on the new head. Main's highest there is 1.31x.</p>
+<p>I found mistakes in that probe (see &quot;What was wrong with the first probe&quot;) and re-measured main and the new head with a corrected one. The conclusion is the same:</p>
+<table>
+<thead>
+<tr>
+<th>Corrected probe, mm above</th>
+<th>1.25x</th>
+<th>1.5x</th>
+<th>2x</th>
+<th>highest load</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pocket, main</td>
+<td>3.7</td>
+<td>2.4</td>
+<td>0</td>
+<td>1.94</td>
+</tr>
+<tr>
+<td>Pocket, new head</td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td>1.19</td>
+</tr>
+<tr>
+<td>Profile, main</td>
+<td>344.6</td>
+<td>321.1</td>
+<td>84.7</td>
+<td>3.22</td>
+</tr>
+<tr>
+<td>Profile, new head</td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+<td>1.22</td>
+</tr>
+</tbody>
+</table>
+<p>The old head could not be re-measured with the corrected probe because I had no build of it.</p>
+<h2>Main rapids through the part, and this PR fixes it</h2>
+<p>This is main's bug, not the PR's, but it affects how soon this should go in.</p>
+<p>When main drops a pass, it also drops that pass's link moves, while the generator carries on from where the dropped pass ended. The next link then starts from a place the tool never reached. The G-code goes there in a straight <code>G0</code> at cutting depth.</p>
+<p>In a real Job, on a plain rounded block (51.6 x 32.2 mm, 8 mm tool, Profiling Outside, 5 % stepover), main's path command 6384 is a <code>G0</code> from X55.24 Y0.04 to X0.99 Y-3.86 at the final depth. It sweeps 99 mm² of the finished part. A second shape (6 mm tool, 30 % stepover) sweeps 38 mm². On this PR both are 0. See <code>main_rapid.png</code>.</p>
+<p>How common it is, over 170 random shapes (pockets, islands, bosses; 3-8 mm tools; 5-50 % stepover):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>main</th>
+<th>this PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shapes where a rapid passes through stock</td>
+<td>27</td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>Shapes with a cut above 1.5x load (over 0.1 mm)</td>
+<td>39</td>
+<td><strong>4</strong></td>
+</tr>
+<tr>
+<td>Total length above 1.5x</td>
+<td>1188 mm</td>
+<td><strong>4.5 mm</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The 4 left on the PR all have a 5 % stepover, where the measuring grid is too coarse to trust. The PR left no stock uncut that main clears.</p>
+<p>The author plans not to backport the fix to 26.3 without evidence of a problem there. I tested main only, not 26.3.</p>
+<h2>The area and nesting fix in the C++</h2>
+<p><strong>Correct. No issue found.</strong></p>
+<ul>
+<li><strong>What was wrong.</strong> To add up newly cleared area, the old code decided whether each outline was solid or a hole by counting how many outlines contain its <em>first point</em>. A point <em>on</em> another outline's edge also counted as inside (<code>getPathNestingLevel</code> tests <code>!= IsOutside</code>). So two separate slivers that touch at a point made one look like a hole, and its area was subtracted. A total below 1 square unit made the pass look like it cut nothing, so it was dropped, although the material was already marked as cleared. That is where the overloads came from: later passes ran into stock the generator thought was gone.</li>
+<li><strong>Why the new code is right.</strong> Clipper2 returns outer outlines counterclockwise and holes clockwise, so <code>Area()</code> is already positive for solids and negative for holes. Summing it gives the net area. All four sums use the direct result of a Clipper2 operation, or that result after <code>SimplifyPaths</code>, which keeps the direction. The result does not depend on how outlines nest or touch.</li>
+<li><strong><code>IsClearPath</code></strong> used to add holes as positive area, so it could only be too careful. It now uses the net area. That could allow more tool-down links, so I checked: over 210 shapes (40 of them with pre-cleared area), the PR's links touch at most 0.05 mm² of stock, which is grid noise.</li>
+<li><strong>Same weak test elsewhere.</strong> <code>getPathNestingLevel</code> is still used to sort regions and holes (lines 1884, 2290, 4140). It is the same first-point test. I saw no problem from it, and it is also on main.</li>
+</ul>
+<h2>Testing model and load calculation</h2>
+<h3>The model</h3>
+<p><code>adaptive-test.FCStd</code>, on this page, opens and recomputes without errors on this PR. It contains 11 operations. <code>Pocket30</code>, <code>Profile15</code>, <code>Profile20</code>, <code>Profile25</code> and <code>Profile30</code> show main's overloads. Open it on main and recompute each operation to compare. The other 32-setting results come from a sweep over the same part.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Size</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Block</td>
+<td>70 x 50 x 20 mm</td>
+<td>Four straight sides and four corners, so a profile closes its loop: the #34143 case</td>
+</tr>
+<tr>
+<td>Stock</td>
+<td>12 mm larger in X and Y</td>
+<td>About as wide as the band a 6 mm Adaptive profile clears (12 mm plus the finishing allowance), so passes reach the stock edge</td>
+</tr>
+<tr>
+<td>Pocket</td>
+<td>36 x 28 x 8 mm, square corners</td>
+<td>Ordinary inside clearing with a helix entry</td>
+</tr>
+<tr>
+<td>Island</td>
+<td>Ø10 mm, 8 mm from the left wall</td>
+<td>A 6 mm tool has 2 mm to spare there, so Adaptive must make many short passes and re-entries. This is where dropped passes hurt most</td>
+</tr>
+<tr>
+<td>Round pocket</td>
+<td>Ø18 x 8 mm</td>
+<td>A control: no corners and no gap. It should never overload, and it doesn't</td>
+</tr>
+</tbody>
+</table>
+<p>Everything is cut in one level (Z 20 to Z 12), so the load is a 2D question.</p>
+<h3>Operation settings</h3>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Face</th>
+<th>Type, side</th>
+<th>Stepover</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pocket10 / 20 / 30 / 40</td>
+<td>pocket floor</td>
+<td>Clearing, Inside</td>
+<td>10 / 20 / 30 / 40 %</td>
+</tr>
+<tr>
+<td>Round20</td>
+<td>round pocket floor</td>
+<td>Clearing, Inside</td>
+<td>20 %</td>
+</tr>
+<tr>
+<td>Outside10 / 20</td>
+<td>top face, Use Outline on</td>
+<td>Clearing, Outside</td>
+<td>10 / 20 %</td>
+</tr>
+<tr>
+<td>Profile15 / 20 / 25 / 30</td>
+<td>top face, Use Outline on</td>
+<td>Profiling, Outside</td>
+<td>15 / 20 / 25 / 30 %</td>
+</tr>
+</tbody>
+</table>
+<p>All of them: 6 mm end mill, Step Down 8 mm, Tolerance 0.1, Finishing Profile on, Force Inside-Out off, Stock to Leave 0, Keep Tool Down Ratio 3, Lift Distance 0, helix 100 % maximum and 10 % minimum, ramp angle 5°, rest machining off, model-aware off. The sweep runs Pocket, Round, Outside and Profile at 15, 20, 25 and 30 % with 5 mm and 6 mm tools: 32 settings.</p>
+<h3>The formula</h3>
+<p>In words: move the tool along the path, count how much fresh material it removes in each millimeter of travel, and compare that with what the stepover should remove.</p>
+<pre><code>load = (area removed in 1 mm of travel) / (1 mm) / (tool diameter) / (stepover fraction)
+</code></pre>
+<p>On a straight cut, area per mm of travel is the width of cut in mm. So <code>load x stepover</code> is the width of cut as a fraction of the tool diameter. On a curve it is still area per mm of travel, which is the quantity Adaptive itself controls.</p>
+<p>For a 6 mm tool at 20 % (target width 1.2 mm):</p>
+<table>
+<thead>
+<tr>
+<th>Load</th>
+<th>Width of cut</th>
+<th>Share of the tool</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0x</td>
+<td>1.2 mm</td>
+<td>20 %</td>
+<td>Exactly the stepover</td>
+</tr>
+<tr>
+<td>1.25x</td>
+<td>1.5 mm</td>
+<td>25 %</td>
+<td>A quarter more than asked. Used as the limit because it is above the probe's noise</td>
+</tr>
+<tr>
+<td>2.0x</td>
+<td>2.4 mm</td>
+<td>40 %</td>
+<td>Twice the chip area. Adaptive's own safety check rejects a step above this</td>
+</tr>
+</tbody>
+</table>
+<h3>How it is measured</h3>
+<ul>
+<li><strong>Grid:</strong> 0.05 x 0.05 mm cells, starting as the full stock at the floor level.</li>
+<li><strong>Steps:</strong> the tool disk moves in steps of at most 0.05 mm along every feed move at the floor. Every cell under it that is still stock counts as removed.</li>
+<li><strong>Window:</strong> 1 mm of travel, sliding. The corrected probe interpolates to exactly 1 mm and never spans a lift or a rapid.</li>
+<li><strong>Not counted:</strong> the helix or ramp entry. It clears its bore, but its load is not measured. Feed stretches under 0.9 mm are not measured either. Rapids at the floor are tracked separately, because they should remove nothing.</li>
+<li><strong>Fresh run:</strong> Adaptive's stored result is cleared before every measurement, so each build really generates its own path.</li>
+</ul>
+<h3>Worked example</h3>
+<p>Operation <code>Profile20</code>, main, at X -11.2 Y 44.5: load <strong>2.81x</strong>.</p>
+<ul>
+<li>Target: 20 % of 6 mm = 1.2 mm² per mm.</li>
+<li>Measured: 2.81 x 1.2 = <strong>3.37 mm²</strong> removed in 1 mm of travel. That is 56 % of the tool diameter instead of 20 %.</li>
+<li>At 8 mm deep: 27 mm³ per mm instead of 9.6 mm³.</li>
+<li>On a straight cut, the tool would be in contact over 97° instead of 53°.</li>
+</ul>
+<p>The same operation on this PR peaks at 1.17x.</p>
+<h3>Known errors</h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grid. The tool snaps to a cell, which moves each wall by up to 0.035 mm</td>
+<td>about 3 % at a 1.2 mm stepover, 5 % at 0.75 mm, 20 % at 0.15 mm. <strong>Do not trust single peaks at 5 % stepover</strong></td>
+</tr>
+<tr>
+<td>Window. A peak shorter than 1 mm is averaged down</td>
+<td>reads low</td>
+</tr>
+<tr>
+<td>Path smoothing. This measures the final, smoothed path</td>
+<td>the author estimates up to about 10 %</td>
+</tr>
+<tr>
+<td>Adaptive's own tolerance</td>
+<td>±5 % by design</td>
+</tr>
+<tr>
+<td>Curved passes against a wall</td>
+<td>not an error: area per mm is what both sides measure</td>
+</tr>
+</tbody>
+</table>
+<p>Check on cuts with a known answer, with the corrected probe: straight passes at 0°, 17° and 45° read 1.00-1.01x (should be 1.00). Circular passes read 1.22x (exact: 1.22). So the steady reading is right to within about 1.5 %. Peaks of 1.15-1.23x on both builds are normal for this method and are not overloads.</p>
+<h3>What was wrong with the first probe</h3>
+<p>Checking my own math turned up three mistakes in the probe used on 2026-12-03:</p>
+<ol>
+<li><strong>Lengths were too long.</strong> Every sample counted as 0.05 mm, even when the step was shorter. &quot;mm above 1.25x&quot; was about 10 % too high in total, and &quot;mm above 2x&quot; about 60 % too high (136 mm should be 85 mm).</li>
+<li><strong>The window was not exactly 1 mm,</strong> but 0.95-1.05 mm. Load could be off by up to 5 %.</li>
+<li><strong>A window could span two passes</strong> separated by a lift.</li>
+</ol>
+<p>Peak loads were off by at most about 6 %, and the findings stand.</p>
+<h3>Compared with Adaptive's own target</h3>
+<p>Adaptive uses the same idea: <code>areaPD</code>, area cut per distance, aimed at <code>optimalCutAreaPD</code> within 5 %.</p>
+<ul>
+<li><strong>Target.</strong> <code>optimalCutAreaPD = 2 x stepover x A / R</code>, where A is the crescent a tool cuts when it moves half a radius into solid material. That works out to 0.989 x stepover x diameter. So Adaptive's 100 % reads <strong>0.99x</strong> here, and its ±5 % band is 0.94-1.04x. The measured median is 0.95-1.00x, which agrees.</li>
+<li><strong>How it gets the area.</strong> <code>CalcCutArea</code> computes it exactly from polygons, one step at a time (0.1-0.8 mm here), before smoothing. No grid and no window.</li>
+<li><strong>What it subtracts.</strong> Its own record of cleared area. <strong>That is the key difference.</strong> If a pass is dropped but stays in that record, Adaptive sees nothing wrong. This probe only believes the final G-code.</li>
+</ul>
+<h3>Compared with the author's visualizer</h3>
+<p>The author says it colors the load using Adaptive's internal cleared area. So it cannot see a dropped pass: the pass is missing from the path but still counted as cleared. That is why the author's tests looked clean and this one didn't. I have not run the visualizer.</p>
+<h2>What is left (also on main)</h2>
+<p>Rest machining can still overload in the <strong>lead-out arc</strong>. 4 of 40 test shapes with pre-cleared area reached 1.5-2.4x at 30-50 % stepover. Main does this too (1.91x on one of the same shapes).</p>
+<p>The likely reason, from reading the code: lead moves step 0.2 x stepover (<code>Adaptive.cpp:2769</code>), but the load check skips any move shorter than 0.25 x stepover (line 2544). So below about 4 mm of stepover, lead-in and lead-out arcs are never checked.</p>
+<h2>From the code (not reproduced)</h2>
+<p>From the <code>/code-review</code> pass. I saw no uncut stock or extra load from either in 170 random shapes.</p>
+<ul>
+<li><code>Adaptive.cpp:1130</code>: a point that cuts nothing counts as a valid &quot;best&quot; point. The probe that finally finds stock can then be thrown away, and the pass ends early.</li>
+<li><code>Adaptive.cpp:1157</code>: when the bound is a conventional point that undercuts, a new valid point replaces it. The search then stops short and the cut is lighter than it could be.</li>
+</ul>
+<p>Dropped: the early exit always taking the &quot;best&quot; point, including last time's 1114 and 1090 items. The alternative there is a point more than 5 % over target, so refusing it is the purpose of this PR. Also dropped: two findings that are the same on main.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>All Adaptive operations in existing documents regenerate on their next recompute, because of the version bump to 1.0.4 (tested).</li>
+<li>The newly-cleared-area fix. The PR comments mention it, the description doesn't. Cutting length grows by up to 4 %, because passes main dropped are now output (tested).</li>
+<li>Rapids through stock and the finished part are gone (tested).</li>
+<li>The tool-down link check uses net area instead of adding holes (tested).</li>
+<li>Planar Surface's Z-level Adaptive pattern uses the same generator, so its paths change too (not tested).</li>
+</ul>
+<p>No properties, options, panel widgets or file-format changes.</p>
+<h2>Issues</h2>
+<ul>
+<li>#34143: <strong>fixed</strong> for the reported problem, overload when a loop closes. The issue's stricter goal, no segment more than 5 % over target, is below what this probe can resolve. The rest-machining lead-outs above do exceed it.</li>
+</ul>
+<h2>Other checks</h2>
+<ul>
+<li><strong>Gouges:</strong> 0 model hits in all 64 sweep runs.</li>
+<li><strong>Leftover stock:</strong> the same as main in the pockets and outside clearing.</li>
+<li><strong>5-axis test block:</strong> both Adaptive pockets recompute, with 1 % fewer commands.</li>
+<li><strong>Unit tests:</strong> 2349 run, OK (11 skipped, 4 expected failures). The PR adds no test for the dropped passes.</li>
+<li><strong>GUI:</strong> no panel changes, so nothing to check.</li>
+</ul>
+<h2>The probe</h2>
+<p>Run with <code>cam-ab</code> on <code>adaptive-test.FCStd</code>.</p>
+<pre><code class="language-python"># Cut-load probe for adaptive-test.FCStd (needs numpy).
+import json, math
+import numpy as np
+import FreeCAD as App
+
+OUT = &quot;./&quot;
+RES = globals().get(&quot;RES2&quot;, 0.05)   # raster grid, mm
+WIN = globals().get(&quot;WIN2&quot;, 1.0)    # load window, mm of travel
+X0, Y0, X1, Y1 = -26.0, -26.0, 96.0, 76.0
+TOP, FLOOR = 20.0, 12.0
+NX, NY = int(round((X1 - X0) / RES)), int(round((Y1 - Y0) / RES))
+GX, GY = np.meshgrid(X0 + (np.arange(NX) + 0.5) * RES, Y0 + (np.arange(NY) + 0.5) * RES)
+
+
+def rect(x0, y0, x1, y1):
+    return (GX &gt; x0) &amp; (GX &lt; x1) &amp; (GY &gt; y0) &amp; (GY &lt; y1)
+
+
+def circ(cx, cy, r):
+    return (GX - cx) ** 2 + (GY - cy) ** 2 &lt; r * r
+
+
+# What stands at the floor level after the part is finished, and the stock at that level
+MODEL = (rect(0, 0, 70, 50) &amp; ~rect(8, 11, 44, 39) &amp; ~circ(57, 25, 9)) | circ(21, 25, 5)
+MATERIAL = rect(-12, -12, 82, 62) &amp; ~MODEL
+
+
+def moves(cmds):
+    &quot;&quot;&quot;Yield (cmd index, is_rapid, p0, p1) with arcs split into 0.1 mm chords.&quot;&quot;&quot;
+    cur = (0.0, 0.0, 50.0)
+    for k, c in enumerate(cmds):
+        p, n = c.Parameters, c.Name
+        if n not in (&quot;G0&quot;, &quot;G1&quot;, &quot;G2&quot;, &quot;G3&quot;):
+            continue
+        end = (p.get(&quot;X&quot;, cur[0]), p.get(&quot;Y&quot;, cur[1]), p.get(&quot;Z&quot;, cur[2]))
+        if n in (&quot;G0&quot;, &quot;G1&quot;):
+            yield k, n == &quot;G0&quot;, cur, end
+        else:
+            cx, cy = cur[0] + p.get(&quot;I&quot;, 0), cur[1] + p.get(&quot;J&quot;, 0)
+            r = math.hypot(cur[0] - cx, cur[1] - cy)
+            a0 = math.atan2(cur[1] - cy, cur[0] - cx)
+            a1 = math.atan2(end[1] - cy, end[0] - cx)
+            sw = (a0 - a1 if n == &quot;G2&quot; else a1 - a0) % (2 * math.pi)
+            if sw &lt; 1e-6:
+                sw = 2 * math.pi
+            sw = -sw if n == &quot;G2&quot; else sw
+            m = max(2, int(abs(sw) * r / 0.1) + 1)
+            q = cur
+            for j in range(1, m + 1):
+                t = j / m
+                e = (cx + r * math.cos(a0 + sw * t), cy + r * math.sin(a0 + sw * t),
+                     cur[2] + (end[2] - cur[2]) * t)
+                yield k, False, q, e
+                q = e
+        cur = end
+
+
+def simulate(cmds, D, so, material=None):
+    R = int(round(D / 2 / RES))
+    off = np.arange(-R, R + 1) * RES
+    OX, OY = np.meshgrid(off, off)
+    disk = OX**2 + OY**2 &lt;= (D / 2) ** 2
+    pad = R + 2
+    mat = np.zeros((NY + 2 * pad, NX + 2 * pad), dtype=bool)
+    mat[pad:-pad, pad:-pad] = MATERIAL if material is None else material
+    stretches, cur_st, rapid_cut = [], None, 0.0
+    for k, rapid, a, b in moves(cmds):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy)
+        at_floor = a[2] &lt;= FLOOR + 0.01 and b[2] &lt;= FLOOR + 0.01
+        entry = not at_floor and min(a[2], b[2]) &lt; TOP and not rapid and a[2] &lt; TOP + 0.01
+        if not at_floor:
+            cur_st = None
+        if not (at_floor or entry) or (at_floor and L &lt; 1e-9):
+            continue
+        n = max(1, math.ceil(L / RES))
+        for j in range(1, n + 1):
+            x, y = a[0] + dx * j / n, a[1] + dy * j / n
+            ix, iy = math.floor((x - X0) / RES) + pad, math.floor((y - Y0) / RES) + pad
+            sub = mat[iy - R : iy + R + 1, ix - R : ix + R + 1]
+            hit = sub &amp; disk
+            cnt = int(np.count_nonzero(hit))
+            if cnt:
+                sub[hit] = False
+            if entry:
+                continue  # helix / ramp: material removed, not counted as load
+            if rapid:
+                rapid_cut += cnt * RES * RES
+                cur_st = None
+                continue
+            if cur_st is None:
+                cur_st = []
+                stretches.append(cur_st)
+            cur_st.append((L / n, cnt * RES * RES, x, y, k))
+    peak, tot = (0, 0, 0, 0), {1.25: 0.0, 1.5: 0.0, 2.0: 0.0}
+    cut_len = 0.0
+    loads, weights = [], []
+    for st in stretches:
+        ds = np.array([q[0] for q in st])
+        ar = np.array([q[1] for q in st])
+        s = np.concatenate([[0.0], np.cumsum(ds)])
+        A = np.concatenate([[0.0], np.cumsum(ar)])
+        total = s[-1]
+        if total &lt; 0.9 * WIN:
+            continue
+        # a sample's load = the 1 mm window starting there (clamped at the stretch end)
+        s0 = np.minimum(s[:-1], max(total - WIN, 0.0))
+        w = min(WIN, total)
+        load = (np.interp(s0 + w, s, A) - np.interp(s0, s, A)) / w / D / so
+        cutting = load * so &gt; 0.02
+        cut_len += float(ds[cutting].sum())
+        loads.append(load[cutting])
+        weights.append(ds[cutting])
+        for t in tot:
+            tot[t] += float(ds[load &gt; t].sum())
+        i = int(np.argmax(load))
+        if load[i] &gt; peak[0]:
+            peak = (round(float(load[i]), 3), round(st[i][2], 2), round(st[i][3], 2), st[i][4])
+    allv = np.concatenate(loads) if loads else np.zeros(1)
+    allw = np.concatenate(weights) if weights else np.ones(1)
+    order = np.argsort(allv)
+    cw = np.cumsum(allw[order]) / allw.sum()
+    pct = lambda p: round(float(allv[order][min(np.searchsorted(cw, p), len(cw) - 1)]), 3)
+    return {
+        &quot;max&quot;: peak[0], &quot;max_at&quot;: peak[1:3], &quot;max_cmd&quot;: peak[3], &quot;median&quot;: pct(0.5),
+        &quot;p95&quot;: pct(0.95), &quot;p99&quot;: pct(0.99),
+        &quot;mm_over_1.25x&quot;: round(tot[1.25], 2), &quot;mm_over_1.5x&quot;: round(tot[1.5], 2),
+        &quot;mm_over_2x&quot;: round(tot[2.0], 2), &quot;cut_mm&quot;: round(cut_len, 1),
+        &quot;rapid_cut_mm2&quot;: round(rapid_cut, 3),
+    }
+
+
+KINDS = {
+    &quot;Pocket&quot;: (&quot;Face12&quot;, &quot;Inside&quot;, &quot;Clearing&quot;, False),
+    &quot;Round&quot;: (&quot;Face13&quot;, &quot;Inside&quot;, &quot;Clearing&quot;, False),
+    &quot;Outside&quot;: (&quot;Face3&quot;, &quot;Outside&quot;, &quot;Clearing&quot;, True),
+    &quot;Profile&quot;: (&quot;Face3&quot;, &quot;Outside&quot;, &quot;Profiling&quot;, True),
+}
+
+
+def run_sweep():
+    import Path.Op.Adaptive as PA
+
+    doc = App.ActiveDocument
+    job, clone = doc.getObject(&quot;Job&quot;), doc.getObject(&quot;Clone&quot;)
+    tc = job.Tools.Group[0]
+    for o in list(job.Operations.Group):
+        doc.removeObject(o.Name)
+    res = {}
+    for dia in (5.0, 6.0):
+        tc.Tool.Diameter = dia
+        doc.recompute()
+        for kind, (face, side, optype, outline) in KINDS.items():
+            for so in (15, 20, 25, 30):
+                op = PA.Create(&quot;%s_d%d_s%d&quot; % (kind, dia, so))
+                op.ToolController = tc
+                op.Base = [(clone, [face])]
+                op.Side, op.OperationType, op.StepOverPercent = side, optype, so
+                for p in (&quot;StartDepth&quot;, &quot;FinalDepth&quot;, &quot;StepDown&quot;):
+                    op.setExpression(p, None)
+                op.StartDepth, op.FinalDepth, op.StepDown = 20, 12, 8
+                op.UseOutline = outline
+                op.AdaptiveInputState = op.AdaptiveOutputState = &quot;&quot;
+                doc.recompute()
+                res[op.Label] = simulate(op.Path.Commands, dia, so / 100.0)
+                doc.removeObject(op.Name)
+    return res
+
+
+_result_ = run_sweep()
+</code></pre>
+</div>
+</div>
+</details>
+</section>
