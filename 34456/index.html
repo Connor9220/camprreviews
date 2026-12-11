@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="34456-local-20261210-191626">
+<meta name="campr-job" content="34456-7615704851">
 <title>PR #34456 campr</title>
 <meta property="og:title" content="PR #34456: CAM: Fix GetPoint">
-<meta property="og:image" content="1/poster.jpg">
+<meta property="og:image" content="2/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -62,12 +62,135 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34456">FreeCAD PR #34456</a><span>1 review</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34456">FreeCAD PR #34456</a><span>2 reviews</span></div>
 <h1>CAM: Fix GetPoint</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-10 19:38</span><span>Review 1 · head 7458205 · requested by @Connor9220</span></a></li></ol></nav>
-<section class="review" id="review-1" data-job="34456-local-20261210-191626" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-11 04:36</span><span>Review 2 · head cafb560 · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-10 19:38</span><span>Review 1 · head 7458205 · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-2" data-job="34456-7615704851" data-state="final">
 <details class="run" open>
+<summary><span class="rn">Review 2</span><span class="meta">2026-12-11 04:36 · PR head cafb5608b7b · main bee2c386805 · requested by @tarman3</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @tarman3</h2><p>check if issue from last review was fixed</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2349 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-2" src="2/demo.mp4" controls preload="metadata" playsinline poster="2/poster.jpg"></video><figcaption>The earlier problems are fixed; clicks on the snap marker are now ignored</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-2" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Fixed: picks land where you click</span><span class="det">Draft snaps off, tilted view: two clicks on the top face, two correct rows in the table</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="9.84"><span class="t">0:09</span><span><span class="cap">Fixed: clicking the background adds nothing</span><span class="det">Two clicks on empty space, still two rows</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="16.87"><span class="t">0:16</span><span><span class="cap">Problem: a click on the snap marker is ignored</span><span class="det">Center snap on. Two clicks on the upper half of the white marker: no new row</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="25.87"><span class="t">0:25</span><span><span class="cap">Same problem: through hole, top view</span><span class="det">The rim snaps to the center, X and Y are right, but two clicks on the marker add nothing</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="38.87"><span class="t">0:38</span><span><span class="cap">Clicking the rim itself does add the hole</span><span class="det">Same X and Y, now in row 3</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="2/marker_click_ignored.png"><img src="2/marker_click_ignored.png" alt="Through hole, top view: the marker and X 105, Y 55 show, but two clicks on the marker added no row"></a><figcaption>Through hole, top view: the marker and X 105, Y 55 show, but two clicks on the marker added no row</figcaption></figure><figure class="shot"><a href="2/picks_fixed.png"><img src="2/picks_fixed.png" alt="Fixed: two spots picked on the top face with snaps off; the drill path goes to those spots"></a><figcaption>Fixed: two spots picked on the top face with snaps off; the drill path goes to those spots</figcaption></figure><figure class="shot"><a href="2/shift_ignored.png"><img src="2/shift_ignored.png" alt="Editing row 1 with Shift held and no snap: Y follows the mouse to 61.91 instead of staying at 34.75"></a><figcaption>Editing row 1 with Shift held and no snap: Y follows the mouse to 61.91 instead of staying at 34.75</figcaption></figure><figure class="shot"><a href="2/tag_save_main.png"><img src="2/tag_save_main.png" alt="main&#x27;s picker, same steps: the 5th tag is added"></a><figcaption>main&#x27;s picker, same steps: the 5th tag is added</figcaption></figure><figure class="shot"><a href="2/tag_save_pr.png"><img src="2/tag_save_pr.png" alt="PR: Holding Tags, point at the path, press Save: still 4 tags"></a><figcaption>PR: Holding Tags, point at the path, press Save: still 4 tags</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li>All three problems from the last review are fixed, and Apply now lights up after a location changes.</li>
+<li>New: clicking on the snap marker can do nothing, even though the marker and the right coordinates are showing.</li>
+<li>New: in Holding Tags, pointing at the path and pressing Save no longer adds a tag. It does on main.</li>
+<li>Minor: holding Shift while editing a location doesn't lock the direction unless a snap is showing.</li>
+</ul>
+<h2>Earlier findings</h2>
+<table>
+<thead>
+<tr>
+<th>Reported</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unsnapped picks land in the wrong place</td>
+<td>Fixed. Tilted view, all snaps off: clicking 60, 60 gives 60.3, 59.8 (was 40.4, 79.8)</td>
+</tr>
+<tr>
+<td>Clicking empty background adds a location</td>
+<td>Fixed. Nothing is added, also right after reopening the picker</td>
+</tr>
+<tr>
+<td>Wrong coordinates if Draft's working plane isn't XY</td>
+<td>Fixed. With the plane on Auto, a hole rim gives its center, 90, 35 (was 88.4, -6.1)</td>
+</tr>
+<tr>
+<td>Location page never enables Apply (comment, Dec 11)</td>
+<td>Fixed for add, edit and remove</td>
+</tr>
+</tbody>
+</table>
+<h2>Defects</h2>
+<h3>1. Clicks on the snap marker are ignored</h3>
+<p>A click only counts if the pick under the cursor hit an object on that same mouse move. Two cases fail, both with the
+marker and the right X and Y still on screen:</p>
+<ul>
+<li><strong>Through hole, top view.</strong> Hover the rim and the marker appears at the hole center. Move onto the marker and there
+is nothing under the cursor, so the click does nothing. Clicking the rim works.</li>
+<li><strong>Face center, tilted view.</strong> The marker itself is picked first and isn't a document object, so <code>getObjectInfo()</code>
+returns nothing. On a round boss, clicks 2 and 4 pixels above the marker's center were lost; clicks on its center
+or 3 pixels below worked. The area grows with the pick radius preference (5 pixels in this test).</li>
+</ul>
+<p>This came in with the line that clears <code>self.obj</code> on every move, which is what fixed the background clicks.</p>
+<p>Possible fix:</p>
+<ul>
+<li>For the face case, <code>getObjectsInfo()</code> (plural, which Draft's snapper uses) skips the marker. At a lost spot it still
+returned the part.</li>
+<li>For the hole case, either accept the click while the marker shows, or hide the marker when nothing is under the cursor.</li>
+</ul>
+<h3>2. Holding Tags: Save no longer adds the tag</h3>
+<p>The Holding Tags panel uses the same picker, and a tag needs the picked toolpath. Moving the mouse from the path to the
+Save button crosses empty background, which now clears the toolpath, so the tag is dropped without a message. Typing
+coordinates and pressing Save should fail the same way (from the code, not run).</p>
+<table>
+<thead>
+<tr>
+<th>Picker code</th>
+<th>Tags before</th>
+<th>Tags after Save</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main</td>
+<td>4</td>
+<td>5</td>
+</tr>
+<tr>
+<td>PR</td>
+<td>4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>Tested on the class tray, Profile with a Tags dressup, same point. Clicking the path itself still works on the PR.</p>
+<h3>3. Shift doesn't lock the direction when nothing snaps</h3>
+<p>Draft's snapper returns the locked point, but the marker is hidden, so the new fallback replaces it with the raw pick.
+Editing a location at 100.21, 34.75 and moving to 90, 62 with Shift held gave 90.02, 61.91. One of the two values should
+have stayed put. On main the whole picker is broken by the error, so there is nothing to compare with.</p>
+<p>Possible fix: skip the fallback while Shift is down.</p>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>GetPoint.py:146</code>: the snap marker is looked up before <code>snap()</code> creates it or switches it to the current view, so the
+first mouse move in a new view can still use the old, wrong point. The next move corrects it. Reading it after <code>snap()</code>
+avoids this.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Coordinates only update over an object, so grid and extension points off the part can't be picked. (tested)</li>
+<li>Any object under the cursor is accepted, even the operation's own toolpath. (tested)</li>
+<li>The Holding Tags picker changed too: background clicks no longer count, and Save is broken as above. (tested)</li>
+<li>License header replaced with the SPDX form. (not tested)</li>
+</ul>
+<h2>Checked, fine</h2>
+<ul>
+<li>No recompute until Apply or OK: after Remove the path keeps its old holes, then Apply drops the removed one.</li>
+<li>Cancel after adding and editing: the locations come back as they were.</li>
+<li>Picks with the stock shown go through it to the part.</li>
+<li>Unit tests: 2349 run, all pass (11 skipped, 4 expected failures). None cover this picker.</li>
+</ul>
+<p>Only the Drilling and Holding Tags panels were tested. Tapping, Pocket and Adaptive share the Base Location page.</p>
+<h2>Dropped from the code review</h2>
+<ul>
+<li>Work plane picks, coordinate rounding and removing a whole row: also on main, in code this PR doesn't change.</li>
+<li>Clicks on geometry from another document: a Job's model is in the active document.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-1" data-job="34456-local-20261210-191626" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 1</span><span class="meta">2026-12-10 19:38 · PR head 7458205a77f · main ab389665230 · requested by @Connor9220</span></summary>
 <div class="body">
 <section class="notes"><h2>Requested by @Connor9220</h2><p>First review of this small PR (GetPoint.py, 41+/41-): Snapper lost lastSnappedObject in #20200. Reproduce the AttributeError on main with the steps in the PR, then check the fix with the real mouse: Drilling &gt; Base Location &gt; Add, hover and click vertices, edges, circular edges and faces of the model; check the picked coordinates are right (including a Job whose model is moved/rotated), Esc/cancel, right-click, edit an existing location, and that other users of GetPoint (grep for them: e.g. start point, Tags, Boundary) still work. Note the diff is larger than the one attribute: list what else changed.</p></section>

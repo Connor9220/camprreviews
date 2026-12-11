@@ -1,5 +1,15 @@
 [
  {
+  "pr": 34456,
+  "run": 2,
+  "job": "34456-7615704851",
+  "title": "CAM: Fix GetPoint",
+  "date": "2026-12-11 04:36",
+  "requester": "tarman3",
+  "poster": true,
+  "head": "cafb5608b7b"
+ },
+ {
   "pr": 34487,
   "run": 1,
   "job": "34487-local-20261210-204034",
