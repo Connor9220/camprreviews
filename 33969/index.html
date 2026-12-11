@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="33969-local-20261210-191626">
+<title>PR #33969 campr</title>
+<meta property="og:title" content="PR #33969: CAM: MillFacing - Spiral rectangular fixes">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33969">FreeCAD PR #33969</a><span>1 review</span></div>
+<h1>CAM: MillFacing - Spiral rectangular fixes</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-10 19:31</span><span>Review 1 · head 582169c · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="33969-local-20261210-191626" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-10 19:31 · PR head 582169c1b2b · main ab389665230 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>First review of this PR. The author&#x27;s test project is in the PR body (millfacing_issues.zip): use it. Key checks: step over is now the property value with only the last pass changed (claimed 4.667 -&gt; 5.0 at 100 % with a 5 mm tool); not-enough-area-for-a-spiral makes one line; full coverage for odd rectangles, step overs 1-100 %, tool larger than the face, stock to leave / pass extension, climb vs conventional, reverse; no uncut strips or corners at 100 % step over; the last pass never exceeds the step over. Related: #31840 and #33954 (another fix for the same thing, reviewed earlier and merged?): check what of it this PR keeps or undoes.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2350 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>Narrow bar: at 100% step over the PR makes one cut across the bar; at Angle 90 it runs along it. Then main vs the PR on a plate at 100%.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">100 x 8 mm bar, 10 mm tool, Angle 0, step over 25%</span><span class="det">The spiral (green) covers the whole top</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="5.97"><span class="t">0:05</span><span><span class="cap">Set Step Over to 100%</span><span class="det">Too narrow for a spiral, so the PR makes one line. It runs across the bar.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="14.95"><span class="t">0:14</span><span><span class="cap">Only a 10 mm strip is faced</span><span class="det">Red = left uncut, 90% of the top</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="20.45"><span class="t">0:20</span><span><span class="cap">Set Angle to 90</span><span class="det">Now the line runs along the bar and faces it all</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="29.9"><span class="t">0:29</span><span><span class="cap">Angle 0 again: main (orange) vs the PR (green)</span><span class="det">main&#x27;s line was wrong too, and mostly off the part</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="35.45"><span class="t">0:35</span><span><span class="cap">47 x 31.3 mm plate, 5 mm tool, 100%: main left, PR right</span><span class="det">Wider rings leave more uncut spots (red): 6 mm2 vs 17 mm2</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/narrow_bar_main_vs_pr.png"><img src="1/narrow_bar_main_vs_pr.png" alt="Same bar at Angle 0: main&#x27;s line (orange) runs off the part, the PR&#x27;s (green) crosses the middle."></a><figcaption>Same bar at Angle 0: main&#x27;s line (orange) runs off the part, the PR&#x27;s (green) crosses the middle.</figcaption></figure><figure class="shot"><a href="1/narrow_bar_pr_angle90.png"><img src="1/narrow_bar_pr_angle90.png" alt="PR, same bar with Angle 90: the line runs along the bar and faces all of it."></a><figcaption>PR, same bar with Angle 90: the line runs along the bar and faces all of it.</figcaption></figure><figure class="shot"><a href="1/narrow_bar_pr_uncut.png"><img src="1/narrow_bar_pr_uncut.png" alt="PR, 100 x 8 mm bar, 10 mm tool, 100%, Angle 0: one 8 mm cut. Red is left uncut (90%)."></a><figcaption>PR, 100 x 8 mm bar, 10 mm tool, 100%, Angle 0: one 8 mm cut. Red is left uncut (90%).</figcaption></figure><figure class="shot"><a href="1/plate_100pct_main_vs_pr.png"><img src="1/plate_100pct_main_vs_pr.png" alt="47 x 31.3 mm plate, 5 mm tool, 100%: main (left) leaves 6.2 mm2 uncut, the PR (right) 17.4 mm2. Red is uncut."></a><figcaption>47 x 31.3 mm plate, 5 mm tool, 100%: main (left) leaves 6.2 mm2 uncut, the PR (right) 17.4 mm2. Red is uncut.</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR</h2>
+<ul>
+<li><strong>The single-line fix only works one way.</strong> On narrow stock that runs along the cut angle, the tool makes one short cut across the middle and leaves about 90% of the top uncut.</li>
+<li><strong>Above about 85% step over, more material is left than on main.</strong> Rings are wider apart now, so more uncut spots stay at the ring corners.</li>
+<li>The step over claim holds: every ring uses the set step over, and only the last one changes.</li>
+<li>The center is always cleared, with no uncut strips between rings.</li>
+</ul>
+<p><strong>Not tested:</strong> the author's <code>millfacing_issues.zip</code>. The review session was not allowed to download it, so everything here uses rebuilt parts.</p>
+<h2>Findings</h2>
+<h3>1. Narrow stock along the cut angle is left mostly uncut</h3>
+<p>When the stock is too narrow for a spiral, the PR makes one line at the middle of the stock. That line always runs at right angles to the Angle property, whichever side is longer. With the default Angle 0, a bar lying along X gets one cut across it.</p>
+<p>Facing the edge of a bar with a tool wider than the bar is a normal job, so this is easy to hit.</p>
+<ol>
+<li>Stock 100 x 8 mm (long side along X), 10 mm end mill.</li>
+<li>MillFacing, Spiral Rectangular, Step Over 100% (90% does the same), Angle 0.</li>
+<li>The path is a single cut from X50 Y8 to X50 Y0.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Stock (10 mm tool, 100%)</th>
+<th>Angle</th>
+<th>main: uncut</th>
+<th>PR: uncut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 x 8, corner at the origin</td>
+<td>0</td>
+<td>91%</td>
+<td><strong>90%</strong></td>
+</tr>
+<tr>
+<td>100 x 8, corner at the origin</td>
+<td>90</td>
+<td>91%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>8 x 100, corner at the origin</td>
+<td>0</td>
+<td>0.25%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>8 x 100, corner at the origin</td>
+<td>90</td>
+<td>0.25%</td>
+<td><strong>90%</strong></td>
+</tr>
+<tr>
+<td>100 x 8, away from the origin</td>
+<td>0</td>
+<td>100%</td>
+<td><strong>90%</strong></td>
+</tr>
+<tr>
+<td>100 x 8, away from the origin</td>
+<td>90</td>
+<td>100%</td>
+<td>0%</td>
+</tr>
+</tbody>
+</table>
+<p>Main is wrong here too: its line ignores where the stock is and can miss the part completely. So the PR is better than main in most of these cases. The exception is 8 x 100 at the origin with Angle 90, which main faces and the PR does not. Climb, Conventional, Reverse, several depths and stock to leave all behave the same.</p>
+<p>A fix would be to run the line along the longer side. The new one-line test uses a square, so it can't see this.</p>
+<h3>2. Above about 85% step over, more material stays at the ring corners</h3>
+<p>A round tool can't fill a square corner, so rings spaced close to the tool diameter leave small spots uncut. Main has this too, but its spacing was often a bit smaller than asked, which hid part of it.</p>
+<p>47 x 31.3 mm plate, 5 mm tool:</p>
+<table>
+<thead>
+<tr>
+<th>Step over</th>
+<th>main: uncut</th>
+<th>PR: uncut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>80%</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>85%</td>
+<td>0</td>
+<td>0.008%</td>
+</tr>
+<tr>
+<td>90%</td>
+<td>0.04%</td>
+<td>0.12%</td>
+</tr>
+<tr>
+<td>100%</td>
+<td>0.42% (6.2 mm²)</td>
+<td>1.19% (17.4 mm²)</td>
+</tr>
+</tbody>
+</table>
+<p>With a 50 mm tool on 200 x 200 mm at 85%, main leaves nothing and the PR leaves spots up to 2.3 mm wide. From 1% to 80%, neither leaves anything.</p>
+<p>The function's description still promises full coverage, so either the ring corners need clearing or the text should change.</p>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>spiral_facing.py:183</code>: the <code>spiral()</code> docstring still says the step over is adjusted to reach the center and that coverage is guaranteed. Neither is true now.</li>
+<li><code>TestPathFacingGenerator.py:1258</code>: the 1 to 100% test only measures the last ring, so it can't see the leftovers in finding 2.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Existing Spiral Rectangular operations change when recomputed, also at the default 25%. For example, 868 mm of cutting becomes 816 mm on a 47 x 31.3 plate with a 10 mm tool. (tested)</li>
+<li>The single line now runs from stock edge to stock edge. Main stopped short of both ends. (tested)</li>
+<li>The generator no longer limits step over to 100%. The operation still does, so only scripts calling it directly can notice. (not tested)</li>
+<li>The 80% test from #33954 is replaced by the new 1 to 100% test. (tested: suite passes)</li>
+<li><code>TestPathWorkplaneFrame.py</code> cleanup that has nothing to do with facing, including one removed recompute. (tested: passes with or without it)</li>
+</ul>
+<p>No properties, options, panels or file formats change.</p>
+<h2>What it keeps from #33954 and #31840</h2>
+<ul>
+<li><strong>#33954</strong> (merged): its result is kept. The center is cleared and the extra loops do not come back. Its method, spreading the step over evenly across all rings, is removed on purpose.</li>
+<li><strong>#31840</strong> (merged): only its single-line case is rewritten (finding 1). Its other MillFacing fixes are untouched.</li>
+</ul>
+<h2>Checked, fine</h2>
+<ul>
+<li><strong>Step over:</strong> 9,000 random sizes, tools, step overs (1 to 100%), angles and directions. No ring spacing went over the set value, only the last ring differed, and every last ring reached the center.</li>
+<li><strong>Claimed example:</strong> main's 4.667 mm at 100% with a 5 mm tool becomes 5.0 mm, on 94 x 114 stock.</li>
+<li><strong>Low step overs:</strong> 1,008 size and step over combinations from 3% to 80% left nothing uncut.</li>
+<li><strong>Tool larger than the face:</strong> a 50 mm tool on 47 x 31.3 is fully faced at every step over. On main it left 68% uncut at 85% and up.</li>
+<li><strong>Work planes:</strong> the tilted faces of the test block compute normally.</li>
+<li><strong>Unit tests:</strong> 2,350 run, all pass (11 skipped, 4 expected failures).</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>
