@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="33969-local-20261210-191626">
+<meta name="campr-job" content="33969-7645988416">
 <title>PR #33969 campr</title>
 <meta property="og:title" content="PR #33969: CAM: MillFacing - Spiral rectangular fixes">
-<meta property="og:image" content="2/poster.jpg">
+<meta property="og:image" content="3/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,179 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33969">FreeCAD PR #33969</a><span>1 review</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33969">FreeCAD PR #33969</a><span>2 reviews</span></div>
 <h1>CAM: MillFacing - Spiral rectangular fixes</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-10 19:31</span><span>Review 2 · head 582169c · requested by @Connor9220</span></a></li></ol></nav>
-<section class="review" id="review-2" data-job="33969-local-20261210-191626" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-12 01:20</span><span>Review 3 · head df6bd14 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-10 19:31</span><span>Review 2 · head 582169c · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-3" data-job="33969-7645988416" data-state="final">
 <details class="run" open>
+<summary><span class="rn">Review 3</span><span class="meta">2026-12-12 01:20 · PR head df6bd140434 · main 7b5a47867ba · requested by @tarman3</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again
+
+Issues from last review
+
+1. **Narrow stock along the cut angle is left mostly uncut**
+Should be fixed
+
+2. **More uncut spots at high step over**
+This pattern not guaranteed full coverage with step over &gt; 80% (also on main)
+It reduces step over to get identical steps, but it not relates to coverage of area
+With stock size 45 x 30 mm,  5 mm tool, Step Over 100% returns same result as main
+
+   Changed doc string</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2406 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-3" src="3/demo.mp4" controls preload="metadata" playsinline poster="3/poster.jpg"></video><figcaption>100 x 8 mm bar with a 10 mm tool: the PR (green) now makes one cut along the bar at Angle 0 and 90 and at 90% step over; main (red) runs off the part. Then a 45 x 30 mm plate at 100%, where the PR and main paths are the same.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-3" data-t="0.25"><span class="t">0:00</span><span><span class="cap">100 x 8 mm bar, 10 mm tool, Spiral Rectangular, Step Over 100%, Angle 0</span><span class="det">Green = this PR: one cut along the whole bar. Red = main: the cut runs off the part. The earlier PR head cut once across the bar here.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="4.87"><span class="t">0:04</span><span><span class="cap">Angle 90: the line still runs along the bar</span><span class="det">Same single cut along the longer side, whatever the angle.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="13.37"><span class="t">0:13</span><span><span class="cap">Step Over 90%: still one full-length cut</span><span class="det">The bar is narrower than the tool, so one pass faces it all.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="21.87"><span class="t">0:21</span><span><span class="cap">45 x 30 mm plate, 5 mm tool, Step Over 100%</span><span class="det">Left, green: this PR. Right, red: main. Same path, as the author says: corner spots at 100% are the same on both.</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="3/bar_angle0.png"><img src="3/bar_angle0.png" alt="100 x 8 mm bar, 10 mm tool, Step Over 100%, Angle 0. Green: the PR, one cut along the whole bar (the earlier PR head cut across it here). Red: main, which cuts off the part."></a><figcaption>100 x 8 mm bar, 10 mm tool, Step Over 100%, Angle 0. Green: the PR, one cut along the whole bar (the earlier PR head cut across it here). Red: main, which cuts off the part.</figcaption></figure><figure class="shot"><a href="3/bar_angle90_stepover90.png"><img src="3/bar_angle90_stepover90.png" alt="Same bar at Angle 90 and Step Over 90%. The PR still makes one full-length cut along the bar."></a><figcaption>Same bar at Angle 90 and Step Over 90%. The PR still makes one full-length cut along the bar.</figcaption></figure><figure class="shot"><a href="3/plate_45x30_100pct_main_vs_pr.png"><img src="3/plate_45x30_100pct_main_vs_pr.png" alt="45 x 30 mm plate, 5 mm tool, Step Over 100%. Left, green: the PR. Right, red: main. The two paths are the same move for move."></a><figcaption>45 x 30 mm plate, 5 mm tool, Step Over 100%. Left, green: the PR. Right, red: main. The two paths are the same move for move.</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li><strong>Fixed: narrow stock is now faced fully.</strong> When the stock is narrower than the tool, the single cut now runs along the longer side, at any angle and wherever the stock sits. Every narrow-bar case from the last review now leaves nothing uncut.</li>
+<li><strong>High step over: the author's numbers hold.</strong> On a 45 x 30 mm plate at 100% with a 5 mm tool, the PR and main make the same path. Between 85% and 95% the PR still leaves more corner spots than main. The new description says full coverage is only promised below 80%, and both leave nothing at 80%. The owner decides whether that answers the earlier finding.</li>
+<li>No new defects in the new commit. Unit tests pass.</li>
+</ul>
+<p>Re-review of PR head df6bd140434 (earlier run: 582169c1b2b). The only code change since then is the single-line case in <code>spiral_facing.py</code> and the docstring. The <code>TestPathWorkplaneFrame.py</code> lines that differ are from main moving, not from the PR.</p>
+<h2>Earlier findings</h2>
+<h3>1. Narrow stock along the cut angle was left mostly uncut: fixed</h3>
+<p>The single line now swaps its axes when the stock is longer along the cut angle, so it always runs along the longer side, through the middle, from stock edge to stock edge.</p>
+<p>I checked this at the generator level for main and the PR. I used a 10 mm tool, a 100 x 8 or 8 x 100 bar at the origin or moved away from it, Angle 0 or 90, Step Over 90% or 100%, and Climb or Conventional. The uncut area is the part of the bar the tool never sweeps:</p>
+<table>
+<thead>
+<tr>
+<th>Bar</th>
+<th>Angle</th>
+<th>main: uncut</th>
+<th>PR: uncut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 x 8, at the origin</td>
+<td>0 / 90</td>
+<td>91%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>8 x 100, at the origin</td>
+<td>0 / 90</td>
+<td>0.23%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>100 x 8, moved away</td>
+<td>0 / 90</td>
+<td>100%</td>
+<td>0%</td>
+</tr>
+<tr>
+<td>8 x 100, moved away</td>
+<td>0 / 90</td>
+<td>100%</td>
+<td>0%</td>
+</tr>
+</tbody>
+</table>
+<p>All 32 single-line cases leave 0% uncut on the PR. Through the real MillFacing operation, a 100 x 8 bar at Angle 0 and at Angle 90 gives one cut from X100 Y4 to X0 Y4, and an 8 x 100 bar gives one cut along Y at X4. The 8 x 100 bar at Angle 90 failed on the earlier head; it is now correct too.</p>
+<p>At 45 degrees the bar is not a single-line case (the rotated outline is wider than the tool), so it gets a spiral. The few uncut spots there are the corner effect from finding 2, not this bug.</p>
+<p>Screenshots: <code>bar_angle0.png</code>, <code>bar_angle90_stepover90.png</code>, and the video.</p>
+<h3>2. More uncut spots at high step over: the author's figures are confirmed</h3>
+<p>The author says this pattern can't promise full coverage above 80% step over, also on main, and that a 45 x 30 mm plate with a 5 mm tool at 100% gives the same result as main. The docstring now says coverage is guaranteed only below 80%. Measured uncut area, from the generator, 5 mm tool:</p>
+<table>
+<thead>
+<tr>
+<th>Plate</th>
+<th>Step over</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>45 x 30</td>
+<td>80%</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>45 x 30</td>
+<td>85%</td>
+<td>0</td>
+<td>0.14 mm² (0.01%)</td>
+</tr>
+<tr>
+<td>45 x 30</td>
+<td>90%</td>
+<td>0.50 mm² (0.04%)</td>
+<td>1.82 mm² (0.14%)</td>
+</tr>
+<tr>
+<td>45 x 30</td>
+<td>95%</td>
+<td>2.32 mm² (0.17%)</td>
+<td>7.10 mm² (0.53%)</td>
+</tr>
+<tr>
+<td>45 x 30</td>
+<td>100%</td>
+<td>17.44 mm² (1.29%)</td>
+<td>17.44 mm² (1.29%)</td>
+</tr>
+<tr>
+<td>47 x 31.3</td>
+<td>80%</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>47 x 31.3</td>
+<td>85%</td>
+<td>0.01 mm²</td>
+<td>0.14 mm²</td>
+</tr>
+<tr>
+<td>47 x 31.3</td>
+<td>90%</td>
+<td>0.56 mm²</td>
+<td>1.82 mm²</td>
+</tr>
+<tr>
+<td>47 x 31.3</td>
+<td>95%</td>
+<td>2.42 mm²</td>
+<td>7.10 mm²</td>
+</tr>
+<tr>
+<td>47 x 31.3</td>
+<td>100%</td>
+<td>6.18 mm² (0.42%)</td>
+<td>17.44 mm² (1.19%)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>At 100% on 45 x 30, the two paths are the same move for move (<code>plate_45x30_100pct_main_vs_pr.png</code>).</li>
+<li>Neither leaves anything at 80% or below.</li>
+<li>Between 85% and 95%, and at 100% on sizes where main shrank its step over, the PR leaves more than main. That is because it now uses the step over that was set, as the PR intends.</li>
+<li>A round tool can't reach a square ring corner once the step over passes about 85% of the diameter (r × (1 + 1/√2)). So the 80% limit in the new docstring is safe.</li>
+</ul>
+<p>The author has answered this finding, so I leave the reply to the owner.</p>
+<h2>Checked, fine</h2>
+<ul>
+<li><strong>Unit tests:</strong> 2,406 run, all pass (11 skipped, 4 expected failures). This includes the new <code>test_spiral_one_line</code>.</li>
+<li><strong>Zero step over or zero tool diameter:</strong> calling <code>spiral()</code> directly with either now loops forever, where main raised ZeroDivisionError. The operation can't get there: it clamps Step Over to at least 1%, and the base operation refuses a tool with diameter 0 (measured: recompute returns at once with no path, on both main and the PR). Only scripts that call the generator directly can hit it.</li>
+<li><strong>Code review</strong> (<code>/code-review medium</code>): its other points were the removed 100% cap in the generator, the test's coverage and float checks, and the <code>TestPathWorkplaneFrame.py</code> cleanup. The earlier review already covered all of them, so they are not repeated.</li>
+</ul>
+<h2>Not tested</h2>
+<ul>
+<li>The author's <code>millfacing_issues.zip</code>. This session can't download attachments, so all tests use rebuilt parts.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-2" data-job="33969-local-20261210-191626" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 2</span><span class="meta">2026-12-10 19:31 · PR head 582169c1b2b · main ab389665230 · requested by @Connor9220</span></summary>
 <div class="body">
 <section class="notes"><h2>Requested by @Connor9220</h2><p>First review of this PR. The author&#x27;s test project is in the PR body (millfacing_issues.zip): use it. Key checks: step over is now the property value with only the last pass changed (claimed 4.667 -&gt; 5.0 at 100 % with a 5 mm tool); not-enough-area-for-a-spiral makes one line; full coverage for odd rectangles, step overs 1-100 %, tool larger than the face, stock to leave / pass extension, climb vs conventional, reverse; no uncut strips or corners at 100 % step over; the last pass never exceeds the step over. Related: #31840 and #33954 (another fix for the same thing, reviewed earlier and merged?): check what of it this PR keeps or undoes.</p></section>
