@@ -1,0 +1,132 @@
+<section class="review" id="review-5" data-job="33275-7644453482" data-state="draft">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 5</span><span class="meta">2026-12-11 23:42 · PR head 49cd5ebb241 · main 7b5a47867ba · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Fixed: an arc written with R (no I/J) is no longer cut as a straight line. It fails with the same error as on main.</li>
+<li>Real small arcs still become short lines, and #33146 stays fixed.</li>
+<li>Toolpaths on the test models match main, and the CAM tests pass.</li>
+<li>Nothing new blocks this. Ready to merge.</li>
+</ul>
+<p><strong>Defects</strong>
+None found.</p>
+<p><strong>From the code (not reproduced)</strong>
+Nothing new. The two items from the last round are unchanged and don't block.</p>
+<p><strong>Not in the PR description</strong></p>
+<ul>
+<li>Nothing new. Arcs with no I/J are no longer turned into lines (tested)</li>
+</ul>
+<p><strong>Issues</strong></p>
+<ul>
+<li>#33146: fixed (attached file not opened)</li>
+</ul>
+</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-5" src="5/demo.mp4" controls preload="metadata" playsinline poster="5/poster.jpg"></video><figcaption>Round 5: an arc written with R under an Axis Map dressup now fails as on main instead of becoming a straight cut; the I/J version still wraps; issue #33146&#x27;s tiny arc, main (red loop) vs PR (green).</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-5" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Custom op: G0 X10 Y0 Z5, G1 Z-1, G2 X30 Y0 R10, with an Axis Map dressup (Y-&gt;A, radius 15)</span><span class="det">The arc is written with R, no I/J. Round 4 found it was cut as one straight line.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-5" data-t="8.55"><span class="t">0:08</span><span><span class="cap">Now: the dressup fails with &#x27;Discretization of edge failed&#x27;, the same as on main</span><span class="det">No straight cut is written. The tree shows the error mark on AxisMap_R.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-5" data-t="14.55"><span class="t">0:14</span><span><span class="cap">The same arc written with I10 J0 still wraps correctly</span><span class="det">36 short moves around the A axis, same as main.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-5" data-t="20.55"><span class="t">0:20</span><span><span class="cap">Issue #33146: a 0.002 mm arc in the toolpath</span><span class="det">Red: main reads it as a 15 mm full loop. Green: this PR reads it as the tiny arc it is.</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="5/axismap_ij_wrapped.png"><img src="5/axismap_ij_wrapped.png" alt="PR: the same arc written with I10 J0, wrapped around the A axis by Axis Map (36 short moves, same as main)."></a><figcaption>PR: the same arc written with I10 J0, wrapped around the A axis by Axis Map (36 short moves, same as main).</figcaption></figure><figure class="shot"><a href="5/axismap_r_error.png"><img src="5/axismap_r_error.png" alt="PR: Axis Map on &#x27;G2 X30 Y0 R10&#x27; shows the error mark (Discretization of edge failed, same as main). Only the I/J version&#x27;s wrapped path is drawn; no straight cut."></a><figcaption>PR: Axis Map on &#x27;G2 X30 Y0 R10&#x27; shows the error mark (Discretization of edge failed, same as main). Only the I/J version&#x27;s wrapped path is drawn; no straight cut.</figcaption></figure><figure class="shot"><a href="5/issue33146_arc.png"><img src="5/issue33146_arc.png" alt="Issue #33146&#x27;s 0.002 mm arc, top view: main reads it as a 15.08 mm full loop (red, shifted up for clarity), the PR as the tiny arc (green)."></a><figcaption>Issue #33146&#x27;s 0.002 mm arc, top view: main reads it as a 15.08 mm full loop (red, shifted up for clarity), the PR as the tiny arc (green).</figcaption></figure></div>
+
+<div class="summary"><h1>Review of PR #33275 &quot;CAM: Fix edgeForCmd&quot; (head 49cd5ebb241, round 5)</h1>
+<h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li><strong>The round 4 blocker is fixed.</strong> An arc written with R (or with no I/J) is no longer cut as a straight line. It now fails with the same error as on main.</li>
+<li>Real small arcs still become short lines, and issue #33146 stays fixed.</li>
+<li>Toolpaths on all three test models match main exactly, and the full CAM test suite passes.</li>
+<li>Nothing new blocks the PR. Ready to merge.</li>
+</ul>
+<h2>What changed since round 4</h2>
+<p>The PR was rebased onto current main. The only code change is one more condition on the small-arc shortcut in <code>edgeForCmd()</code> (<code>Path/Geom.py:494</code>): an arc is replaced by a straight line only if its center is not on its own start point. An arc with no I/J has its center on its start point, so it no longer takes the shortcut. Boundary.py and the tests are unchanged.</p>
+<h2>Round 4 defect: arcs without I/J cut as straight lines (blocked the PR)</h2>
+<p><strong>Fixed.</strong></p>
+<ul>
+<li>Rebuilt the round 4 repro in the GUI: a 30 mm bar along X, a Custom operation with <code>G0 X10 Y0 Z5</code>, <code>G1 Z-1 F100</code>, <code>G2 X30 Y0 R10 F200</code>, and an Axis Map dressup (Y-&gt;A, radius 15).
+<ul>
+<li>PR: the dressup fails with &quot;Discretization of edge failed&quot; from <code>splitArcs()</code>, and no path is written. Round 4 measured the same result on main. Before this commit the PR wrote one straight <code>G1</code> to X30.</li>
+<li>The same arc written with <code>I10 J0</code>: the dressup wraps it into 36 short moves, as before.</li>
+</ul>
+</li>
+<li>Direct <code>edgeForCmd()</code> calls, main (7b5a47867ba) vs PR, through <code>cam-ab</code>:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Arc</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>G2 X30 Y0 Z-1 R10</code> from X10</td>
+<td>degenerate circle (NaN)</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>G2 X30 Y0 Z-1</code> (no center at all)</td>
+<td>degenerate circle (NaN)</td>
+<td>same</td>
+</tr>
+<tr>
+<td>same, with a Z change</td>
+<td>&quot;Radius of helix too small&quot;</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>G18 G2 X30 Z-1 K5</code></td>
+<td>AttributeError</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>G2 X30 Y0 Z-1 I10 J0</code></td>
+<td>arc, 31.416 mm</td>
+<td>same</td>
+</tr>
+<tr>
+<td>R 0.005 mm quarter arc</td>
+<td>&quot;Three points are collinear&quot;</td>
+<td>line, 0.0071 mm</td>
+</tr>
+<tr>
+<td>R 0.008 mm quarter arc</td>
+<td>&quot;Three points are collinear&quot;</td>
+<td>line, 0.0113 mm</td>
+</tr>
+<tr>
+<td>Issue #33146 arc</td>
+<td>15.0756 mm loop</td>
+<td>0.00208 mm arc</td>
+</tr>
+</tbody>
+</table>
+<p>So the PR now differs from main only where the PR means to: real arcs under 0.01 mm radius, and the #33146 arc.</p>
+<h2>Anything the new commits broke</h2>
+<p>Nothing found.</p>
+<ul>
+<li><strong>Toolpaths, A/B against main</strong> (cam-ab, every operation recomputed, side A = main at the PR's base 7b5a47867ba):
+<ul>
+<li>pocket-island-variants (26 ops): identical.</li>
+<li>class-tray-A: identical.</li>
+<li>twp-test-block-job (16 ops): identical. &quot;Face Top&quot; fails with &quot;No shape found at final depth&quot; on both sides.</li>
+</ul>
+</li>
+<li><strong>Unit tests</strong>: full CAM suite, 2407 tests, OK (11 skipped, 4 expected failures). <code>test21</code> (issue #33146) and <code>test22</code> (saved half circle) pass.</li>
+<li><strong>Code review</strong> (<code>/code-review medium</code>): no new findings. Its candidates were already in earlier rounds (arcToHelix flat pieces, the radius-based check, the full-circle tolerance) or are also on main (full-turn helix divides by zero, full circles always drawn CCW from angle 0). One more was a nit with no effect: Boundary2 passes only the last command of a split arc to its machine state, and only the end position is used.</li>
+</ul>
+<h2>Earlier &quot;not reproduced&quot; items</h2>
+<p>Unchanged by this round (same code): short arcs on a large radius can still raise in <code>edgeForCmd()</code>, and <code>arcToHelix()</code> can still return a flat piece at Z=0. Neither was reached by any operation, and neither blocks the PR.</p>
+<h2>Not in the PR description</h2>
+<p>No new scope changes in this round. The new condition only narrows the round 4 item &quot;arcs under 0.01 mm radius become lines&quot;: arcs with no I/J are now left alone (tested).</p>
+<h2>Issues</h2>
+<ul>
+<li><strong>#33146: fixed.</strong> The issue's arc reads as 0.00208 mm on the PR and as a 15.08 mm loop on main (<code>test21</code> and the A/B probe). The issue's attached file could not be downloaded on this run, so it was not opened.</li>
+</ul>
+<h2>Media</h2>
+<ul>
+<li><code>demo.mp4</code>: the R-word arc under Axis Map (fails as on main), the I/J arc (wraps), and the #33146 arc main vs PR.</li>
+<li><code>axismap_r_error.png</code>, <code>axismap_ij_wrapped.png</code>, <code>issue33146_arc.png</code>.</li>
+</ul>
+<p>The red &quot;main&quot; curve in <code>issue33146_arc.png</code> is drawn from main's rule (the long way round the same center, 15.08 mm), not computed by main's code in this FreeCAD. Its length matches main's measured 15.0756 mm to within 0.002 mm.</p>
+</div>
+</div>
+</details>
+</section>
