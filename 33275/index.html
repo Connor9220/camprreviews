@@ -68,30 +68,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Fix edgeForCmd</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-5"><span class="t">2026-12-11 23:42</span><span>Review 5 · head 49cd5eb · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-10 19:48</span><span>Review 4 · head f0c41e2 · requested by @Connor9220</span></a></li><li><a href="#review-3"><span class="t">2026-12-03 17:12</span><span>Review 3 · head 2e910f6 · requested by @Connor9220</span></a></li><li><a href="#review-2"><span class="t">2026-11-20 12:30</span><span>Review 2 · head 8cf9a2c · requested by @davidgilkaufman</span></a></li><li><a href="#review-1"><span class="t">2026-11-14 23:57</span><span>Review 1 · head 4c0a91f · requested by @Connor9220</span></a></li></ol></nav>
-<section class="review" id="review-5" data-job="33275-7644453482" data-state="draft">
+<section class="review" id="review-5" data-job="33275-7644453482" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 5</span><span class="meta">2026-12-11 23:42 · PR head 49cd5ebb241 · main 7b5a47867ba · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Fixed: an arc written with R (no I/J) is no longer cut as a straight line. It fails with the same error as on main.</li>
-<li>Real small arcs still become short lines, and #33146 stays fixed.</li>
-<li>Toolpaths on the test models match main, and the CAM tests pass.</li>
-<li>Nothing new blocks this. Ready to merge.</li>
-</ul>
-<p><strong>Defects</strong>
-None found.</p>
-<p><strong>From the code (not reproduced)</strong>
-Nothing new. The two items from the last round are unchanged and don't block.</p>
-<p><strong>Not in the PR description</strong></p>
-<ul>
-<li>Nothing new. Arcs with no I/J are no longer turned into lines (tested)</li>
-</ul>
-<p><strong>Issues</strong></p>
-<ul>
-<li>#33146: fixed (attached file not opened)</li>
-</ul>
-</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-5" src="5/demo.mp4" controls preload="metadata" playsinline poster="5/poster.jpg"></video><figcaption>Round 5: an arc written with R under an Axis Map dressup now fails as on main instead of becoming a straight cut; the I/J version still wraps; issue #33146&#x27;s tiny arc, main (red loop) vs PR (green).</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-5" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Custom op: G0 X10 Y0 Z5, G1 Z-1, G2 X30 Y0 R10, with an Axis Map dressup (Y-&gt;A, radius 15)</span><span class="det">The arc is written with R, no I/J. Round 4 found it was cut as one straight line.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-5" data-t="8.55"><span class="t">0:08</span><span><span class="cap">Now: the dressup fails with &#x27;Discretization of edge failed&#x27;, the same as on main</span><span class="det">No straight cut is written. The tree shows the error mark on AxisMap_R.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-5" data-t="14.55"><span class="t">0:14</span><span><span class="cap">The same arc written with I10 J0 still wraps correctly</span><span class="det">36 short moves around the A axis, same as main.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-5" data-t="20.55"><span class="t">0:20</span><span><span class="cap">Issue #33146: a 0.002 mm arc in the toolpath</span><span class="det">Red: main reads it as a 15 mm full loop. Green: this PR reads it as the tiny arc it is.</span></span></button></li></ol>
 <div class="shots"><figure class="shot"><a href="5/axismap_ij_wrapped.png"><img src="5/axismap_ij_wrapped.png" alt="PR: the same arc written with I10 J0, wrapped around the A axis by Axis Map (36 short moves, same as main)."></a><figcaption>PR: the same arc written with I10 J0, wrapped around the A axis by Axis Map (36 short moves, same as main).</figcaption></figure><figure class="shot"><a href="5/axismap_r_error.png"><img src="5/axismap_r_error.png" alt="PR: Axis Map on &#x27;G2 X30 Y0 R10&#x27; shows the error mark (Discretization of edge failed, same as main). Only the I/J version&#x27;s wrapped path is drawn; no straight cut."></a><figcaption>PR: Axis Map on &#x27;G2 X30 Y0 R10&#x27; shows the error mark (Discretization of edge failed, same as main). Only the I/J version&#x27;s wrapped path is drawn; no straight cut.</figcaption></figure><figure class="shot"><a href="5/issue33146_arc.png"><img src="5/issue33146_arc.png" alt="Issue #33146&#x27;s 0.002 mm arc, top view: main reads it as a 15.08 mm full loop (red, shifted up for clarity), the PR as the tiny arc (green)."></a><figcaption>Issue #33146&#x27;s 0.002 mm arc, top view: main reads it as a 15.08 mm full loop (red, shifted up for clarity), the PR as the tiny arc (green).</figcaption></figure></div>
