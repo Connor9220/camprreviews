@@ -68,55 +68,30 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Engrave - Depths and discretize</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-13 13:25</span><span>Review 3 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-13 13:00</span><span>Review 2 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:09</span><span>Review 1 · head 0e94f78 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-3" data-job="34798-7677611370" data-state="draft">
+<section class="review" id="review-3" data-job="34798-7677611370" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 3</span><span class="meta">2026-12-13 13:25 · PR head bf0d177e762 · main 4fd0ce1752c · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Still blocks: Engrave on a selected face cuts fillet arcs as many short lines and logs a red error on every recompute. The repro file you asked for, <code>face_engrave_repro.FCStd</code>, is on the review page.</li>
-<li>Still fixed: Deburr follows the whole spline edge (#34040).</li>
-</ul>
-<p><strong>Engrave on a face discretizes good wires</strong>
-The file has a 60x40x15 block with 4 mm fillets, a hole and a pocket. Engrave Base = the top face, Start 15, Final 14. Main gives 11 G1 + 5 G2. The PR gives 63 G1 + 1 G2 and logs &quot;Can not define tolerance edge connection... edges not sorted&quot;.</p>
-<ol>
-<li>Open <code>face_engrave_repro.FCStd</code>.</li>
-<li>Touch Engrave and recompute.</li>
-<li>The fillet corners are G1 chords, and the Report view shows the error.</li>
-</ol>
-<p>The outline's <code>wire.Edges</code> comes as Line, Circle, Circle, Line..., not in connection order, so <code>getCoincideTolerance()</code> returns None. On the same wire, <code>OrderedEdges</code> gives 1e-7 (no discretize). Checked live: with the edges read in that order, the face Engrave matches main, and the spline Deburr is still cut along its whole length.</p>
-<p><strong>From the code (not reproduced)</strong>
-None new.</p>
-<p><strong>Not in the PR description</strong>
-No new scope changes (no new commits).</p>
-<p><strong>Issues</strong></p>
-<ul>
-<li>#34040: fixed (tested on an equivalent spline part).</li>
-<li>Forum t=108802: not tested.</li>
-</ul>
-</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>Question about issue: Engrave on a face discretizes good wires
+<section class="notes"><h2>Requested by @tarman3</h2><p>Question about issue: Engrave on a face discretizes good wires
 I need used FCStd file to check it</p></section>
-<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
-<figure class="player"><video id="vid-3" src="3/demo.mp4" controls preload="metadata" playsinline poster="3/poster.jpg"></video><figcaption>Engrave on the top face of a filleted block: main cuts the fillet corner as one arc, the PR as many short lines, and logs a red error on every recompute.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-3" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Engrave with Base = top face of a block with 4 mm fillets, a hole and a pocket</span><span class="det">PR toolpath in red (Start 15, Final 14, Step Down 5). File: face_engrave_repro.FCStd</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="8.75"><span class="t">0:08</span><span><span class="cap">Main: the fillet corner is one G2 arc</span><span class="det">Green = main&#x27;s path, dots = move end points. Main: 11 G1 + 5 G2. (Red diagonals are rapids.)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="16.75"><span class="t">0:16</span><span><span class="cap">PR: the same corner is cut as many short G1 lines</span><span class="det">PR: 63 G1 + 1 G2. Only the hole stays an arc. The outline&#x27;s edges are read out of order, so the wire is judged broken and discretized.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-3" data-t="24.75"><span class="t">0:24</span><span><span class="cap">Every recompute also logs a red error in the Report view</span><span class="det">Util.ERROR: Can not define tolerance edge connection ... edges not sorted.</span></span></button></li></ol>
-<div class="shots"><figure class="shot"><a href="3/corner_main.png"><img src="3/corner_main.png" alt="Main: top view of one fillet corner. Green = Engrave path, dots = move end points: the corner is one G2 arc (red diagonals are rapids)."></a><figcaption>Main: top view of one fillet corner. Green = Engrave path, dots = move end points: the corner is one G2 arc (red diagonals are rapids).</figcaption></figure><figure class="shot"><a href="3/corner_pr.png"><img src="3/corner_pr.png" alt="PR: the same corner cut as a chain of short G1 lines (red dots = move end points). The hole stays an arc."></a><figcaption>PR: the same corner cut as a chain of short G1 lines (red dots = move end points). The hole stays an arc.</figcaption></figure><figure class="shot"><a href="3/face_engrave_main.png"><img src="3/face_engrave_main.png" alt="Main: the same Engrave path, whole part (green). At this scale it looks the same as the PR; see the corner shots."></a><figcaption>Main: the same Engrave path, whole part (green). At this scale it looks the same as the PR; see the corner shots.</figcaption></figure><figure class="shot"><a href="3/face_engrave_pr.png"><img src="3/face_engrave_pr.png" alt="PR: whole Engrave path (Base = top face) on the filleted block with a hole and a pocket."></a><figcaption>PR: whole Engrave path (Base = top face) on the filleted block with a hole and a pocket.</figcaption></figure></div>
 
-<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
-<ul>
-<li><strong>Still blocks:</strong> Engrave on a selected face turns good arcs (fillet corners) into many short lines and logs a red &quot;Can not define tolerance edge connection&quot; error on every recompute. The PR head has not changed since the last review. The repro file the requester asked for is attached: <code>face_engrave_repro.FCStd</code>.</li>
-<li><strong>Still fixed:</strong> Deburr on a spline edge follows the whole edge (#34040).</li>
-</ul>
-<h2>Requester's question</h2>
+
+
+<section class="notes"><h2>Test model</h2><ul><li><a href="3/face_engrave_repro.FCStd">face_engrave_repro.FCStd</a></li></ul></section>
+<div class="summary"><h2>Requested file</h2>
+<p>The requester asked for the FCStd file behind the &quot;Engrave on a face discretizes good wires&quot; finding:</p>
 <blockquote>
 <p>Question about issue: Engrave on a face discretizes good wires. I need used FCStd file to check it</p>
 </blockquote>
-<p>The file is attached to this page: <strong><code>face_engrave_repro.FCStd</code></strong> (saved by the PR build). It's the same part as the earlier runs: a 60x40x15 block with 4 mm vertical fillets, a 6 mm through hole and a 14x14x6 pocket (parametric Part Box / Fillet / Cut), one Job with the default 5 mm end mill, and one Engrave with Base = <code>Clone.Face2</code> (the top face), Start Depth 15, Final Depth 14, Step Down 5.</p>
-<p>To see it: open the file, touch Engrave, recompute.</p>
+<p><strong><code>face_engrave_repro.FCStd</code></strong> (under &quot;Test model&quot; above) is the part the earlier reviews used, rebuilt as a parametric model: a 60x40x15 block with 4 mm vertical fillets, a 6 mm through hole and a 14x14x6 pocket, one Job with the default 5 mm end mill, and one Engrave with Base = <code>Clone.Face2</code> (the top face), Start Depth 15, Final Depth 14, Step Down 5.</p>
+<p>To see it: open the file, touch the Engrave, recompute.</p>
+<p>Checked on this file, main <code>4fd0ce1752c</code> vs PR head <code>bf0d177e762</code>:</p>
 <table>
 <thead>
 <tr>
 <th>Engrave on the top face</th>
-<th>main 4fd0ce1752c</th>
-<th>PR bf0d177e762</th>
+<th>main</th>
+<th>PR</th>
 </tr>
 </thead>
 <tbody>
@@ -126,58 +101,13 @@ I need used FCStd file to check it</p></section>
 <td>63 / 1</td>
 </tr>
 <tr>
-<td>feed length</td>
-<td>289.51 mm</td>
-<td>289.49 mm</td>
-</tr>
-<tr>
-<td>rapid length</td>
-<td>112.96 mm</td>
-<td>113.62 mm</td>
-</tr>
-<tr>
-<td>first cut</td>
-<td>X24 Y27 (pocket)</td>
-<td>X0 Y4 (outline)</td>
-</tr>
-<tr>
 <td>Report view</td>
 <td>no errors</td>
-<td><code>Util.ERROR: Can not define tolerance edge connection. One of the edge has length less than defined tolerance or edges not sorted.</code></td>
+<td><code>Can not define tolerance edge connection. One of the edge has length less than defined tolerance or edges not sorted.</code></td>
 </tr>
 </tbody>
 </table>
-<p>(Numbers from <code>cam-ab</code> on that file, main vs PR. Only the hole circle stays an arc on the PR. The outline's four fillets become chords. See <code>corner_main.png</code> / <code>corner_pr.png</code> and the video.)</p>
-<p>What's going on, measured on the outer wire of <code>Face2</code> in that file:</p>
-<ul>
-<li><code>wire.Edges</code> comes in the order Line, Circle, Circle, Line, Line, Circle, Circle, Line. That isn't connection order (each fillet is followed by the next fillet, not by its neighboring line).</li>
-<li><code>getCoincideTolerance(wire.Edges)</code> returns <code>None</code> (and logs the error). <code>getCoincideTolerance(wire.OrderedEdges)</code> returns <code>1e-7</code>, which is below <code>Path.Geom.Tolerance</code>, so the wire would not be discretized.</li>
-</ul>
-<p>I checked this idea in the PR build by wrapping <code>getCoincideTolerance</code> so it reads <code>Part.Wire(edges).OrderedEdges</code> (not a commit, a live patch):</p>
-<ul>
-<li>Face Engrave: 11 G1 / 5 G2, same as main, no error.</li>
-<li>Spline Deburr (the #34040 case, <code>spline_deburr.FCStd</code>): still 55 G1 over the whole edge (the gap on the offset wire is still 8.1e-5 mm, so it still gets discretized).</li>
-</ul>
-<p>So reading the wire's edges in connection order fixes the face case and keeps the #34040 fix. How to put that into <code>buildpathocc</code> is up to the author.</p>
-<h2>What changed since the last review</h2>
-<p>Nothing. The PR head is still bf0d177e762, the same as the last run. The tree here is that head rebased on main 4fd0ce1752c.</p>
-<h2>Re-checked</h2>
-<ul>
-<li><strong>Face Engrave discretizes good wires:</strong> still there (above). Blocks the PR.</li>
-<li><strong>Issue #34040, Deburr on a spline edge:</strong> still fixed. On my spline plate (a 60x40x15 plate whose front side is an interpolated B-spline, Deburr on the 63.7 mm top spline edge), <code>cam-ab</code>: main 1 G1 + 1 G2, 1.94 mm horizontal feed; PR 55 G1, 62.43 mm.</li>
-<li><strong>Unit tests:</strong> full CAM suite passes, 2405 tests, OK (11 skipped, 4 expected failures).</li>
-</ul>
-<h2>Code review (<code>/code-review medium</code>)</h2>
-<p>Rerun on the unchanged head. Everything it found is either the face-wire finding above, or in code the earlier runs already covered and triaged (the tight <code>Path.Geom.Tolerance</code> threshold, Step Down 0 plus Finish Depth rejected by <code>checkDepths</code> like Profile on main, discretizing before Approximation, the <code>999</code> stand-in for one pass, <code>float()</code> on the FinishDepth quantity, a possible duplicate point in <code>discretizeWire</code>). None of these is new or reproduced, so none is reported again.</p>
-<h2>From the code (not reproduced)</h2>
-<p>None new.</p>
-<h2>Not in the PR description</h2>
-<p>No new scope changes (no new commits).</p>
-<h2>Issues</h2>
-<ul>
-<li>#34040 (Deburr does not follow the whole spline edge): <strong>fixed</strong>, on an equivalent spline part (the issue's own file could not be downloaded here).</li>
-<li>Forum thread t=108802: <strong>not tested</strong>.</li>
-</ul>
+<p>On the outer wire of <code>Face2</code>, <code>wire.Edges</code> comes as Line, Circle, Circle, Line, Line, Circle, Circle, Line, which is not connection order, so <code>getCoincideTolerance(wire.Edges)</code> returns None. <code>getCoincideTolerance(wire.OrderedEdges)</code> on the same wire returns 1e-7, so that wire would not be discretized.</p>
 </div>
 </div>
 </details>
