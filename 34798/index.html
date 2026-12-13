@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="34798-7676052137">
+<meta name="campr-job" content="34798-7677146925">
 <title>PR #34798 campr</title>
 <meta property="og:title" content="PR #34798: CAM: Engrave - Depths and discretize">
-<meta property="og:image" content="1/poster.jpg">
+<meta property="og:image" content="2/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,161 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34798">FreeCAD PR #34798</a><span>1 review</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34798">FreeCAD PR #34798</a><span>2 reviews</span></div>
 <h1>CAM: Engrave - Depths and discretize</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-13 12:09</span><span>Review 1 · head 0e94f78 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-1" data-job="34798-7676052137" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-13 13:00</span><span>Review 2 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:09</span><span>Review 1 · head 0e94f78 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-2" data-job="34798-7677146925" data-state="final">
 <details class="run" open>
+<summary><span class="rn">Review 2</span><span class="meta">2026-12-13 13:00 · PR head bf0d177e762 · main 4fd0ce1752c · requested by @tarman3</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-2" src="2/demo.mp4" controls preload="metadata" playsinline poster="2/poster.jpg"></video><figcaption>Re-review walkthrough: the spline Deburr on main vs PR (#34040 fixed), Engrave with Step Down 0 now cutting one pass, and the face Engrave where the PR still turns the fillet arcs into short lines.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-2" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Main: Deburr on a spline edge cuts only one short arc</span><span class="det">Blue = main. 2 mm of a 64 mm B-spline edge (issue #34040)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="5.27"><span class="t">0:05</span><span><span class="cap">PR: Deburr follows the whole spline edge</span><span class="det">Orange = PR. 64 mm of feed, made of short G1 lines</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="10.27"><span class="t">0:10</span><span><span class="cap">PR: Engrave on the top face, Step Down 0.25 mm</span><span class="det">Start 15 mm, Final 14 mm: four passes</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="15.27"><span class="t">0:15</span><span><span class="cap">PR: Step Down 0 now gives one pass at Final Depth</span><span class="det">Fixed since the last review (it raised a division by zero)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="20.27"><span class="t">0:20</span><span><span class="cap">Main: the face outline keeps its fillet corners as arcs</span><span class="det">Blue = main, from the same Engrave on main (G2 moves)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="25.27"><span class="t">0:25</span><span><span class="cap">PR: the fillet corners become chains of short lines</span><span class="det">Dots = segment ends. Report view: &#x27;Can not define tolerance edge connection&#x27; (still open)</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="2/face_engrave_main.png"><img src="2/face_engrave_main.png" alt="Main: Engrave with Base = the top face of a filleted block, top view of one corner. The fillet is a single arc move (blue)."></a><figcaption>Main: Engrave with Base = the top face of a filleted block, top view of one corner. The fillet is a single arc move (blue).</figcaption></figure><figure class="shot"><a href="2/face_engrave_pr.png"><img src="2/face_engrave_pr.png" alt="PR: the same Engrave. The fillet corner is now a chain of short lines (orange dots), and the Report view logs &#x27;Can not define tolerance edge connection&#x27;."></a><figcaption>PR: the same Engrave. The fillet corner is now a chain of short lines (orange dots), and the Report view logs &#x27;Can not define tolerance edge connection&#x27;.</figcaption></figure><figure class="shot"><a href="2/spline_deburr_main.png"><img src="2/spline_deburr_main.png" alt="Main: Deburr on the top B-spline edge cuts one short arc (blue, top left), about 2 mm of the 64 mm edge."></a><figcaption>Main: Deburr on the top B-spline edge cuts one short arc (blue, top left), about 2 mm of the 64 mm edge.</figcaption></figure><figure class="shot"><a href="2/spline_deburr_pr.png"><img src="2/spline_deburr_pr.png" alt="PR: the same Deburr follows the whole spline edge (orange; dots are the ends of the short G1 lines)."></a><figcaption>PR: the same Deburr follows the whole spline edge (orange; dots are the ends of the short G1 lines).</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Fixed since the last review:</strong> Engrave with Step Down 0 works again. It cuts one pass at Final Depth, the same as main.</li>
+<li><strong>Still blocks:</strong> Engrave on a selected face still turns good arcs (fillet corners) into many short lines and logs a red &quot;Can not define tolerance edge connection&quot; error on every recompute. This part of the code has not changed since the last review.</li>
+<li><strong>Still fixed:</strong> Deburr on a spline edge follows the whole edge (#34040), and old files give identical paths.</li>
+</ul>
+<h2>What changed since the last review</h2>
+<p>The PR head moved from 0e94f7879ac to bf0d177e762 (reviewed rebased on main 4fd0ce1752c). Compared with the last run, the new commits:</p>
+<ul>
+<li><code>getZValues</code> now passes <code>obj.StepDown.Value or 999</code> to <code>depth_params</code>, so Step Down 0 no longer divides by zero.</li>
+<li>The <code>debugWire</code> &quot; = &quot; label was put back (the optional item from the last run).</li>
+<li>Linter fixes only otherwise. The face-wire check in <code>buildpathocc</code> (<code>getCoincideTolerance(wires[i].Edges)</code>) is unchanged.</li>
+</ul>
+<p>The author did not reply to the last review in the PR thread, and there are no inline review threads.</p>
+<h2>What was tested</h2>
+<p>Test parts, rebuilt for this run (same as the last run's):</p>
+<ul>
+<li><strong>rounded</strong>: 60x40x15 block with 4 mm vertical fillets, a through hole and a 14x14x6 pocket. Engrave with Base = top face (Start 15, Final 14), plus a second Engrave with Finish step down 0.1 mm.</li>
+<li><strong>spline</strong>: 60x40x15 plate whose front side is a wavy B-spline, with a hole. Deburr on the top spline edge (64.4 mm).</li>
+<li><strong>twp-test-block-job</strong> (prepared model, saved before the PR): 16 ops, including a text Engrave on a tilted face and a Deburr.</li>
+</ul>
+<p>A/B runs use <code>cam-ab</code> with side A = main 4fd0ce1752c and side B = the PR (Python only, the PR changes no C++).</p>
+<h3>Blocker 1 from the last review: Engrave with Step Down 0 (fixed)</h3>
+<table>
+<thead>
+<tr>
+<th>Engrave on the top face, Start 15 / Final 14</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step Down 0</td>
+<td>one pass at 14.0</td>
+<td>one pass at 14.0, Up-to-date</td>
+</tr>
+<tr>
+<td>Step Down 0.25</td>
+<td>4 passes</td>
+<td>4 passes</td>
+</tr>
+</tbody>
+</table>
+<p>With Step Down 0 and Finish step down above 0, both Engrave and Profile (unchanged by this PR) refuse to compute and log &quot;Finish depth is greater than step down&quot;. Engrave now behaves like the other ops here, so this is not a defect.</p>
+<h3>Blocker 2 from the last review: Engrave on a face discretizes good wires (still there)</h3>
+<table>
+<thead>
+<tr>
+<th>Engrave on the rounded block's top face</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 / G2</td>
+<td>11 / 5</td>
+<td>63 / 1</td>
+</tr>
+<tr>
+<td>feed length</td>
+<td>302.07 mm</td>
+<td>302.06 mm</td>
+</tr>
+<tr>
+<td>first cut</td>
+<td>X23 Y20 (hole)</td>
+<td>X0 Y36.15 (outline)</td>
+</tr>
+<tr>
+<td>rapid length</td>
+<td>96.4 mm</td>
+<td>104.31 mm</td>
+</tr>
+<tr>
+<td>Report view</td>
+<td>no errors</td>
+<td><code>Util.ERROR: Can not define tolerance edge connection. One of the edge has length less than defined tolerance or edges not sorted.</code> (once per recompute)</td>
+</tr>
+</tbody>
+</table>
+<p>Same cause as before: <code>getCoincideTolerance()</code> expects the edges in connection order, but a face wire's <code>.Edges</code> usually isn't, so it returns None, logs the error, and the whole outline is discretized. The fillet corners come out as G1 chords (see <code>face_engrave_pr.png</code>). The second Engrave (Step Down 3, Finish 0.1) shows the same thing on both levels: G2 5 → 2, G1 11 → 126.</p>
+<p>Repro: make a box with filleted vertical edges, create a Job, add an Engrave with Base = the top face, and recompute. Fillet corners are G1 lines (main: G2), the start point moves, and the Report view shows the error.</p>
+<h3>Issue #34040: Deburr on a spline edge (still fixed)</h3>
+<table>
+<thead>
+<tr>
+<th>Deburr on the 64.4 mm spline edge</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 / G2</td>
+<td>1 / 1</td>
+<td>57 / 0</td>
+</tr>
+<tr>
+<td>horizontal feed</td>
+<td>1.98 mm</td>
+<td>63.85 mm</td>
+</tr>
+<tr>
+<td>feed X range</td>
+<td>0.26 to 1.97 mm</td>
+<td>full edge to 59.73 mm</td>
+</tr>
+</tbody>
+</table>
+<h3>Finish Depth on Engrave</h3>
+<p>Step Down 3, Finish step down 0.1, Final 13.95: cut levels 14.05 and 13.95 (main: 13.95). Works as described.</p>
+<h3>Old files</h3>
+<p><code>twp-test-block-job</code> (saved before the PR): every op's path is identical, main vs PR. &quot;Face Top&quot; fails to recompute on both sides (&quot;No shape found at final depth&quot;), so that's unrelated.</p>
+<h3>Unit tests</h3>
+<p>The full CAM suite passes: 2405 tests, OK (11 skipped, 4 expected failures). The PR still adds no tests for the discretize step or the new depth calculation.</p>
+<h3>Code review (<code>/code-review medium</code>)</h3>
+<p>The skill's findings were triaged against this re-review's scope:</p>
+<ul>
+<li>Step Down 0 plus Finish Depth gets rejected by <code>checkDepths</code>: reproduced, but Profile on main does exactly the same. Dropped.</li>
+<li>The gap check reads unsorted edges: this is blocker 2 above.</li>
+<li>Discretizing before Approximation, <code>self.wires</code> mutation in Deburr, the extra error log, the <code>999</code> constant, and a possible duplicate point in <code>discretizeWire</code>: in code the last run already covered, and none is worse than main or reproduced. Not reported.</li>
+</ul>
+<h3>Harness note</h3>
+<p>On this build, <code>Path.Path(&lt;G-code text&gt;)</code> from a script hung the test FreeCAD twice. That's in core and doesn't touch the PR's Python. The main-vs-PR pictures draw main's path as plain Part wires instead.</p>
+<h2>From the code (not reproduced)</h2>
+<p>None new.</p>
+<h2>Not in the PR description</h2>
+<p>No new scope changes since the last review. The new <code>or 999</code> keeps the old meaning of Step Down 0 (one pass), so nothing new is user-facing.</p>
+<h2>Issues</h2>
+<ul>
+<li>#34040 (Deburr does not follow the whole spline edge): <strong>fixed</strong>, on an equivalent spline part (the issue's own file couldn't be downloaded here).</li>
+<li>Forum thread t=108802: <strong>not tested</strong> (not reachable from here).</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-1" data-job="34798-7676052137" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 1</span><span class="meta">2026-12-13 12:09 · PR head 0e94f7879ac · main 909b5bef4ff · requested by @tarman3</span></summary>
 <div class="body">
 
