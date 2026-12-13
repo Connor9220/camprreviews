@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="34798-7677611370">
+<meta name="campr-job" content="34798-7678469648">
 <title>PR #34798 campr</title>
 <meta property="og:title" content="PR #34798: CAM: Engrave - Depths and discretize">
-<meta property="og:image" content="3/poster.jpg">
+<meta property="og:image" content="4/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,98 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34798">FreeCAD PR #34798</a><span>3 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34798">FreeCAD PR #34798</a><span>4 reviews</span></div>
 <h1>CAM: Engrave - Depths and discretize</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-13 13:25</span><span>Review 3 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-13 13:00</span><span>Review 2 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:09</span><span>Review 1 · head 0e94f78 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-3" data-job="34798-7677611370" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-4"><span class="t">2026-12-13 14:18</span><span>Review 4 · head 0135616 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-13 13:25</span><span>Review 3 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-13 13:00</span><span>Review 2 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:09</span><span>Review 1 · head 0e94f78 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-4" data-job="34798-7678469648" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 4</span><span class="meta">2026-12-13 14:18 · PR head 0135616ca6e · main 4fd0ce1752c · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Fixed: Engrave on a selected face keeps its fillet arcs again, with no Report view error. Its path now matches main exactly.</li>
+<li>Still fixed: Deburr follows the whole spline edge (#34040). Main cut one short arc on 21 of 30 random spline edges; this PR cut all 30 completely.</li>
+<li>No new problems found. The CAM unit tests pass.</li>
+</ul>
+<p>Checked again at 0135616. The switch to <code>OrderedEdges</code> clears the last blocker. Splines that already worked on main keep identical arc paths.</p>
+<p><strong>Issues</strong></p>
+<ul>
+<li>#34040: fixed (tested on equivalent spline parts; the issue's own file couldn't be downloaded here).</li>
+<li>Forum thread t=108802: not tested.</li>
+</ul>
+<p><strong>Not in the PR description</strong></p>
+<ul>
+<li>No new items since the last review.</li>
+</ul>
+</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-4" src="4/demo.mp4" controls preload="metadata" playsinline poster="4/poster.jpg"></video><figcaption>Deburr on a B-spline edge: main (red) cuts about 2 mm, this PR (green) cuts the whole edge; then Engrave on a face keeps its fillet arcs with no Report view error</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-4" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Deburr on a B-spline edge, main</span><span class="det">Main cuts one short arc (red, about 2 mm) and skips the rest of the 75 mm edge (#34040)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="10.38"><span class="t">0:10</span><span><span class="cap">Same Deburr on this PR</span><span class="det">The whole spline edge is cut (green), as short lines at the Job&#x27;s geometry tolerance</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="20.38"><span class="t">0:20</span><span><span class="cap">Engrave on a selected face, after the new commit</span><span class="det">Earlier blocker: fillet corners turned into lines with a Report view error. Now the corners stay arcs (G2), same as main, and no error</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="4/deburr_spline_main.png"><img src="4/deburr_spline_main.png" alt="Main: Deburr on the 74.7 mm spline edge cuts one short arc (red) and skips the rest (#34040)"></a><figcaption>Main: Deburr on the 74.7 mm spline edge cuts one short arc (red) and skips the rest (#34040)</figcaption></figure><figure class="shot"><a href="4/deburr_spline_pr.png"><img src="4/deburr_spline_pr.png" alt="This PR: the same Deburr follows the whole spline edge (green)"></a><figcaption>This PR: the same Deburr follows the whole spline edge (green)</figcaption></figure><figure class="shot"><a href="4/face_engrave_pr.png"><img src="4/face_engrave_pr.png" alt="This PR at 0135616: Engrave on the rounded block&#x27;s top face, fillet corners are arcs again (11 G1 / 5 G2, same as main), no error"></a><figcaption>This PR at 0135616: Engrave on the rounded block&#x27;s top face, fillet corners are arcs again (11 G1 / 5 G2, same as main), no error</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="4/face_engrave_repro.FCStd">face_engrave_repro.FCStd</a></li><li><a href="4/spline_deburr_34040.FCStd">spline_deburr_34040.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li><strong>Fixed since the last review:</strong> Engrave on a selected face keeps its fillet arcs again and no longer logs the red &quot;Can not define tolerance edge connection&quot; error. Its path is now identical to main.</li>
+<li><strong>Still fixed:</strong> Deburr on a spline edge follows the whole edge (#34040). On main it cuts about 2 mm of a 75 mm edge.</li>
+<li>No new problems from the new commit. The CAM unit tests pass.</li>
+</ul>
+<h2>What changed since the last review</h2>
+<p>The PR head moved from bf0d177e762 to 0135616ca6e. The only code change is one line in <code>EngraveBase.py:95</code>: the gap check now reads <code>wires[i].OrderedEdges</code> instead of <code>wires[i].Edges</code>. That's the fix the last review pointed at. Reviewed rebased on main 4fd0ce1752c. A/B runs use <code>cam-ab</code> with side A = <code>main</code> (9c3e8448892, which has no changes to EngraveBase, Deburr or Op/Util since the PR's base) and side B = the PR. The PR changes no C++.</p>
+<h2>The open blocker: Engrave on a face (fixed)</h2>
+<p>I used the same file as the earlier runs (<code>face_engrave_repro.FCStd</code>): a 60x40x15 block with 4 mm fillets, a hole and a pocket, and an Engrave on the top face. I touched the op and recomputed it.</p>
+<table>
+<thead>
+<tr>
+<th>Engrave on the top face</th>
+<th>main</th>
+<th>PR (bf0d177, last run)</th>
+<th>PR (0135616, now)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 / G2</td>
+<td>11 / 5</td>
+<td>63 / 1</td>
+<td>11 / 5</td>
+</tr>
+<tr>
+<td>Report view errors</td>
+<td>none</td>
+<td>&quot;Can not define tolerance edge connection...&quot;</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p><code>cam-ab</code> reports the paths as IDENTICAL between main and the PR. The GUI shows the same result with a clean Report view (<code>face_engrave_pr.png</code>).</p>
+<h2>Issue #34040: Deburr on a spline edge (still fixed)</h2>
+<p>The new commit could have brought the bug back: an ordered-edge walk on a wire with small gaps could skip edges and hide the gap. So I checked the fix again.</p>
+<p>I tested 30 plates whose front side is a random interpolated B-spline (60 mm wide, 5-16 points), each with a Deburr on the top spline edge:</p>
+<ul>
+<li><strong>main:</strong> 21 of 30 cut only one short arc (0.8 to 3.8 mm of a 64 to 105 mm edge).</li>
+<li><strong>PR:</strong> all 30 cut the full edge. On the 21 broken ones the edge is now G1 lines. Example (seed 0): main cuts 1.9 mm of a 74.7 mm edge (1 G3), the PR cuts 73.8 mm (104 G1).</li>
+<li>The 9 splines that already worked on main give identical arc paths on the PR (e.g. seed 4: 29 G2 + 23 G3 on both sides).</li>
+<li>My first 8 hand-made splines (sine waves, few points) also worked on main and are identical on the PR.</li>
+</ul>
+<p>The issue's own file couldn't be downloaded from this machine, so this was tested on these equivalent parts. <code>spline_deburr_34040.FCStd</code> is the seed-0 part. &quot;Deburr on main&quot; is a plain path object holding main's output, so you can compare it with the PR's Deburr.</p>
+<h2>Unit tests</h2>
+<p>Full CAM suite on the PR: 2405 tests, OK (11 skipped, 4 expected failures).</p>
+<h2>Code review (<code>/code-review medium</code>)</h2>
+<p>Every finding was in code the earlier runs already covered: the 1e-6 threshold, the Start Vertex index after discretizing, the <code>self.wires</code> mutation in Deburr, the short-edge error, Step Down 0 with Finish Depth, and the <code>999</code> / <code>getattr</code> nits. None of them comes from the new commit. The earlier runs already reported or dropped them, so they aren't repeated here.</p>
+<h2>Not in the PR description</h2>
+<p>No new scope changes. The new commit only changes which edge order the gap check reads.</p>
+<h2>Issues</h2>
+<ul>
+<li>#34040 (Deburr does not follow the whole spline edge): <strong>fixed</strong>, on equivalent spline parts (the issue's own file couldn't be downloaded here).</li>
+<li>Forum thread t=108802: <strong>not tested</strong> (not reachable from here).</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-3" data-job="34798-7677611370" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 3</span><span class="meta">2026-12-13 13:25 · PR head bf0d177e762 · main 4fd0ce1752c · requested by @tarman3</span></summary>
 <div class="body">
 <section class="notes"><h2>Requested by @tarman3</h2><p>Question about issue: Engrave on a face discretizes good wires
