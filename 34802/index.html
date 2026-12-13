@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="34802-7676049638">
+<title>PR #34802 campr</title>
+<meta property="og:title" content="PR #34802: CAM: Slot - Depths">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.verdict.ready { color:#1a7f37; }
+.verdict.wait { color:#c77d1a; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/34802">FreeCAD PR #34802</a><span>1 review</span></div>
+<h1>CAM: Slot - Depths</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-13 11:51</span><span>Review 1 · head 975116d · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="34802-7676049638" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-13 11:51 · PR head 975116d3ee4 · main 909b5bef4ff · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>On the PR: Finish Depth 0.5 mm adds a pass at Z 15.5 on the line slot, and Start Depth = Final Depth on the arc slot gives one valid pass (on main that op fails).</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Test part: line slot (orange) in a groove, arc slot (blue) in a round recess</span><span class="det">Step Down 2 mm, Start 20 mm. Line passes at Z 18 / 16 / 15, arc at 18 / 17</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="4.58"><span class="t">0:04</span><span><span class="cap">New: Finish Depth on Slot. Set SlotLine Finish Depth = 0.5 mm</span><span class="det">An extra pass appears at Z 15.5 (main ignores Finish Depth on Slot)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="13.58"><span class="t">0:13</span><span><span class="cap">Fixed: Start Depth = Final Depth. Set SlotArc Start Depth = 17 mm</span><span class="det">PR: one pass at Z 17, op stays valid. On main this op fails to recompute</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/default_paths.png"><img src="1/default_paths.png" alt="Test part with the line slot (orange) and arc slot (blue) at default settings; identical on main and the PR."></a><figcaption>Test part with the line slot (orange) and arc slot (blue) at default settings; identical on main and the PR.</figcaption></figure><figure class="shot"><a href="1/panel_finish_depth.png"><img src="1/panel_finish_depth.png" alt="Slot task panel on the PR, Heights tab: the new Finish step down field, set to 1 mm."></a><figcaption>Slot task panel on the PR, Heights tab: the new Finish step down field, set to 1 mm.</figcaption></figure><figure class="shot"><a href="1/pr_finish_and_zero_depth.png"><img src="1/pr_finish_and_zero_depth.png" alt="PR result: the line slot has an extra finish pass at Z 15.5, and the arc slot cuts one pass with Start = Final = 17 mm."></a><figcaption>PR result: the line slot has an extra finish pass at Z 15.5, and the arc slot cuts one pass with Start = Final = 17 mm.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/slot-test-old.FCStd">slot-test-old.FCStd</a></li><li><a href="1/slot-test.FCStd">slot-test.FCStd</a></li></ul></section>
+<div class="summary"><h1>PR #34802 – CAM: Slot - Depths</h1>
+<h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li>No defects found. Both claims hold: a Slot with Start Depth equal to Final Depth now makes one pass at that depth instead of failing, and Finish Depth now adds a final pass to Slot.</li>
+<li>Default toolpaths are unchanged. Old files load with Finish Depth = 0 and give the same path.</li>
+<li>The full CAM test suite passes (2405 tests).</li>
+</ul>
+<h2>What was tested</h2>
+<p>There are no Slot ops in the prepared test models, so I built a part for this: a 100 x 80 x 20 mm block with a 10 mm wide, 5 mm deep groove (floor at Z 15), a 24 mm round recess 3 mm deep (floor at Z 17), and a 10 mm boss along one side. The Job uses a 5 mm end mill. There are two Slot ops:</p>
+<ul>
+<li><strong>SlotLine</strong>: Base = groove floor face (line slot), Start 20, Step Down 2.</li>
+<li><strong>SlotArc</strong>: Base = bottom circular edge of the recess (full-circle arc slot), Start 20, Step Down 2.</li>
+</ul>
+<h3>A/B, main vs PR (cam-ab, headless, same document)</h3>
+<p>Plunge Z levels per case (Bidirectional unless noted):</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Op</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Defaults</td>
+<td>SlotLine</td>
+<td>18, 16, 15</td>
+<td>18, 16, 15 (identical)</td>
+</tr>
+<tr>
+<td>Defaults</td>
+<td>SlotArc</td>
+<td>18, 17</td>
+<td>18, 17 (identical)</td>
+</tr>
+<tr>
+<td>Start = Final</td>
+<td>SlotLine</td>
+<td><strong>op Invalid</strong>: <code>OCCError('BRepSweep_Translation::Constructor')</code> in <code>face.extrude</code></td>
+<td>15 (one pass, valid)</td>
+</tr>
+<tr>
+<td>Start = Final</td>
+<td>SlotArc</td>
+<td><strong>op Invalid</strong>: same OCC error in <code>_arcCollisionCheck</code></td>
+<td>17 (one pass, valid)</td>
+</tr>
+<tr>
+<td>Finish Depth 0.5</td>
+<td>SlotLine</td>
+<td>18, 16, 15 (ignored)</td>
+<td>18, 16, <strong>15.5</strong>, 15</td>
+</tr>
+<tr>
+<td>Finish Depth 0.5</td>
+<td>SlotArc</td>
+<td>18, 17 (ignored)</td>
+<td>18, <strong>17.5</strong>, 17</td>
+</tr>
+<tr>
+<td>Finish Depth 0.5, Directional</td>
+<td>SlotLine</td>
+<td>18, 16, 15</td>
+<td>18, 16, 15.5, 15 (22 commands)</td>
+</tr>
+<tr>
+<td>Finish Depth 0.5, Directional</td>
+<td>SlotArc</td>
+<td>18, 17</td>
+<td>18, 17.5, 17 (18 commands)</td>
+</tr>
+<tr>
+<td>Start = Final + 0.5</td>
+<td>both</td>
+<td>1 pass</td>
+<td>1 pass (identical)</td>
+</tr>
+</tbody>
+</table>
+<p>On main, the zero-depth failure comes from the collision check extruding a face by a zero vector. That extrude runs outside the check's <code>try</code>, so the whole op fails. The PR's <code>max(depth, 1)</code> fixes it.</p>
+<h3>GUI</h3>
+<ul>
+<li>A Slot created with CAM_Slot on the groove face shows the <strong>Finish step down</strong> field in the Heights tab. It is visible and enabled, and typing <code>1 mm</code> there writes <code>FinishDepth = 1 mm</code>. After Apply the path has passes at 28.175, 23.175, 18.175, <strong>16</strong>, 15 (Final 15 + 1).</li>
+<li>Finish Depth 3 with Step Down 2 makes the Slot invalid, through the same base-op depth check other ops use. Setting it back to 0.5 recovers.</li>
+</ul>
+<h3>Old files</h3>
+<p>A copy of the test document with the <code>FinishDepth</code> property removed from both Slot ops (a stand-in for a file saved before this PR) loads on the PR with <code>FinishDepth = 0 mm</code> added by the base op's restore code. Both ops recompute to the same 14 / 13 command paths as before.</p>
+<h3>Unit tests</h3>
+<p>Full CAM suite: <code>Ran 2405 tests ... OK (skipped=11, expected failures=4)</code>. The PR adds no tests (see Optional).</p>
+<h3>Code review</h3>
+<p><code>/code-review medium</code> raised four items. None is a defect of this PR:</p>
+<ul>
+<li>The collision check now sweeps at least 1 mm, so on a slot shallower than 1 mm it also checks up to 1 mm above Start Depth. Dropped: any model material directly above the cut, inside the tool's footprint, would hit the tool shank on a 3-axis machine anyway, so a warning there is not false.</li>
+<li>A Directional slot with Final Depth a hair (within tolerance) above Start Depth gives an empty depth list and <code>CMDS.pop()</code> raises. Dropped: the same code is on main, and the PR doesn't touch it.</li>
+<li>Finish Depth larger than Step Down by less than the geometry tolerance passes the base check, but <code>depth_params</code> raises. Dropped: it needs a difference of about 1e-9 mm, which isn't realistic input.</li>
+<li>No tests for the new behavior: listed under Optional.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Files saved before the PR get a Finish Depth property (0 mm) on their Slot ops when loaded. Paths are unchanged. (tested)</li>
+<li>The Slot task panel now shows the &quot;Finish step down&quot; field. (tested)</li>
+<li>Slot now fails its depth check when Finish Depth is larger than Step Down, like other ops. (tested)</li>
+<li>The collision check on slots shallower than 1 mm now looks at a 1 mm tall swept volume (it used to be exactly the cut depth). This can only add a warning where material sits directly above the cut. (not tested)</li>
+</ul>
+<h2>Included from #32925</h2>
+<p>Nothing. The description calls this PR preparation for #32925 (depth checks and zero Step Down), but none of #32925's changes are in this diff.</p>
+<h2>Optional</h2>
+<ul>
+<li>There is no CAM test for Slot depths. A small test checking the Z levels with Finish Depth &gt; 0 and with Start = Final would keep both fixes from regressing.</li>
+</ul>
+<h2>Media</h2>
+<ul>
+<li><code>demo.mp4</code>: on the PR, setting Finish Depth adds a pass at 15.5 mm, and setting Start = Final on the arc slot leaves one valid pass.</li>
+<li><code>panel_finish_depth.png</code>: the Slot task panel with the new Finish step down field.</li>
+<li><code>default_paths.png</code>: the test part and both Slot paths at default settings.</li>
+<li><code>pr_finish_and_zero_depth.png</code>: the PR result, with the line slot's extra 15.5 mm pass and the arc slot's single pass at Start = Final.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>

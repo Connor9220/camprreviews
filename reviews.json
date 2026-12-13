@@ -1,5 +1,15 @@
 [
  {
+  "pr": 34802,
+  "run": 1,
+  "job": "34802-7676049638",
+  "title": "CAM: Slot - Depths",
+  "date": "2026-12-13 11:51",
+  "requester": "tarman3",
+  "poster": true,
+  "head": "975116d3ee4"
+ },
+ {
   "pr": 34799,
   "run": 1,
   "job": "34799-7676046128",

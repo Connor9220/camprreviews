@@ -1,0 +1,132 @@
+<section class="review" id="review-1" data-job="34802-7676049638" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-13 11:51 · PR head 975116d3ee4 · main 909b5bef4ff · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>On the PR: Finish Depth 0.5 mm adds a pass at Z 15.5 on the line slot, and Start Depth = Final Depth on the arc slot gives one valid pass (on main that op fails).</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Test part: line slot (orange) in a groove, arc slot (blue) in a round recess</span><span class="det">Step Down 2 mm, Start 20 mm. Line passes at Z 18 / 16 / 15, arc at 18 / 17</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="4.58"><span class="t">0:04</span><span><span class="cap">New: Finish Depth on Slot. Set SlotLine Finish Depth = 0.5 mm</span><span class="det">An extra pass appears at Z 15.5 (main ignores Finish Depth on Slot)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="13.58"><span class="t">0:13</span><span><span class="cap">Fixed: Start Depth = Final Depth. Set SlotArc Start Depth = 17 mm</span><span class="det">PR: one pass at Z 17, op stays valid. On main this op fails to recompute</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/default_paths.png"><img src="1/default_paths.png" alt="Test part with the line slot (orange) and arc slot (blue) at default settings; identical on main and the PR."></a><figcaption>Test part with the line slot (orange) and arc slot (blue) at default settings; identical on main and the PR.</figcaption></figure><figure class="shot"><a href="1/panel_finish_depth.png"><img src="1/panel_finish_depth.png" alt="Slot task panel on the PR, Heights tab: the new Finish step down field, set to 1 mm."></a><figcaption>Slot task panel on the PR, Heights tab: the new Finish step down field, set to 1 mm.</figcaption></figure><figure class="shot"><a href="1/pr_finish_and_zero_depth.png"><img src="1/pr_finish_and_zero_depth.png" alt="PR result: the line slot has an extra finish pass at Z 15.5, and the arc slot cuts one pass with Start = Final = 17 mm."></a><figcaption>PR result: the line slot has an extra finish pass at Z 15.5, and the arc slot cuts one pass with Start = Final = 17 mm.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/slot-test-old.FCStd">slot-test-old.FCStd</a></li><li><a href="1/slot-test.FCStd">slot-test.FCStd</a></li></ul></section>
+<div class="summary"><h1>PR #34802 – CAM: Slot - Depths</h1>
+<h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li>No defects found. Both claims hold: a Slot with Start Depth equal to Final Depth now makes one pass at that depth instead of failing, and Finish Depth now adds a final pass to Slot.</li>
+<li>Default toolpaths are unchanged. Old files load with Finish Depth = 0 and give the same path.</li>
+<li>The full CAM test suite passes (2405 tests).</li>
+</ul>
+<h2>What was tested</h2>
+<p>There are no Slot ops in the prepared test models, so I built a part for this: a 100 x 80 x 20 mm block with a 10 mm wide, 5 mm deep groove (floor at Z 15), a 24 mm round recess 3 mm deep (floor at Z 17), and a 10 mm boss along one side. The Job uses a 5 mm end mill. There are two Slot ops:</p>
+<ul>
+<li><strong>SlotLine</strong>: Base = groove floor face (line slot), Start 20, Step Down 2.</li>
+<li><strong>SlotArc</strong>: Base = bottom circular edge of the recess (full-circle arc slot), Start 20, Step Down 2.</li>
+</ul>
+<h3>A/B, main vs PR (cam-ab, headless, same document)</h3>
+<p>Plunge Z levels per case (Bidirectional unless noted):</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Op</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Defaults</td>
+<td>SlotLine</td>
+<td>18, 16, 15</td>
+<td>18, 16, 15 (identical)</td>
+</tr>
+<tr>
+<td>Defaults</td>
+<td>SlotArc</td>
+<td>18, 17</td>
+<td>18, 17 (identical)</td>
+</tr>
+<tr>
+<td>Start = Final</td>
+<td>SlotLine</td>
+<td><strong>op Invalid</strong>: <code>OCCError('BRepSweep_Translation::Constructor')</code> in <code>face.extrude</code></td>
+<td>15 (one pass, valid)</td>
+</tr>
+<tr>
+<td>Start = Final</td>
+<td>SlotArc</td>
+<td><strong>op Invalid</strong>: same OCC error in <code>_arcCollisionCheck</code></td>
+<td>17 (one pass, valid)</td>
+</tr>
+<tr>
+<td>Finish Depth 0.5</td>
+<td>SlotLine</td>
+<td>18, 16, 15 (ignored)</td>
+<td>18, 16, <strong>15.5</strong>, 15</td>
+</tr>
+<tr>
+<td>Finish Depth 0.5</td>
+<td>SlotArc</td>
+<td>18, 17 (ignored)</td>
+<td>18, <strong>17.5</strong>, 17</td>
+</tr>
+<tr>
+<td>Finish Depth 0.5, Directional</td>
+<td>SlotLine</td>
+<td>18, 16, 15</td>
+<td>18, 16, 15.5, 15 (22 commands)</td>
+</tr>
+<tr>
+<td>Finish Depth 0.5, Directional</td>
+<td>SlotArc</td>
+<td>18, 17</td>
+<td>18, 17.5, 17 (18 commands)</td>
+</tr>
+<tr>
+<td>Start = Final + 0.5</td>
+<td>both</td>
+<td>1 pass</td>
+<td>1 pass (identical)</td>
+</tr>
+</tbody>
+</table>
+<p>On main, the zero-depth failure comes from the collision check extruding a face by a zero vector. That extrude runs outside the check's <code>try</code>, so the whole op fails. The PR's <code>max(depth, 1)</code> fixes it.</p>
+<h3>GUI</h3>
+<ul>
+<li>A Slot created with CAM_Slot on the groove face shows the <strong>Finish step down</strong> field in the Heights tab. It is visible and enabled, and typing <code>1 mm</code> there writes <code>FinishDepth = 1 mm</code>. After Apply the path has passes at 28.175, 23.175, 18.175, <strong>16</strong>, 15 (Final 15 + 1).</li>
+<li>Finish Depth 3 with Step Down 2 makes the Slot invalid, through the same base-op depth check other ops use. Setting it back to 0.5 recovers.</li>
+</ul>
+<h3>Old files</h3>
+<p>A copy of the test document with the <code>FinishDepth</code> property removed from both Slot ops (a stand-in for a file saved before this PR) loads on the PR with <code>FinishDepth = 0 mm</code> added by the base op's restore code. Both ops recompute to the same 14 / 13 command paths as before.</p>
+<h3>Unit tests</h3>
+<p>Full CAM suite: <code>Ran 2405 tests ... OK (skipped=11, expected failures=4)</code>. The PR adds no tests (see Optional).</p>
+<h3>Code review</h3>
+<p><code>/code-review medium</code> raised four items. None is a defect of this PR:</p>
+<ul>
+<li>The collision check now sweeps at least 1 mm, so on a slot shallower than 1 mm it also checks up to 1 mm above Start Depth. Dropped: any model material directly above the cut, inside the tool's footprint, would hit the tool shank on a 3-axis machine anyway, so a warning there is not false.</li>
+<li>A Directional slot with Final Depth a hair (within tolerance) above Start Depth gives an empty depth list and <code>CMDS.pop()</code> raises. Dropped: the same code is on main, and the PR doesn't touch it.</li>
+<li>Finish Depth larger than Step Down by less than the geometry tolerance passes the base check, but <code>depth_params</code> raises. Dropped: it needs a difference of about 1e-9 mm, which isn't realistic input.</li>
+<li>No tests for the new behavior: listed under Optional.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Files saved before the PR get a Finish Depth property (0 mm) on their Slot ops when loaded. Paths are unchanged. (tested)</li>
+<li>The Slot task panel now shows the &quot;Finish step down&quot; field. (tested)</li>
+<li>Slot now fails its depth check when Finish Depth is larger than Step Down, like other ops. (tested)</li>
+<li>The collision check on slots shallower than 1 mm now looks at a 1 mm tall swept volume (it used to be exactly the cut depth). This can only add a warning where material sits directly above the cut. (not tested)</li>
+</ul>
+<h2>Included from #32925</h2>
+<p>Nothing. The description calls this PR preparation for #32925 (depth checks and zero Step Down), but none of #32925's changes are in this diff.</p>
+<h2>Optional</h2>
+<ul>
+<li>There is no CAM test for Slot depths. A small test checking the Z levels with Finish Depth &gt; 0 and with Start = Final would keep both fixes from regressing.</li>
+</ul>
+<h2>Media</h2>
+<ul>
+<li><code>demo.mp4</code>: on the PR, setting Finish Depth adds a pass at 15.5 mm, and setting Start = Final on the arc slot leaves one valid pass.</li>
+<li><code>panel_finish_depth.png</code>: the Slot task panel with the new Finish step down field.</li>
+<li><code>default_paths.png</code>: the test part and both Slot paths at default settings.</li>
+<li><code>pr_finish_and_zero_depth.png</code>: the PR result, with the line slot's extra 15.5 mm pass and the arc slot's single pass at Start = Final.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
