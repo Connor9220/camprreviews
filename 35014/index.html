@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="35014-7670047646">
+<meta name="campr-job" content="35014-7671522778">
 <title>PR #35014 campr</title>
 <meta property="og:title" content="PR #35014: CAM: TaskPanelBaseLocationPage">
-<meta property="og:image" content="1/poster.jpg">
+<meta property="og:image" content="2/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,86 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35014">FreeCAD PR #35014</a><span>1 review</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35014">FreeCAD PR #35014</a><span>2 reviews</span></div>
 <h1>CAM: TaskPanelBaseLocationPage</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-13 05:05</span><span>Review 1 · head 2f7b65f · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-1" data-job="35014-7670047646" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-13 06:48</span><span>Review 2 · head 9c8ba0f · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 05:05</span><span>Review 1 · head 2f7b65f · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-2" data-job="35014-7671522778" data-state="final">
 <details class="run" open>
+<summary><span class="rn">Review 2</span><span class="meta">2026-12-13 06:48 · PR head 9c8ba0f346e · main c38cf7e637b · requested by @tarman3</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-2" src="2/demo.mp4" controls preload="metadata" playsinline poster="2/poster.jpg"></video><figcaption>Re-check: row number 2 selected, Remove deletes only (40, 10); then row numbers 2 and 4 selected, Remove deletes only those two; Clear All empties the list.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-2" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Drilling op with 5 locations, Base Location tab</span><span class="det">(20,10) (40,10) (60,10) (80,10) (100,10)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="4.13"><span class="t">0:04</span><span><span class="cap">Click row number 2</span><span class="det">Both the X and Y cell of row 2 are selected</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="10.15"><span class="t">0:10</span><span><span class="cap">Press Remove: only (40, 10) is removed</span><span class="det">Before the fix, (60, 10) went too</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="15.13"><span class="t">0:15</span><span><span class="cap">Reset to 5 locations, Ctrl+click row numbers 2 and 4</span><span class="det"></span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="23.15"><span class="t">0:23</span><span><span class="cap">Press Remove: (40, 10) and (80, 10) are removed</span><span class="det">20, 60 and 100 remain, in the table and in the op&#x27;s Locations</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="28.13"><span class="t">0:28</span><span><span class="cap">Clear All empties the list and disables itself</span><span class="det"></span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="2/pr_rows_2_4_removed.png"><img src="2/pr_rows_2_4_removed.png" alt="After Remove: (20, 10), (60, 10) and (100, 10) remain; only the selected rows are gone."></a><figcaption>After Remove: (20, 10), (60, 10) and (100, 10) remain; only the selected rows are gone.</figcaption></figure><figure class="shot"><a href="2/pr_rows_2_4_selected.png"><img src="2/pr_rows_2_4_selected.png" alt="Rows 2 (40, 10) and 4 (80, 10) selected by Ctrl+clicking their row numbers, before Remove."></a><figcaption>Rows 2 (40, 10) and 4 (80, 10) selected by Ctrl+clicking their row numbers, before Remove.</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> Remove now deletes exactly the selected locations when rows are picked by their row numbers. Before, one selected row removed two.</li>
+<li>Nothing new found. The full CAM test suite passes.</li>
+</ul>
+<h2>What changed since the last review</h2>
+<p>The last review was on head <code>2f7b65f0bb5</code>. The new head <code>9c8ba0f346e</code> changes one line in <code>removeLocation</code> (<code>src/Mod/CAM/Path/Op/Gui/Base.py</code>): it now builds the row list as a set (<code>{...}</code>) instead of a list, so a row whose X and Y cells are both selected is removed once. This is the fix the earlier review suggested. Everything else in the PR is unchanged.</p>
+<h2>What was tested</h2>
+<p>Build: PR #35014 applied on current <code>main</code> in a review tree, run in its own FreeCAD. The running FreeCAD was confirmed to load the new <code>removeLocation</code>. Test model: <code>pocket-island-job-only</code> (120x70x20 block), with a Drilling op created through <code>CAM_Drilling</code> and five locations (20,10) (40,10) (60,10) (80,10) (100,10). All selections were made with the real mouse on the test display, and the op's <code>Locations</code> was read back after each Remove.</p>
+<table>
+<thead>
+<tr>
+<th>Selection (real mouse)</th>
+<th>Last review (2f7b65f)</th>
+<th>Now (9c8ba0f)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Row number 2</td>
+<td>removed 40 <strong>and 60</strong></td>
+<td>removed 40 only</td>
+</tr>
+<tr>
+<td>Row numbers 2 and 4 (Ctrl+click)</td>
+<td>removed 40, 60, 80, 100</td>
+<td>removed 40 and 80</td>
+</tr>
+<tr>
+<td>Row numbers 2 to 4 (Shift+click)</td>
+<td>not tested</td>
+<td>removed 40, 60, 80</td>
+</tr>
+<tr>
+<td>X cell of row 2, Y cell of row 4 (Ctrl+click)</td>
+<td>correct</td>
+<td>removed 40 and 80</td>
+</tr>
+<tr>
+<td>X and Y of row 2, X of row 4 (Ctrl+click)</td>
+<td>not tested</td>
+<td>removed 40 and 80</td>
+</tr>
+</tbody>
+</table>
+<p>In every case the table and the op's <code>Locations</code> agree, and the Report view shows no errors or tracebacks. Clear All still empties the list and then disables itself.</p>
+<p>Unit tests: full CAM suite, 2405 tests, OK (11 skipped, 4 expected failures).</p>
+<h2>Earlier findings</h2>
+<ul>
+<li>Remove with whole rows selected deletes extra locations (marked blocking): <strong>fixed</strong>.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<p>None. Four code-review items were dropped. The missing live recompute is what the PR is meant to do. Clear All asking for no confirmation was already listed in the earlier review. The table losing its selection after an edit, and the X/Y columns always showing millimeters, are both the same on <code>main</code>.</p>
+<h2>Not in the PR description</h2>
+<p>No new scope changes since the last review.</p>
+<h2>Media</h2>
+<ul>
+<li><code>demo.mp4</code>: row number 2 selected, Remove deletes only (40, 10). Then row numbers 2 and 4 selected, Remove deletes only those. Then Clear All.</li>
+<li><code>pr_rows_2_4_selected.png</code> / <code>pr_rows_2_4_removed.png</code>: rows 2 and 4 before and after Remove.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-1" data-job="35014-7670047646" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 1</span><span class="meta">2026-12-13 05:05 · PR head 2f7b65f0bb5 · main c38cf7e637b · requested by @tarman3</span></summary>
 <div class="body">
 
