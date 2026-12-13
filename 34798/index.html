@@ -68,27 +68,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Engrave - Depths and discretize</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-4"><span class="t">2026-12-13 14:18</span><span>Review 4 · head 0135616 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-13 13:25</span><span>Review 3 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-13 13:00</span><span>Review 2 · head bf0d177 · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:09</span><span>Review 1 · head 0e94f78 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-4" data-job="34798-7678469648" data-state="draft">
+<section class="review" id="review-4" data-job="34798-7678469648" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 4</span><span class="meta">2026-12-13 14:18 · PR head 0135616ca6e · main 4fd0ce1752c · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Fixed: Engrave on a selected face keeps its fillet arcs again, with no Report view error. Its path now matches main exactly.</li>
-<li>Still fixed: Deburr follows the whole spline edge (#34040). Main cut one short arc on 21 of 30 random spline edges; this PR cut all 30 completely.</li>
-<li>No new problems found. The CAM unit tests pass.</li>
-</ul>
-<p>Checked again at 0135616. The switch to <code>OrderedEdges</code> clears the last blocker. Splines that already worked on main keep identical arc paths.</p>
-<p><strong>Issues</strong></p>
-<ul>
-<li>#34040: fixed (tested on equivalent spline parts; the issue's own file couldn't be downloaded here).</li>
-<li>Forum thread t=108802: not tested.</li>
-</ul>
-<p><strong>Not in the PR description</strong></p>
-<ul>
-<li>No new items since the last review.</li>
-</ul>
-</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-4" src="4/demo.mp4" controls preload="metadata" playsinline poster="4/poster.jpg"></video><figcaption>Deburr on a B-spline edge: main (red) cuts about 2 mm, this PR (green) cuts the whole edge; then Engrave on a face keeps its fillet arcs with no Report view error</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-4" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Deburr on a B-spline edge, main</span><span class="det">Main cuts one short arc (red, about 2 mm) and skips the rest of the 75 mm edge (#34040)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="10.38"><span class="t">0:10</span><span><span class="cap">Same Deburr on this PR</span><span class="det">The whole spline edge is cut (green), as short lines at the Job&#x27;s geometry tolerance</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-4" data-t="20.38"><span class="t">0:20</span><span><span class="cap">Engrave on a selected face, after the new commit</span><span class="det">Earlier blocker: fillet corners turned into lines with a Report view error. Now the corners stay arcs (G2), same as main, and no error</span></span></button></li></ol>
 <div class="shots"><figure class="shot"><a href="4/deburr_spline_main.png"><img src="4/deburr_spline_main.png" alt="Main: Deburr on the 74.7 mm spline edge cuts one short arc (red) and skips the rest (#34040)"></a><figcaption>Main: Deburr on the 74.7 mm spline edge cuts one short arc (red) and skips the rest (#34040)</figcaption></figure><figure class="shot"><a href="4/deburr_spline_pr.png"><img src="4/deburr_spline_pr.png" alt="This PR: the same Deburr follows the whole spline edge (green)"></a><figcaption>This PR: the same Deburr follows the whole spline edge (green)</figcaption></figure><figure class="shot"><a href="4/face_engrave_pr.png"><img src="4/face_engrave_pr.png" alt="This PR at 0135616: Engrave on the rounded block&#x27;s top face, fillet corners are arcs again (11 G1 / 5 G2, same as main), no error"></a><figcaption>This PR at 0135616: Engrave on the rounded block&#x27;s top face, fillet corners are arcs again (11 G1 / 5 G2, same as main), no error</figcaption></figure></div>
