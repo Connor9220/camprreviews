@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="32224-7676056438">
+<title>PR #32224 campr</title>
+<meta property="og:title" content="PR #32224: CAM: Job.Operations sub groups">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.verdict.ready { color:#1a7f37; }
+.verdict.wait { color:#c77d1a; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/32224">FreeCAD PR #32224</a><span>1 review</span></div>
+<h1>CAM: Job.Operations sub groups</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-13 12:22</span><span>Review 1 · head 0a9486e · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="32224-7676056438" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-13 12:22 · PR head 0a9486eeda3 · main 4fd0ce1752c · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>Class tray with a &#x27;Finishing&#x27; group under Operations: no error marks (issue fixed); Ramp Entry on the Profile under a Lead In/Out fails and lands outside the Job; deleting the Job stops halfway.</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Issue #34553 is fixed</span><span class="det">Class tray: both finishing ops moved into a group &#x27;Finishing&#x27; under Operations. No error marks, and the Job sees all three ops.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="5.48"><span class="t">0:05</span><span><span class="cap">Select the Profile under a Lead In/Out, then Dressup &gt; Ramp Entry</span><span class="det">Report view: &#x27;ObjectJob&#x27; object has no attribute &#x27;job&#x27;. No task panel; the new Ramp Entry lands at the document root, outside the Job. Same without groups.</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="13.98"><span class="t">0:13</span><span><span class="cap">Delete the Job</span><span class="det">Runs the Job&#x27;s own delete handler, as Delete in the tree does</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="21.48"><span class="t">0:21</span><span><span class="cap">Job delete stops halfway</span><span class="det">Dressups and Profiles are gone, but Job, Operations, the empty group and Adaptive stay: a plain group has no view provider Proxy.</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/pr_dressup_on_inner_op.png"><img src="1/pr_dressup_on_inner_op.png" alt="PR: Dressup &gt; Ramp Entry on the Profile under a Lead In/Out: AttributeError in the Report view, new DressupRampEntry at the document root."></a><figcaption>PR: Dressup &gt; Ramp Entry on the Profile under a Lead In/Out: AttributeError in the Report view, new DressupRampEntry at the document root.</figcaption></figure><figure class="shot"><a href="1/pr_job_delete_half_done.png"><img src="1/pr_job_delete_half_done.png" alt="PR: after deleting the Job, Job, Operations, the empty Finishing group and Adaptive are left; Report view shows the missing Proxy error."></a><figcaption>PR: after deleting the Job, Job, Operations, the empty Finishing group and Adaptive are left; Report view shows the missing Proxy error.</figcaption></figure><figure class="shot"><a href="1/pr_job_workplan.png"><img src="1/pr_job_workplan.png" alt="PR: Job editor Workplan tab showing the Finishing group with its two ops."></a><figcaption>PR: Job editor Workplan tab showing the Finishing group with its two ops.</figcaption></figure><figure class="shot"><a href="1/pr_tree_group.png"><img src="1/pr_tree_group.png" alt="PR: both finishing dressups inside a group under Operations, no error marks in the tree (issue #34553 fixed)."></a><figcaption>PR: both finishing dressups inside a group under Operations, no error marks in the tree (issue #34553 fixed).</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Issue #34553 is still fixed.</strong> Ops inside a group under Operations stay valid, and the Job, cycle time and post see them.</li>
+<li><strong>New in this push: Post Process Selected ignores the ops you select.</strong> If you select one or two ops, it posts the whole Job without asking. If you select the Job alone, it offers &quot;Only selected&quot; and would hand the Job object to the post as an operation.</li>
+<li><strong>The earlier defects are all still there.</strong> A second dressup on an op that already has a dressup lands outside the Job. Deleting a Job that has a group stops halfway. Deleting a group in the Job editor leaves orphan ops. Toggle Operation on the Tools group throws an error.</li>
+<li><strong>Some places still skip grouped ops:</strong> Sanity's deprecated-op check, the LinuxCNC post's tilted-plane check and unsupported G-code check, the spindle-speed check, and (new on main since the last run) the start-point markers when the Job zero moves.</li>
+</ul>
+<h2>Setup</h2>
+<ul>
+<li>This is a re-review. The PR head is now 0a9486e, one force-pushed commit replacing b6aa3ba, which the 2026-12-07 run reviewed. It was applied on current main and built in review3. The A side of every comparison is the PR's parent commit (upstream main).</li>
+<li>Interdiff against b6aa3ba: <code>Post/Command.py</code> changes how Post Process Selected filters the selection. <code>PathUtils.getOperations</code> now treats anything with a <code>Group</code> as a folder before checking for <code>Path</code>, and uses a <code>MockJob</code> type check. <code>Gui/Job.py</code> <code>getParent()</code> and <code>Job.addOperation</code> <code>getGroup()</code> now check real group membership, and the Workplan uses <code>isinstance(..., DocumentObjectGroup)</code>. Everything else is the same as before, or only rebased.</li>
+<li>Model: the CAM 101 class tray (Adaptive plus two Profiles with Lead In/Out). I added an <code>App::DocumentObjectGroup</code> &quot;Finishing&quot; under Operations and moved both Lead In/Out dressups into it.</li>
+</ul>
+<h2>Issue #34553: fixed</h2>
+<p>Steps: put a group under Operations, move ops into it, recompute (cam-ab, headless, main vs PR):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Invalid objects</td>
+<td>Adaptive, Profile, Profile001</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Ops the post receives</td>
+<td>Adaptive, Finishing (the group itself)</td>
+<td>Adaptive, DressupLeadInOut, DressupLeadInOut001</td>
+</tr>
+</tbody>
+</table>
+<p>In the GUI the tree shows no error marks (<code>pr_tree_group.png</code>). The cycle time is 00:03:50 and the Job is Up-to-date. The Workplan tab lists the group with its two ops (<code>pr_job_workplan.png</code>).</p>
+<h2>Defects</h2>
+<p><strong>1. Post Process Selected no longer posts only the selected ops (new in this push; blocks the PR)</strong></p>
+<p>The new filter in <code>Path/Post/Command.py:397</code> is inverted. <code>hasattr(sel, &quot;Path&quot;) and not (hasattr(sel, &quot;Proxy&quot;) and type(sel.Proxy).__name__ != &quot;ObjectJob&quot;)</code> drops every real operation, because their proxy is not <code>ObjectJob</code>. It keeps only the Job. I ran the command's <code>Activated()</code> with the post step stubbed out, so no post ran. I recorded what would be posted and answered &quot;Only selected&quot; whenever the prompt appeared. Main's <code>Command.py</code> ran side by side in the same session:</p>
+<table>
+<thead>
+<tr>
+<th>Selection</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DressupLeadInOut</td>
+<td>prompt, posts DressupLeadInOut</td>
+<td>no prompt, posts the whole Job</td>
+</tr>
+<tr>
+<td>Adaptive + DressupLeadInOut001</td>
+<td>prompt, posts those two</td>
+<td>no prompt, posts the whole Job</td>
+</tr>
+<tr>
+<td>group Finishing</td>
+<td>(not possible)</td>
+<td>prompt, posts its two ops</td>
+</tr>
+<tr>
+<td>Job</td>
+<td>command disabled</td>
+<td>prompt; &quot;Only selected&quot; passes <code>[Job]</code> to the post as an operation</td>
+</tr>
+</tbody>
+</table>
+<p>With <code>operations = None</code>, the base command posts the full Job (<code>Command.py:269-277</code>). A user who selects one op to re-run it gets every op in the file.</p>
+<p>Tested fix: <code>if hasattr(sel, &quot;Path&quot;) and type(getattr(sel, &quot;Proxy&quot;, None)).__name__ != &quot;ObjectJob&quot;:</code>. With it, one op and two ops prompt and post only the selection, and the group posts its ops. Selecting the Job alone, or all three ops, posts everything with no prompt, as on main.</p>
+<ol>
+<li>Select one op in a Job.</li>
+<li>CAM &gt; Post Process Selected.</li>
+<li>No &quot;What needs to be exported?&quot; prompt appears, and every op is posted.</li>
+</ol>
+<p><strong>2. Adding a dressup to an op that already has a dressup fails (still there; blocks the PR)</strong></p>
+<p><code>Job.py:1094</code> <code>getGroup()</code> still falls back to <code>self.job.Operations</code>, and <code>ObjectJob</code> has no <code>job</code> attribute. The new Ramp Entry is created at the document root, outside the Job, and no task panel opens (<code>pr_dressup_on_inner_op.png</code>, video step 2). This happens with or without groups. Main puts the dressup at the end of Operations.</p>
+<ol>
+<li>Expand a Lead In/Out, select the Profile under it.</li>
+<li>Dressup &gt; Ramp Entry. Report view: <code>'ObjectJob' object has no attribute 'job'</code>.</li>
+</ol>
+<p><strong>3. Deleting a Job that has a group under Operations stops halfway (still there; blocks the PR)</strong></p>
+<p><code>Job.py:706</code> still calls <code>hasattr(op.ViewObject.Proxy, &quot;onDelete&quot;)</code>, which raises for a plain group (<code>Gui.ViewProviderDocumentObject</code> has no <code>Proxy</code>). The dressups and Profiles are removed. Then it stops, leaving Job, Operations, the empty group and Adaptive (<code>pr_job_delete_half_done.png</code>, video steps 3-4).</p>
+<ol>
+<li>Move an op into a group under Operations.</li>
+<li>Delete the Job.</li>
+</ol>
+<p><strong>4. Deleting a group in the Job editor leaves orphan base ops (still there; blocks the PR)</strong></p>
+<p><code>Gui/Job.py:1397-1398</code> <code>removeObjectsFromDocument()</code> removes the dressups without running their <code>onDelete</code>. Reproduced: after Workplan &gt; Finishing &gt; Delete, Profile and Profile001 are left at the document root.</p>
+<p><strong>5. Toggle Operation on the Tools group throws an error (still there; blocks the PR, worse than main)</strong></p>
+<p>With Tools selected, <code>CAM_OpActiveToggle</code> is enabled, and it fails with <code>'FeaturePython' object has no attribute 'Active'</code>. <code>getOperations(Tools)</code> returns the three tool controllers. On main the command is disabled for Tools.</p>
+<p><strong>6. Places that still read only the top level of Operations (still there; blocks the PR because it claims Sanity and the legacy post)</strong></p>
+<ul>
+<li><code>Path/Main/Sanity/Sanity.py:273</code>: deprecated or removed op notices.</li>
+<li><code>Path/Post/scripts/linuxcnc_post.py:241</code> (<code>_job_has_tilted_operation</code>) and <code>:417</code> (unsupported G-code check).</li>
+<li><code>Path/Post/Processor.py:3710</code>: spindle-speed limit scan.</li>
+<li>New since the last run: <code>Path/Main/Workplane.py:310</code> <code>showFromZero()</code> (came to main with the Job Zero work). Reproduced: I moved the Job zero to (10, 20, 5). Adaptive's start marker followed it. The grouped DressupLeadInOut, Profile and DressupLeadInOut001 stayed at (0, 0, 0). This is display only.</li>
+</ul>
+<h2>Fixed since the last run</h2>
+<ul>
+<li><code>Gui/Job.py</code> <code>getParent()</code> now checks that the object is really in the candidate's <code>Group</code>. This was a code-only note last time.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<p>These are unchanged since the last run:</p>
+<ul>
+<li><code>PathCommands.py:211</code>: <code>getOperations(selection[0])</code> should be <code>getOperations(sel)</code>.</li>
+<li><code>Path/Main/Gui/Job.py:1437</code>: <code>operationMoveDown</code> bound off by one.</li>
+</ul>
+<p>Dropped: <code>getOperations</code> now flattens a <code>Path::FeatureCompound</code> (it has both <code>Group</code> and <code>Path</code>). <code>CAM_Compound</code> is in no CAM menu or toolbar, so users can't reach it.</p>
+<h2>Toolpaths</h2>
+<p>cam-ab, default path stats, main vs PR on the class tray: IDENTICAL. The PR changes how ops are collected, not how paths are made.</p>
+<h2>Unit tests</h2>
+<p>The full CAM suite passes: 2407 tests, OK (11 skipped, 4 expected failures). The tests are the same as last run (test055/test056, headless <code>removeJob()</code> with a sub group). None covers Post Process Selected or the GUI delete path.</p>
+<h2>Issues</h2>
+<ul>
+<li>#34553: fixed (main: 3 invalid ops and the group itself sent to the post; PR: clean).</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>
