@@ -1,0 +1,149 @@
+<section class="review" id="review-1" data-job="34798-7676052137" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-13 12:09 · PR head 0e94f7879ac · main 909b5bef4ff · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>Deburr on a spline edge main vs PR (fixed), Engrave on a face main vs PR (arcs turned into lines), and the Step Down 0 error</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">main: Deburr on a B-spline edge (red)</span><span class="det">Only one short arc of the 61 mm spline edge is cut (issue #34040)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="5.17"><span class="t">0:05</span><span><span class="cap">PR: Deburr follows the whole spline edge (green)</span><span class="det">Offset arcs with tiny gaps are now turned into short lines</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="9.67"><span class="t">0:09</span><span><span class="cap">main: Engrave on a rounded block&#x27;s top face</span><span class="det">Yellow dots = move end points. Fillet corners are single G2 arcs</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="14.17"><span class="t">0:14</span><span><span class="cap">PR: same face, fillet arcs become short G1 lines</span><span class="det">The face&#x27;s edge list is not in connection order, so the new gap check discretizes a good wire (5 G2 -&gt; 1 G2 + 63 G1)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="18.67"><span class="t">0:18</span><span><span class="cap">PR: Engrave with Step Down = 0 now fails</span><span class="det">Start 15 mm, Final 14 mm, Step Down 0: main cuts one pass at 14 mm, the PR raises ZeroDivisionError</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/deburr_spline_main.png"><img src="1/deburr_spline_main.png" alt="main: Deburr on a B-spline top edge (red) cuts only one short arc of the 61 mm edge (issue #34040)"></a><figcaption>main: Deburr on a B-spline top edge (red) cuts only one short arc of the 61 mm edge (issue #34040)</figcaption></figure><figure class="shot"><a href="1/deburr_spline_pr.png"><img src="1/deburr_spline_pr.png" alt="PR: the same Deburr follows the whole spline edge (green)"></a><figcaption>PR: the same Deburr follows the whole spline edge (green)</figcaption></figure><figure class="shot"><a href="1/engrave_face_main.png"><img src="1/engrave_face_main.png" alt="main: Engrave on the top face of a rounded block; yellow dots are move end points, each fillet corner is one G2 arc"></a><figcaption>main: Engrave on the top face of a rounded block; yellow dots are move end points, each fillet corner is one G2 arc</figcaption></figure><figure class="shot"><a href="1/engrave_face_pr.png"><img src="1/engrave_face_pr.png" alt="PR: same op, the fillet corner is now a run of short G1 lines (5 G2 become 1 G2 + 63 G1)"></a><figcaption>PR: same op, the fillet corner is now a run of short G1 lines (5 G2 become 1 G2 + 63 G1)</figcaption></figure><figure class="shot"><a href="1/engrave_finish_depth_panel.png"><img src="1/engrave_finish_depth_panel.png" alt="PR: the new Finish step down field on the Engrave Heights/Depths tab (0.1 mm adds a pass 0.1 mm above Final); the Report view shows the new &#x27;Can not define tolerance edge connection&#x27; error from the face Engrave"></a><figcaption>PR: the new Finish step down field on the Engrave Heights/Depths tab (0.1 mm adds a pass 0.1 mm above Final); the Report view shows the new &#x27;Can not define tolerance edge connection&#x27; error from the face Engrave</figcaption></figure><figure class="shot"><a href="1/engrave_stepdown0_error.png"><img src="1/engrave_stepdown0_error.png" alt="PR: Engrave with Step Down 0 (Start 15 mm, Final 14 mm) fails with ZeroDivisionError; main cuts one pass at 14 mm"></a><figcaption>PR: Engrave with Step Down 0 (Start 15 mm, Final 14 mm) fails with ZeroDivisionError; main cuts one pass at 14 mm</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> Deburr on a spline edge now follows the whole edge instead of cutting one short arc (#34040, reproduced on my own spline part).</li>
+<li><strong>Blocks:</strong> Engrave with Step Down set to 0 now fails with a division-by-zero error. On main it cuts one pass at Final Depth.</li>
+<li><strong>Blocks:</strong> Engrave on a selected face turns good arcs into many short lines and logs a red error on every recompute. The new gap check reads the face's edges out of order and thinks the wire is broken.</li>
+<li>New Finish Depth on Engrave works and old files load unchanged.</li>
+</ul>
+<h2>What was tested</h2>
+<p>Build: PR #34798 applied on upstream main 909b5bef4ff (Python only, CAM targets rebuilt). A/B comparisons use <code>cam-ab</code> with side A = 909b5bef4ff (the PR's base) and side B = the PR.</p>
+<p>Test models:</p>
+<ul>
+<li><strong>spline_part</strong> (built here): a 60x40x15 plate whose front side is a wavy B-spline, a round pocket, a Deburr on the top spline edge, and an Engrave on a sketch with lines and arcs.</li>
+<li><strong>rounded_part</strong> (built here): a 60x40x15 block with 4 mm vertical fillets, a through hole and a square pocket. It has an Engrave and a Deburr on the top face.</li>
+<li><strong>twp-test-block-job</strong> (prepared model): an Engrave of text on a tilted facet and a Deburr of a pocket, plus 14 other ops.</li>
+</ul>
+<p>The issue's own file (<code>profile_deburr_bug.zip</code>) and the forum thread could not be downloaded from this machine, so #34040 was reproduced on spline_part, which has the same setup: a B-spline edge whose offset arcs have tiny gaps.</p>
+<h3>Issue #34040: Deburr on a spline edge (fixed)</h3>
+<table>
+<thead>
+<tr>
+<th>Deburr on spline edge</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 / G2 moves</td>
+<td>1 / 1</td>
+<td>65 / 0</td>
+</tr>
+<tr>
+<td>horizontal feed</td>
+<td>2.95 mm</td>
+<td>70.4 mm</td>
+</tr>
+<tr>
+<td>feed X range</td>
+<td>59.2 to 61.2 mm</td>
+<td>-1.1 to 60.2 mm</td>
+</tr>
+</tbody>
+</table>
+<p>On main only the first offset arc is cut, and the rest of the edge is skipped (&quot;Error while checks points coincide&quot;). On the PR the wire is discretized and the whole edge is cut. The cut is now made of G1 lines at the Job's geometry tolerance instead of arcs, which is expected for this fix.</p>
+<h3>Defect 1: Engrave with Step Down 0 fails (blocks the PR)</h3>
+<p>The old <code>getZValues</code> handled <code>StepDown == 0</code> on purpose and returned one pass at Final Depth. The new code passes 0 to <code>PathUtils.depth_params</code>, which divides by the step (<code>__fixed_steps</code>: <code>int((start - stop) / size)</code>). The op is marked Invalid and gives no path.</p>
+<table>
+<thead>
+<tr>
+<th>Engrave, Start 15 / Final 14</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Step Down 0</td>
+<td>one pass at 14.0, Up-to-date</td>
+<td><code>ZeroDivisionError: float division by zero</code>, Touched/Invalid</td>
+</tr>
+<tr>
+<td>Step Down 0, Start = Final</td>
+<td>one pass</td>
+<td>one pass (no division when the depths are equal)</td>
+</tr>
+<tr>
+<td>Step Down 0.4, Final 13.95</td>
+<td>14.6, 14.2, 13.95</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>Repro: Engrave on any shape, set Start Depth 15 mm, Final Depth 14 mm, Step Down 0, recompute. Report view: traceback ending in <code>PathUtils.py ... __fixed_steps ... ZeroDivisionError</code>.</p>
+<p>A Step Down of 0 is a real setting: Deburr sets it by default to mean &quot;one pass&quot;, Base adds <code>StepDown = 0</code> when it migrates older files that lack the property, and <code>checkDepths</code> does not reject it.</p>
+<h3>Defect 2: Engrave on a face discretizes good wires and logs an error (blocks the PR)</h3>
+<p><code>buildpathocc</code> now calls <code>getCoincideTolerance(wires[i].Edges)</code> on each incoming wire. That function expects the edges in connection order (its docstring says so). For a face selected as Engrave Base, <code>sub.Wires</code> goes straight in, and a face wire's <code>.Edges</code> list is usually not in connection order. On the rounded block's top face, the outline (4 lines + 4 fillet arcs) gives <code>None</code>. That logs &quot;Can not define tolerance edge connection...&quot; as an error and discretizes the whole wire. With <code>.OrderedEdges</code> the same wire checks clean. Of the 19 face wires of the rounded block, 10 had out-of-order edge lists. The plate in spline_part had 5 of 9.</p>
+<table>
+<thead>
+<tr>
+<th>Engrave on rounded block top face</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 / G2</td>
+<td>11 / 5</td>
+<td>63 / 1</td>
+</tr>
+<tr>
+<td>first cut</td>
+<td>X25 Y20 (hole)</td>
+<td>X0 Y36 (outline, different order/start)</td>
+</tr>
+<tr>
+<td>feed length</td>
+<td>283.67 mm</td>
+<td>283.66 mm</td>
+</tr>
+<tr>
+<td>Report view errors</td>
+<td>none</td>
+<td><code>Util.ERROR: Can not define tolerance edge connection. One of the edge has length less than defined tolerance or edges not sorted.</code></td>
+</tr>
+</tbody>
+</table>
+<p>The Deburr on the same face is unchanged (it offsets the wire first), and so is the Engrave on a sketch.</p>
+<p>Repro: make a box with filleted vertical edges, create a Job, add an Engrave with Base = the top face, recompute. Compare with main: the fillet corners are G1 chords instead of G2 arcs, and the Report view shows the error above.</p>
+<h3>Finish Depth on Engrave (works)</h3>
+<ul>
+<li>The Engrave Heights/Depths tab shows a new <strong>Finish step down</strong> field (checked in the GUI). Setting it to 0.1 mm with Step Down 5 mm gave cut levels 15.1 and 15.0. With Step Down 0.4 mm it gave 14.6, 14.2, 14.05, 13.95, where main gives 14.6, 14.2, 13.95.</li>
+<li>Old file (twp-test-block-job, saved before the PR): Engrave gets <code>FinishDepth = 0</code> in the Depth group on load. Every op's path is identical main vs PR, including the text Engrave and the Deburr.</li>
+</ul>
+<h3>Unit tests</h3>
+<p>The full CAM suite passes on the PR: 2405 tests, OK (11 skipped, 4 expected failures). The PR adds no tests: neither the spline/discretize fix nor the new depth calculation is covered.</p>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li>The new discretize threshold is <code>Path.Geom.Tolerance</code> (1e-6 mm), much tighter than the Job's geometry tolerance or typical vertex tolerances of imported geometry (<code>EngraveBase.py:95</code>). It could turn arcs of imported STEP/DXF outlines into lines. Text, sketches and the TWP block were not affected, so this was not reproduced.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Engrave depth passes are now computed by the shared <code>depth_params</code> helper instead of their own loop. The levels are the same for Step Down &gt; 0, but Step Down 0 breaks (defect 1). (tested)</li>
+<li>New &quot;Finish step down&quot; field on the Engrave depths tab, and a new <code>FinishDepth</code> property added to existing Engrave ops on load (default 0, path unchanged). (tested)</li>
+<li>The discretize step runs for every Engrave and Deburr wire with an edge gap above 1e-6 mm, not just the spline case. Arcs in such wires are output as G1 lines. (tested: face Engrave changes, sketch/text Engrave and the TWP Deburr unchanged)</li>
+<li>When a wire is discretized, Engrave's Start Vertex and Deburr's Entry Point now count the short lines instead of the original edges, so the start point moves. (not tested)</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#34040 (Deburr does not follow the whole spline edge): <strong>fixed</strong>, reproduced on an equivalent spline model (the issue's own file could not be downloaded here).</li>
+<li>Forum thread t=108802: <strong>not tested</strong> (the page could not be fetched here).</li>
+</ul>
+<h2>Optional</h2>
+<ul>
+<li><code>debugWire</code> now calls <code>debugEdge(f&quot;{edge}&quot;, e)</code> without the <code>&quot; = &quot;</code>, so the printed debug script is no longer valid Python (<code>Util.py:98</code>).</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
