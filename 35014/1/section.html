@@ -1,0 +1,85 @@
+<section class="review" id="review-1" data-job="35014-7670047646" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-13 05:05 · PR head 2f7b65f0bb5 · main c38cf7e637b · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>Row 2 selected by its row number, then Remove: rows 2 and 3 are both deleted; Cancel restores them</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-1" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Drilling op with 5 locations: (20,10) (40,10) (60,10) (80,10) (100,10)</span><span class="det">Open the op and go to the Base Location tab (new 2x2 buttons with Clear All)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="5.86"><span class="t">0:05</span><span><span class="cap">Select row 2 (40, 10) by its row header</span><span class="det">Clicking the row number selects both the X and Y cell of that row</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="9.87"><span class="t">0:09</span><span><span class="cap">Press Remove: rows 2 AND 3 are gone</span><span class="det">(60, 10) was not selected but is deleted too, and written to the op&#x27;s Locations</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-1" data-t="15.37"><span class="t">0:15</span><span><span class="cap">Cancel restores the 5 locations</span><span class="det">Selecting rows 2 and 4 by header the same way removes 4 of 5 locations</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="1/pr_remove_after.png"><img src="1/pr_remove_after.png" alt="PR: after Remove, (40, 10) and the unselected (60, 10) are both gone; the path waits for Apply"></a><figcaption>PR: after Remove, (40, 10) and the unselected (60, 10) are both gone; the path waits for Apply</figcaption></figure><figure class="shot"><a href="1/pr_remove_before.png"><img src="1/pr_remove_before.png" alt="PR: Drilling op with 5 locations, row 2 (40, 10) selected by its row header"></a><figcaption>PR: Drilling op with 5 locations, row 2 (40, 10) selected by its row header</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Remove deletes locations you did not select</strong> when a row is picked by its row number (header). Selecting row 2 and pressing Remove also deletes row 3; selecting rows 2 and 4 that way leaves only 1 of 5 locations. The PR fixes the case where single cells are selected, but not whole rows.</li>
+<li>Clear All works, and the op now waits for Apply/OK before recomputing, as described.</li>
+</ul>
+<h2>What was tested</h2>
+<p>Build: PR #35014 applied on current <code>main</code> in a review tree, run in its own FreeCAD. Test model: <code>pocket-island-job-only</code> (120x70x20 block), with a Drilling op created through <code>CAM_Drilling</code> and five locations (20,10) (40,10) (60,10) (80,10) (100,10). The task panel was driven with the real mouse on the test display (tab, row headers, cells with Ctrl, Remove, Clear All, Apply, OK, Cancel). For the A/B, main's <code>removeLocation</code> was swapped into the running FreeCAD (the PR only changes this Python method and the <code>.ui</code> layout).</p>
+<p>Unit tests: full CAM suite, 2405 tests, OK (11 skipped, 4 expected failures). The PR adds no tests.</p>
+<h3>Remove, A/B</h3>
+<p>The location table uses Qt's default cell selection. Clicking a row number selects both the X and the Y cell, so <code>selectedItems()</code> returns two items for that row. The PR's <code>removeLocation</code> sorts those rows but does not drop duplicates, so it calls <code>removeRow()</code> twice on the same index and deletes the row below as well.</p>
+<table>
+<thead>
+<tr>
+<th>Selection (real mouse)</th>
+<th>main</th>
+<th>PR</th>
+<th>PR + dedup fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>X cells of rows 2 and 4 (Ctrl+click)</td>
+<td>removes 40 and <strong>100</strong> (wrong)</td>
+<td>removes 40 and 80 (correct)</td>
+<td>correct</td>
+</tr>
+<tr>
+<td>Row header 2</td>
+<td>traceback (<code>Internal C++ object already deleted</code>); the table loses the row but the op keeps all 5</td>
+<td>removes 40 <strong>and 60</strong></td>
+<td>removes 40 only</td>
+</tr>
+<tr>
+<td>Row headers 2 and 4 (Ctrl+click)</td>
+<td>traceback, as above</td>
+<td>removes 40, 60, 80, <strong>100</strong>: only (20,10) is left</td>
+<td>removes 40 and 80</td>
+</tr>
+</tbody>
+</table>
+<p>Main is broken for whole-row selections too, but there it fails without changing the op (and leaves a traceback). With the PR the wrong list is written to the op's Locations, and nothing warns the user. So the PR does not do what it claims for the most common way to pick several rows, and in the single-row case it is worse than main.</p>
+<p><strong>Fix, tested</strong> in the running FreeCAD on all three selections above (each removed exactly the selected rows):</p>
+<pre><code class="language-python">rows = sorted({loc.row(i) for i in loc.selectedItems()}, reverse=True)
+</code></pre>
+<p>Repro:</p>
+<ol>
+<li>Create a Drilling op and give it 5 locations.</li>
+<li>Open the op, go to the Base Location tab.</li>
+<li>Click the row number &quot;2&quot; in the table.</li>
+<li>Press Remove: rows 2 and 3 disappear, and the op's Locations list loses both.</li>
+</ol>
+<h3>Claims that work</h3>
+<ul>
+<li><strong>Clear All</strong>: empties the table and the op's Locations. It is disabled when the list is empty and enabled when it is not. Apply turns on after it, and the path stays unchanged until Apply (11 path commands before, 2 after Apply).</li>
+<li><strong>No automatic recompute</strong>: Add (<code>addLocationAt</code>), Edit (<code>editLocationAt</code>), Remove and Clear All all update Locations, turn on Apply and leave the path untouched. Apply and OK recompute it (OK gave the two new holes), and Cancel restores the original five locations.</li>
+<li>New 2x2 button layout: Add, Remove / Edit, Clear All. The label stays below. Remove and Edit are still enabled only while something is selected.</li>
+</ul>
+<h3>Old files</h3>
+<p>No properties or file format change. Nothing to migrate.</p>
+<h2>From the code (not reproduced)</h2>
+<p>None.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>The buttons are now a 2x2 grid (Add/Remove over Edit/Clear All) instead of one row. This is only shown in the screenshot (tested).</li>
+<li>Clear All asks for no confirmation. This matches the Base Geometry page's Clear All (tested).</li>
+</ul>
+<h2>Media</h2>
+<ul>
+<li><code>demo.mp4</code>: select row 2 by its header, press Remove, and rows 2 and 3 are gone. Cancel restores them.</li>
+<li><code>pr_remove_before.png</code>: row 2 (40, 10) selected by its header, before Remove.</li>
+<li><code>pr_remove_after.png</code>: after Remove, both (40, 10) and (60, 10) are gone.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
