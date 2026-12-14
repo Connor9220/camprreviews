@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="32224-7676056438">
+<meta name="campr-job" content="32224-7697463443">
 <title>PR #32224 campr</title>
 <meta property="og:title" content="PR #32224: CAM: Job.Operations sub groups">
-<meta property="og:image" content="1/poster.jpg">
+<meta property="og:image" content="2/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,205 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/32224">FreeCAD PR #32224</a><span>1 review</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/32224">FreeCAD PR #32224</a><span>2 reviews</span></div>
 <h1>CAM: Job.Operations sub groups</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-13 12:22</span><span>Review 1 · head 0a9486e · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-1" data-job="32224-7676056438" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-14 06:57</span><span>Review 2 · head 878849f · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:22</span><span>Review 1 · head 0a9486e · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-2" data-job="32224-7697463443" data-state="final">
 <details class="run" open>
+<summary><span class="rn">Review 2</span><span class="meta">2026-12-14 06:57 · PR head 878849f6c9c · main 93a8705c156 · requested by @tarman3</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-2" src="2/demo.mp4" controls preload="metadata" playsinline poster="2/poster.jpg"></video><figcaption>PR build: a grouped Job is valid (#34553 fixed); Toggle Operation with two groups selected does nothing; deleting the Finishing group with &#x27;Yes&#x27; leaves both base Profiles outside the Job</figcaption></figure><ol class="chapters"><li><button type="button" class="chapter" data-vid="vid-2" data-t="0.25"><span class="t">0:00</span><span><span class="cap">Ops grouped under Operations: Roughing and Finishing</span><span class="det">No error marks; cycle time counts all three ops (issue #34553 fixed)</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="5.37"><span class="t">0:05</span><span><span class="cap">Select both groups, run CAM &gt; Toggle Operation</span><span class="det">Nothing changes: the command reads the first group twice and skips the second</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="13.87"><span class="t">0:13</span><span><span class="cap">Select only Finishing, run Toggle Operation</span><span class="det">With one group selected it works: both finishing ops turn inactive</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="22.37"><span class="t">0:22</span><span><span class="cap">Delete group Finishing, answer Yes to &#x27;Delete them as well?&#x27;</span><span class="det">The dressups go, but both base Profiles land at the document root, outside the Job</span></span></button></li><li><button type="button" class="chapter" data-vid="vid-2" data-t="30.87"><span class="t">0:30</span><span><span class="cap">Result: both Profiles sit under the document, not under Operations</span><span class="det">On main the same delete puts them back into Operations. The Job no longer posts them.</span></span></button></li></ol>
+<div class="shots"><figure class="shot"><a href="2/boundary_on_dressed_op.png"><img src="2/boundary_on_dressed_op.png" alt="PR build, no groups: Boundary dressup on the Profile under a Lead In/Out fails with ValueError in addOperation and is left outside the Job"></a><figcaption>PR build, no groups: Boundary dressup on the Profile under a Lead In/Out fails with ValueError in addOperation and is left outside the Job</figcaption></figure><figure class="shot"><a href="2/group_delete_main_vs_pr.png"><img src="2/group_delete_main_vs_pr.png" alt="Delete group Finishing, answer Yes: main (left) puts both base Profiles back into Operations; the PR (right) leaves them at the document root"></a><figcaption>Delete group Finishing, answer Yes: main (left) puts both base Profiles back into Operations; the PR (right) leaves them at the document root</figcaption></figure><figure class="shot"><a href="2/pr_grouped_job.png"><img src="2/pr_grouped_job.png" alt="PR build: Adaptive in a Roughing group, two Lead In/Out profiles in a Finishing group. No error marks, cycle time 00:03:50 counts all three ops"></a><figcaption>PR build: Adaptive in a Roughing group, two Lead In/Out profiles in a Finishing group. No error marks, cycle time 00:03:50 counts all three ops</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="2/group-test-tray.FCStd">group-test-tray.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Issue #34553 is still fixed, and most earlier defects are fixed too.</strong> Post Process Selected, Ramp Entry on a dressed op, Job delete with a group, Toggle on Tools, and the loops that skipped grouped ops (Sanity, LinuxCNC post, spindle check, start markers) all work now.</li>
+<li><strong>New: Post Process Selected &gt; &quot;Only selected&quot; posts the ops in random order</strong> for Jobs without a machine (the legacy post). Rough and finish can come out swapped in the G-code.</li>
+<li><strong>Boundary and Array dressups on an op that already has a dressup still end up outside the Job</strong>, now with a new error. This happens even without groups. Ramp Entry and the other dressups now work.</li>
+<li><strong>Deleting a group and its contents still leaves the base ops loose at the document root.</strong> Main puts them back into Operations. Toggle Operation with two groups selected does nothing.</li>
+</ul>
+<h2>Setup</h2>
+<ul>
+<li>Re-review requested with &quot;check again&quot;. The PR head is now 878849f: the main commit (d04d209, rebased) plus a new &quot;fix review 1&quot; commit. The tree is current main plus both commits, built in review3. The earlier run reviewed 0a9486e.</li>
+<li>What changed since then: <code>Job.addOperation</code> (<code>getGroup</code> recursion, new insert/remove logic), Job teardown (<code>getattr(op.ViewObject, &quot;Proxy&quot;, None)</code>), Job editor Delete now runs <code>Std_Delete</code>, Toggle Operation (<code>IsActive</code> = any selection, filters on <code>Active</code>), <code>getOperations()</code> in Sanity, the LinuxCNC post, <code>Processor.py</code> and <code>Workplane.showFromZero</code>, and a different mock check in <code>getOperations</code>. Post Process Selected was also rewritten in the force-pushed main commit.</li>
+<li>Model: the CAM 101 class tray (Adaptive plus two Profiles with Lead In/Out). I put Adaptive in a &quot;Roughing&quot; group and both Lead In/Outs, relabeled &quot;Finish Outer&quot; and &quot;Finish Inner&quot;, in a &quot;Finishing&quot; group (<code>group-test-tray.FCStd</code>). For the no-group checks I used the unmodified class tray A.</li>
+<li>Main comparisons in the GUI patched main's <code>ObjectJob.addOperation</code> into the running FreeCAD. Toolpaths ran through <code>cam-ab</code>.</li>
+</ul>
+<h2>Issue #34553: fixed</h2>
+<p>Grouped ops recompute with no invalid objects. The cycle time is 00:03:50 and includes the grouped ops. <code>getOperations(job)</code> returns Adaptive, DressupLeadInOut and DressupLeadInOut001 (<code>pr_grouped_job.png</code>).</p>
+<h2>Earlier defects</h2>
+<table>
+<thead>
+<tr>
+<th>Earlier defect</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Post Process Selected ignores the selection</td>
+<td><strong>Fixed.</strong> One op, two ops and a group each prompt and pass just those ops. The Job alone, or every op, posts the whole Job with no prompt.</td>
+</tr>
+<tr>
+<td>Second dressup on a dressed op lands outside the Job</td>
+<td><strong>Fixed for Ramp Entry</strong> (it lands in the Lead In/Out's group). <strong>Still there for Boundary and Array</strong>, now from a new error: defect 2 below.</td>
+</tr>
+<tr>
+<td>Job delete with a group stops halfway</td>
+<td><strong>Fixed.</strong> <code>Std_Delete</code> on the Job removes every CAM object, group included. Only the Body is left.</td>
+</tr>
+<tr>
+<td>Workplan group delete orphans base ops</td>
+<td><strong>Still there</strong>, and now the tree Delete does it too: defect 3 below.</td>
+</tr>
+<tr>
+<td>Toggle Operation on Tools errors</td>
+<td><strong>Fixed.</strong> No error and no change. The Job toggles all ops; one group toggles its own ops.</td>
+</tr>
+<tr>
+<td>Loops that skip grouped ops</td>
+<td><strong>Fixed.</strong> All five now use <code>getOperations()</code>. Tested <code>showFromZero</code>: with the zero at (10, 20, 5), all five start markers (grouped dressups and their base Profiles) move to (10, 20, 5).</td>
+</tr>
+</tbody>
+</table>
+<p>The earlier run said no panel opens after Ramp Entry. Ramp Entry has no task panel on main either (<code>setEdit</code> returns True without one), so that part was wrong.</p>
+<h2>Defects</h2>
+<p><strong>1. &quot;Only selected&quot; posts the ops in random order (blocks the PR; new, worse than main)</strong></p>
+<p><code>Path/Post/Command.py:398</code> builds <code>opCandidates</code> as a set and passes it as <code>{&quot;job&quot;: job, &quot;operations&quot;: opCandidates}</code>. The legacy post processor (Jobs without a <code>Machine</code>) iterates <code>job[&quot;operations&quot;]</code> as given. The machine-based dialog reorders by Job order, so only the legacy flow is hit. Main passed a list in selection order. Measured with the command's post step stubbed (no post ran): I fed the <code>operations</code> dict to a <code>linuxcnc</code> PostProcessor and read <code>_operations_to_post()</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Selection, &quot;Only selected&quot;</th>
+<th>Job order</th>
+<th>PR hands the post</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adaptive, then Finish Inner</td>
+<td>Adaptive, DressupLeadInOut001</td>
+<td>DressupLeadInOut001, Adaptive</td>
+</tr>
+<tr>
+<td>Finish Inner, then Adaptive</td>
+<td>same</td>
+<td>DressupLeadInOut001, Adaptive</td>
+</tr>
+<tr>
+<td>group Finishing</td>
+<td>DressupLeadInOut, DressupLeadInOut001</td>
+<td>DressupLeadInOut001, DressupLeadInOut</td>
+</tr>
+</tbody>
+</table>
+<p>The order follows Python object hashes, so it changes from session to session. In an earlier session the same selection came out in Job order.</p>
+<p>Tested fix: <code>self.operations = {&quot;job&quot;: job, &quot;operations&quot;: [op for op in PathUtils.getOperations(job) if op in opCandidates]}</code>. All three selections then come out in Job order, and selecting the Job still posts everything with no prompt.</p>
+<ol>
+<li>In a Job without a machine, select a roughing op and a finishing op (or a group).</li>
+<li>CAM &gt; Post Process Selected &gt; Only selected.</li>
+<li>The G-code can list the finishing op first.</li>
+</ol>
+<p><strong>2. Boundary or Array dressup on an op that already has a dressup lands outside the Job (blocks the PR; worse than main)</strong></p>
+<p><code>Job.py:1110-1111</code> now calls <code>group.remove(before)</code> even after the <code>else: group.append(op)</code> branch, where <code>before</code> is not in <code>group</code>. Boundary (<code>Dressup/Boundary.py:422</code>) and Array (<code>Dressup/Array.py:399</code>) call <code>addOperation(obj, base, True)</code>. When <code>base</code> sits under another dressup, this raises <code>ValueError: list.remove(x): x not in list</code>. The dressup stays at the document root and its task panel never opens (<code>boundary_on_dressed_op.png</code>). This happens on the class tray with no groups at all. Main's try/except appends the dressup to Operations and opens the Boundary panel.</p>
+<table>
+<thead>
+<tr>
+<th>Boundary on the Profile under a Lead In/Out</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>no groups</td>
+<td>in Operations, panel opens</td>
+<td>document root, ValueError</td>
+</tr>
+<tr>
+<td>in group Finishing</td>
+<td>in Operations, panel opens</td>
+<td>document root, ValueError</td>
+</tr>
+<tr>
+<td>Array dressup, no groups</td>
+<td>in Operations</td>
+<td>document root</td>
+</tr>
+</tbody>
+</table>
+<p>Tested fix: <code>if removeBefore and before in group: group.remove(before)</code>. With it, Boundary lands in Finishing (grouped) or Operations (no groups) and its panel opens. On a plain op in Roughing it replaces the op inside Roughing. Ramp Entry and the dressup-delete path don't use <code>removeBefore</code>, so the fix doesn't touch them.</p>
+<ol>
+<li>Select the Profile under a Lead In/Out.</li>
+<li>Dressup &gt; Boundary: the Report view shows the ValueError and the Boundary sits outside the Job.</li>
+</ol>
+<p><strong>3. Deleting a group with &quot;Delete them as well? Yes&quot; leaves the base ops outside the Job (blocks the PR; worse than main)</strong></p>
+<p>The Job editor's Delete now runs <code>Std_Delete</code>. That fixes the old path that skipped the dressups' <code>onDelete</code>. But each dressup's <code>onDelete</code> calls <code>addOperation(base, dressup)</code>, and the new <code>getGroup()</code> puts the base op back into the group that is being deleted. FreeCAD then removes the group and moves what is left in it, the base Profiles, to the document root. With main's <code>addOperation</code>, the same tree delete puts both Profiles back into Operations (<code>group_delete_main_vs_pr.png</code>, video steps 4-5).</p>
+<table>
+<thead>
+<tr>
+<th>Delete &quot;Finishing&quot;, answer Yes</th>
+<th>main</th>
+<th>PR (tree or Workplan Delete)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profile, Profile001</td>
+<td>in Operations</td>
+<td>document root (empty InList)</td>
+</tr>
+<tr>
+<td>Job ops afterwards</td>
+<td>Roughing, Profile, Profile001</td>
+<td>Roughing</td>
+</tr>
+</tbody>
+</table>
+<p>Answering No moves the dressups to the document root on both main and the PR. That is FreeCAD's own group delete, which #32299 addresses, so it is not counted here.</p>
+<ol>
+<li>Put a Lead In/Out op into a group under Operations.</li>
+<li>Delete the group (tree or Job editor Workplan) and answer Yes.</li>
+<li>The base Profile is left at the document root, outside the Job.</li>
+</ol>
+<p><strong>4. Toggle Operation with two groups selected does nothing (blocks the PR; it is one of the PR's claimed features)</strong></p>
+<p><code>PathCommands.py:196</code> calls <code>PathUtils.getOperations(selection[0])</code> inside <code>for sel in selection</code>. The first group's ops go into the list twice and the second group's not at all. Each op is then flipped twice, so nothing changes (video step 2). This was a code-only note in the earlier runs; now reproduced.</p>
+<p>Tested fix: <code>getOperations(sel)</code>. Two groups, the Job, a group plus an op, and Tools then all toggle correctly.</p>
+<ol>
+<li>Select two groups under Operations.</li>
+<li>CAM &gt; Toggle Operation: no op changes state.</li>
+</ol>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>Path/Main/Job.py:1098</code>: <code>getGroup()</code> still falls back to <code>self.job.Operations</code> (<code>ObjectJob</code> has no <code>job</code>) and follows only the first <code>InList</code> entry. It is reached only when the first object linking <code>before</code> is not its group, for example a spreadsheet cell or another op's expression that references the op before it was moved into a group. Every real dressup case I tried found the right group.</li>
+</ul>
+<p>Dropped: the <code>Gui/Job.py:1435</code> move-down bound noted in the earlier runs. I clicked the last op of a group with real mouse events and the Down button is disabled, so users can't reach it. A scripted <code>setSelected</code> without <code>setCurrentItem</code> leaves Down enabled, but that is not something a user can do.</p>
+<h2>Not in the PR description (new in this push)</h2>
+<ul>
+<li>Toggle Operation is now enabled for any selection (a Body, a sketch) and does nothing there. (tested)</li>
+<li>The Job editor's Delete now runs the standard Delete command. A non-empty group asks &quot;Delete them as well?&quot; and the delete is one undo step. An unused tool controller still deletes with no prompt. (tested)</li>
+</ul>
+<h2>Toolpaths</h2>
+<p><code>cam-ab</code>, main vs PR on the class tray: IDENTICAL. The PR changes how ops are collected, not how paths are made.</p>
+<h2>Unit tests</h2>
+<p>Full CAM suite: 2407 tests, OK (11 skipped, 4 expected failures). This push adds no tests. None of the tests covers Post Process Selected's order, Boundary or Array on a dressed op, or group delete with dressups.</p>
+<h2>Issues</h2>
+<ul>
+<li>#34553: fixed (re-tested on the PR: grouped ops are valid and counted in the cycle time; main fails as the earlier runs showed).</li>
+</ul>
+<h2>Test files</h2>
+<ul>
+<li><code>group-test-tray.FCStd</code>: the class tray with Roughing and Finishing groups, used for all the grouped repros above.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-1" data-job="32224-7676056438" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 1</span><span class="meta">2026-12-13 12:22 · PR head 0a9486eeda3 · main 4fd0ce1752c · requested by @tarman3</span></summary>
 <div class="body">
 
