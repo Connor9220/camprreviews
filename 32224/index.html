@@ -68,32 +68,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Job.Operations sub groups</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-14 13:20</span><span>Review 3 · head 096a44b · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-14 06:57</span><span>Review 2 · head 878849f · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:22</span><span>Review 1 · head 0a9486e · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-3" data-job="32224-7708792051" data-state="draft">
+<section class="review" id="review-3" data-job="32224-7708792051" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 3</span><span class="meta">2026-12-14 13:20 · PR head 096a44b351f · main 13b48e02f79 · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Fixed: &quot;Only selected&quot; keeps Job order, Boundary/Array on a dressed op stay in the Job, Toggle works with two groups, and Workplan group Delete leaves nothing behind.</li>
-<li>Still there: deleting a group from the model tree leaves the base ops outside the Job.</li>
-<li>#34553 still fixed.</li>
-</ul>
-<p><strong>Tree Delete of a group orphans the base ops</strong>
-&quot;fix review 2&quot; fixed only the Job editor's Delete. In the model tree, each Lead In/Out's onDelete puts its base op back into the group being deleted, so the base op ends up at the document root. Main puts it into Operations.</p>
-<ol>
-<li>Put Lead In/Out ops into a group under Operations.</li>
-<li>Select the group in the model tree, press Delete, answer Yes.</li>
-<li>The base Profiles sit at the document root, outside the Job.</li>
-</ol>
-<p>Not in the PR description</p>
-<ul>
-<li>Workplan Delete on a group no longer asks &quot;Delete them as well?&quot;. It deletes everything inside, base ops included. (tested)</li>
-</ul>
-<p>Issues</p>
-<ul>
-<li>#34553: fixed</li>
-</ul>
-</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
+<section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
 
 <div class="shots"><figure class="shot"><a href="3/boundary_on_dressed_op.png"><img src="3/boundary_on_dressed_op.png" alt="Fixed: a Boundary dressup on the Profile under a Lead In/Out lands inside Finishing and its task panel opens."></a><figcaption>Fixed: a Boundary dressup on the Profile under a Lead In/Out lands inside Finishing and its task panel opens.</figcaption></figure><figure class="shot"><a href="3/setup_grouped_job.png"><img src="3/setup_grouped_job.png" alt="Test setup: the class tray with Adaptive in a Roughing group and both Lead In/Out finishing ops in a Finishing group."></a><figcaption>Test setup: the class tray with Adaptive in a Roughing group and both Lead In/Out finishing ops in a Finishing group.</figcaption></figure><figure class="shot"><a href="3/tree_delete_group_main.png"><img src="3/tree_delete_group_main.png" alt="Main, same delete: both Profiles go back into Operations."></a><figcaption>Main, same delete: both Profiles go back into Operations.</figcaption></figure><figure class="shot"><a href="3/tree_delete_group_pr.png"><img src="3/tree_delete_group_pr.png" alt="PR, still there: model tree Delete on Finishing with &#x27;Yes&#x27; leaves both base Profiles at the document root, outside the Job."></a><figcaption>PR, still there: model tree Delete on Finishing with &#x27;Yes&#x27; leaves both base Profiles at the document root, outside the Job.</figcaption></figure><figure class="shot"><a href="3/workplan_delete_group_and_child.png"><img src="3/workplan_delete_group_and_child.png" alt=""></a></figure><figure class="shot"><a href="3/workplan_group_delete_pr.png"><img src="3/workplan_group_delete_pr.png" alt="Fixed: Job editor Workplan Delete on Finishing removes the group, both Lead In/Outs and their Profiles. Only Roughing is left, with nothing outside the Job."></a><figcaption>Fixed: Job editor Workplan Delete on Finishing removes the group, both Lead In/Outs and their Profiles. Only Roughing is left, with nothing outside the Job.</figcaption></figure></div>
