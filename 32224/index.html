@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="32224-7708792051">
+<meta name="campr-job" content="32224-7729504697">
 <title>PR #32224 campr</title>
 <meta property="og:title" content="PR #32224: CAM: Job.Operations sub groups">
-<meta property="og:image" content="3/poster.jpg">
+<meta property="og:image" content="4/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,113 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/32224">FreeCAD PR #32224</a><span>3 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/32224">FreeCAD PR #32224</a><span>4 reviews</span></div>
 <h1>CAM: Job.Operations sub groups</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-14 13:20</span><span>Review 3 · head 096a44b · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-14 06:57</span><span>Review 2 · head 878849f · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:22</span><span>Review 1 · head 0a9486e · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-3" data-job="32224-7708792051" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-4"><span class="t">2026-12-15 04:24</span><span>Review 4 · head 2f7417e · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-14 13:20</span><span>Review 3 · head 096a44b · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-14 06:57</span><span>Review 2 · head 878849f · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-13 12:22</span><span>Review 1 · head 0a9486e · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-4" data-job="32224-7729504697" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 4</span><span class="meta">2026-12-15 04:24 · PR head 2f7417ed1ac · main 3a623062606 · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Fixed: deleting a group from the model tree (answer Yes) now puts the base ops back into Operations, nested groups included.</li>
+<li>New: a Drag Knife dressup can't be deleted any more, and deleting a Job that holds one stops halfway.</li>
+<li>#34553 still fixed.</li>
+</ul>
+<p><strong>Drag Knife dressup can't be deleted</strong>
+The new onDelete in Dragknife.py reads <code>self.obj</code>, but this view provider only sets <code>self.Object</code>. Delete raises AttributeError and the dressup stays. A Job delete stops at it, leaving the Job, the Drag Knife and its base op behind. This happens with or without groups; main deletes both. The other eleven dressups delete fine.</p>
+<ol>
+<li>Select an op, CAM &gt; Path Dressup &gt; Drag Knife, OK.</li>
+<li>Delete the Drag Knife in the tree: AttributeError, dressup stays.</li>
+<li>Delete the Job: it stops halfway.</li>
+</ol>
+<p>Not in the PR description</p>
+<ul>
+<li>Deleting a Z Correct dressup now puts its base op back where the dressup was; main appended it at the end. (tested)</li>
+</ul>
+<p>Issues</p>
+<ul>
+<li>#34553: fixed</li>
+</ul>
+</div></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-4" src="4/demo.mp4" controls preload="metadata" playsinline poster="4/poster.jpg"></video><figcaption>PR: add a Drag Knife dressup to Adaptive on the class tray (no groups), then delete it. The Report view shows AttributeError: no attribute &#x27;obj&#x27;, and the dressup stays in the Job.</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="4/dragknife_delete_error.png"><img src="4/dragknife_delete_error.png" alt="PR: after Delete, DragknifeDressup is still in Operations and the Report view shows the AttributeError from Dragknife.py line 584."></a><figcaption>PR: after Delete, DragknifeDressup is still in Operations and the Report view shows the AttributeError from Dragknife.py line 584.</figcaption></figure><figure class="shot"><a href="4/job_delete_stops_halfway.png"><img src="4/job_delete_stops_halfway.png" alt="PR: deleting the whole Job with a Drag Knife dressup in it stops halfway. The Lead In/Outs are gone, but the Job, Operations and the Drag Knife (with Adaptive) are left."></a><figcaption>PR: deleting the whole Job with a Drag Knife dressup in it stops halfway. The Lead In/Outs are gone, but the Job, Operations and the Drag Knife (with Adaptive) are left.</figcaption></figure><figure class="shot"><a href="4/tree_group_delete_fixed.png"><img src="4/tree_group_delete_fixed.png" alt="PR, fixed: tree Delete of the Finishing group (answer Yes) puts both base Profiles back into Operations, not at the document root."></a><figcaption>PR, fixed: tree Delete of the Finishing group (answer Yes) puts both base Profiles back into Operations, not at the document root.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="4/dragknife-tray.FCStd">dragknife-tray.FCStd</a></li><li><a href="4/group-test-tray.FCStd">group-test-tray.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Fixed: deleting a group from the model tree no longer leaves base ops outside the Job.</strong> Answer &quot;Yes&quot; and the base Profiles go back into Operations, as on main. Nested groups work too.</li>
+<li><strong>New: a Drag Knife dressup can no longer be deleted.</strong> Delete raises an error and the dressup stays in the Job. Deleting the whole Job with a Drag Knife in it stops halfway. This happens with or without groups. Main deletes both cleanly.</li>
+<li><strong>Issue #34553 is still fixed.</strong> Grouped ops are valid, and the cycle time counts them.</li>
+</ul>
+<h2>Setup</h2>
+<ul>
+<li>Re-review. The PR head is now 2f7417e. New since the last run is &quot;fix review 3 - dressups&quot;, which rewrites <code>onDelete</code> in all twelve dressups. On a group's recursive delete (FreeCAD passes the <code>group_recursive_deletion</code> marker) the base op goes to the end of Operations. Otherwise it goes back where the dressup was.</li>
+<li>The review3 tree is current main plus the PR's four commits, built. I checked that the running FreeCAD loaded the new <code>onDelete</code> code.</li>
+<li>Models: <code>group-test-tray.FCStd</code> from the earlier runs (class tray with &quot;Roughing&quot; and &quot;Finishing&quot; groups), and class tray A (no groups).</li>
+</ul>
+<h2>Earlier blocking defect</h2>
+<table>
+<thead>
+<tr>
+<th>Earlier defect</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tree Delete of a group (answer Yes) leaves the base ops at the document root</td>
+<td><strong>Fixed.</strong> Delete &quot;Finishing&quot; from the tree and answer Yes: Profile and Profile001 land in Operations, and the document root holds only the Job (<code>tree_group_delete_fixed.png</code>). With a nested sub-group (Finishing &gt; Inner &gt; Lead In/Out) the result is the same: both Profiles go to Operations, and Finishing, Inner and both Lead In/Outs are deleted.</td>
+</tr>
+</tbody>
+</table>
+<h2>Defects</h2>
+<p><strong>1. Deleting a Drag Knife dressup fails, and the dressup stays (blocks the PR; new in &quot;fix review 3&quot;, worse than main)</strong></p>
+<p>The new <code>onDelete</code> in <code>Path/Dressup/Gui/Dragknife.py:584</code> calls <code>PathUtils.findParentJob(self.obj)</code>. This view provider only stores <code>self.Object</code> (<code>__init__</code> and <code>attach</code>), so the call raises <code>AttributeError: 'ViewProviderDressup' object has no attribute 'obj'</code>. The dressup is not deleted, and its base op stays under it. The other eleven dressups set <code>self.obj</code> and are fine. Main's version used <code>arg1.Object.Base</code> and works.</p>
+<p>Measured:</p>
+<ul>
+<li>Drag Knife on Adaptive, Delete in the tree. On the PR: AttributeError, and DragknifeDressup is still in Operations. That holds with groups (in Roughing) and without (class tray A) (<code>dragknife_delete_error.png</code>, video).</li>
+<li>The same delete with main's <code>onDelete</code> patched into the running FreeCAD (PR's <code>addOperation</code> kept): the dressup is deleted and Adaptive goes back into Roughing.</li>
+<li>Delete the whole Job (class tray A plus a Drag Knife). On the PR, the Job teardown stops at the Drag Knife. The Lead In/Outs and their Profiles are gone, but the Job, Operations, the Drag Knife and Adaptive stay in the document (<code>job_delete_stops_halfway.png</code>). With main's <code>onDelete</code>, the Job and every CAM object are removed.</li>
+<li>The saved <code>dragknife-tray.FCStd</code> shows the same error after a reload.</li>
+</ul>
+<p>Each of the other dressups was created on Adaptive in the Roughing group and then deleted from the tree. Ramp Entry, Dogbone, Plunge Milling, Lead In/Out, Array, Boundary, Boundary2, Axis Map, Mirror, Tag and Z Correct all delete cleanly and put Adaptive back into Roughing.</p>
+<ol>
+<li>Open <code>dragknife-tray.FCStd</code>, or select any op and run CAM &gt; Path Dressup &gt; Drag Knife, then OK.</li>
+<li>Select DragknifeDressup in the tree and press Delete.</li>
+<li>The Report view shows the AttributeError and the dressup stays. Deleting the Job then stops halfway.</li>
+</ol>
+<h2>From the code (not reproduced)</h2>
+<p>Nothing new that blocks. The code review's other items repeat what earlier runs reported or dropped (<code>getGroup</code> / <code>self.job</code>, the move-down bound, compound ops in the Workplan, the mock check in <code>getOperations</code>, Toggle enabled for any selection).</p>
+<p>One more was not counted. <code>Path/Post/Command.py:398</code> filters the selection against <code>getOperations(job)</code>. A base op selected under its dressup is dropped, so Post Process Selected posts the whole Job with no prompt. Main posts that base op alone, without its dressup, which isn't right either, and the earlier runs already covered this command.</p>
+<h2>Not in the PR description (new in this push)</h2>
+<ul>
+<li>Deleting a Z Correct dressup now puts its base op back where the dressup was in the list. Main appended it at the end of Operations. (tested)</li>
+</ul>
+<h2>Other checks</h2>
+<ul>
+<li>Job delete with groups and no Drag Knife (group tray, Std_Delete on the Job): only the Body is left, as before.</li>
+<li>Toolpaths: this push touches only delete handling, so I didn't rerun <code>cam-ab</code>. The last run's main vs PR on class tray A was IDENTICAL.</li>
+<li>Unit tests: full CAM suite, 2407 tests, OK (11 skipped, 4 expected failures). This push adds no tests. None of the tests deletes a dressup through its view provider.</li>
+<li>The Workplan Delete in the Job editor wasn't re-tested. It calls <code>onDelete</code> with an empty tuple, which gives the same <code>addOperation(base, before=dressup)</code> call as the last run, where that path passed.</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#34553: fixed. The grouped tray recomputes with no invalid objects, the cycle time is 00:03:50, and <code>getOperations</code> returns all three grouped ops. The earlier runs showed the failure on main.</li>
+</ul>
+<h2>Test files</h2>
+<ul>
+<li><code>dragknife-tray.FCStd</code>: class tray A with a Drag Knife dressup on Adaptive. Delete the dressup or the Job to see defect 1.</li>
+<li><code>group-test-tray.FCStd</code>: the class tray with Roughing and Finishing groups, used for the group delete and #34553 checks.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-3" data-job="32224-7708792051" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 3</span><span class="meta">2026-12-14 13:20 · PR head 096a44b351f · main 13b48e02f79 · requested by @tarman3</span></summary>
 <div class="body">
 <section class="notes"><h2>Requested by @tarman3</h2><p>check again</p></section>
