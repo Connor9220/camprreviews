@@ -1,29 +1,8 @@
-<section class="review" id="review-4" data-job="32224-7729504697" data-state="draft">
+<section class="review" id="review-4" data-job="32224-7729504697" data-state="final">
 <details class="run"<!--open-->>
 <summary><span class="rn">Review 4</span><span class="meta">2026-12-15 04:24 · PR head 2f7417ed1ac · main 3a623062606 · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Fixed: deleting a group from the model tree (answer Yes) now puts the base ops back into Operations, nested groups included.</li>
-<li>New: a Drag Knife dressup can't be deleted any more, and deleting a Job that holds one stops halfway.</li>
-<li>#34553 still fixed.</li>
-</ul>
-<p><strong>Drag Knife dressup can't be deleted</strong>
-The new onDelete in Dragknife.py reads <code>self.obj</code>, but this view provider only sets <code>self.Object</code>. Delete raises AttributeError and the dressup stays. A Job delete stops at it, leaving the Job, the Drag Knife and its base op behind. This happens with or without groups; main deletes both. The other eleven dressups delete fine.</p>
-<ol>
-<li>Select an op, CAM &gt; Path Dressup &gt; Drag Knife, OK.</li>
-<li>Delete the Drag Knife in the tree: AttributeError, dressup stays.</li>
-<li>Delete the Job: it stops halfway.</li>
-</ol>
-<p>Not in the PR description</p>
-<ul>
-<li>Deleting a Z Correct dressup now puts its base op back where the dressup was; main appended it at the end. (tested)</li>
-</ul>
-<p>Issues</p>
-<ul>
-<li>#34553: fixed</li>
-</ul>
-</div></section>
+
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-4" src="4/demo.mp4" controls preload="metadata" playsinline poster="4/poster.jpg"></video><figcaption>PR: add a Drag Knife dressup to Adaptive on the class tray (no groups), then delete it. The Report view shows AttributeError: no attribute &#x27;obj&#x27;, and the dressup stays in the Job.</figcaption></figure>
 <div class="shots"><figure class="shot"><a href="4/dragknife_delete_error.png"><img src="4/dragknife_delete_error.png" alt="PR: after Delete, DragknifeDressup is still in Operations and the Report view shows the AttributeError from Dragknife.py line 584."></a><figcaption>PR: after Delete, DragknifeDressup is still in Operations and the Report view shows the AttributeError from Dragknife.py line 584.</figcaption></figure><figure class="shot"><a href="4/job_delete_stops_halfway.png"><img src="4/job_delete_stops_halfway.png" alt="PR: deleting the whole Job with a Drag Knife dressup in it stops halfway. The Lead In/Outs are gone, but the Job, Operations and the Drag Knife (with Adaptive) are left."></a><figcaption>PR: deleting the whole Job with a Drag Knife dressup in it stops halfway. The Lead In/Outs are gone, but the Job, Operations and the Drag Knife (with Adaptive) are left.</figcaption></figure><figure class="shot"><a href="4/tree_group_delete_fixed.png"><img src="4/tree_group_delete_fixed.png" alt="PR, fixed: tree Delete of the Finishing group (answer Yes) puts both base Profiles back into Operations, not at the document root."></a><figcaption>PR, fixed: tree Delete of the Finishing group (answer Yes) puts both base Profiles back into Operations, not at the document root.</figcaption></figure></div>
