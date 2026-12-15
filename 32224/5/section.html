@@ -1,19 +1,8 @@
-<section class="review" id="review-5" data-job="32224-7736583697" data-state="draft">
+<section class="review" id="review-5" data-job="32224-7736583697" data-state="final">
 <details class="run"<!--open-->>
 <summary><span class="rn">Review 5</span><span class="meta">2026-12-15 08:39 · PR head 5a17eed797f · main 5aedc626304 · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Fixed: a Drag Knife dressup deletes cleanly again, inside a group or not, and its op goes back where the dressup was. Deleting a Job that holds one removes everything.</li>
-<li>No new problems: the one-line change breaks nothing I retested, and the full CAM test suite passes (2407 tests).</li>
-<li>Issue #34553 is still fixed.</li>
-</ul>
-<p>I retested the Drag Knife fix four ways: delete from the tree, delete from the Job editor's Workplan, delete its parent group, and delete the Job. All behave like the other dressups.</p>
-<p><strong>Issues</strong></p>
-<ul>
-<li>#34553: fixed.</li>
-</ul>
-</div></section>
+
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-5" src="5/demo.mp4" controls preload="metadata" playsinline poster="5/poster.jpg"></video><figcaption>PR head 5a17eed: delete a Drag Knife dressup inside the Roughing group (Adaptive goes back into Roughing, no error), then delete the whole Job (everything CAM is removed).</figcaption></figure>
 <div class="shots"><figure class="shot"><a href="5/pr_after_delete.png"><img src="5/pr_after_delete.png" alt="After deleting the Drag Knife from the tree: Adaptive is back in Roughing and its path is shown. No error in the Report view."></a><figcaption>After deleting the Drag Knife from the tree: Adaptive is back in Roughing and its path is shown. No error in the Report view.</figcaption></figure><figure class="shot"><a href="5/pr_before_delete.png"><img src="5/pr_before_delete.png" alt="Before: Drag Knife dressup (orange path) on Adaptive inside the Roughing group, Lead In/Outs (blue) in Finishing."></a><figcaption>Before: Drag Knife dressup (orange path) on Adaptive inside the Roughing group, Lead In/Outs (blue) in Finishing.</figcaption></figure><figure class="shot"><a href="5/pr_dragknife_setup.png"><img src="5/pr_dragknife_setup.png" alt="Test setup in 3D: class tray with the Drag Knife on Adaptive (orange) and the two finishing Profiles (blue); the model is 80% transparent and the stock is hidden."></a><figcaption>Test setup in 3D: class tray with the Drag Knife on Adaptive (orange) and the two finishing Profiles (blue); the model is 80% transparent and the stock is hidden.</figcaption></figure></div>
