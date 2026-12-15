@@ -1,6 +1,16 @@
 [
  {
   "pr": 32224,
+  "run": 5,
+  "job": "32224-7736583697",
+  "title": "CAM: Job.Operations sub groups",
+  "date": "2026-12-15 08:39",
+  "requester": "tarman3",
+  "poster": true,
+  "head": "5a17eed797f"
+ },
+ {
+  "pr": 32224,
   "run": 4,
   "job": "32224-7729504697",
   "title": "CAM: Job.Operations sub groups",

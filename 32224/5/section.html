@@ -1,0 +1,88 @@
+<section class="review" id="review-5" data-job="32224-7736583697" data-state="draft">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 5</span><span class="meta">2026-12-15 08:39 · PR head 5a17eed797f · main 5aedc626304 · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Fixed: a Drag Knife dressup deletes cleanly again, inside a group or not, and its op goes back where the dressup was. Deleting a Job that holds one removes everything.</li>
+<li>No new problems: the one-line change breaks nothing I retested, and the full CAM test suite passes (2407 tests).</li>
+<li>Issue #34553 is still fixed.</li>
+</ul>
+<p>I retested the Drag Knife fix four ways: delete from the tree, delete from the Job editor's Workplan, delete its parent group, and delete the Job. All behave like the other dressups.</p>
+<p><strong>Issues</strong></p>
+<ul>
+<li>#34553: fixed.</li>
+</ul>
+</div></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2407 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-5" src="5/demo.mp4" controls preload="metadata" playsinline poster="5/poster.jpg"></video><figcaption>PR head 5a17eed: delete a Drag Knife dressup inside the Roughing group (Adaptive goes back into Roughing, no error), then delete the whole Job (everything CAM is removed).</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="5/pr_after_delete.png"><img src="5/pr_after_delete.png" alt="After deleting the Drag Knife from the tree: Adaptive is back in Roughing and its path is shown. No error in the Report view."></a><figcaption>After deleting the Drag Knife from the tree: Adaptive is back in Roughing and its path is shown. No error in the Report view.</figcaption></figure><figure class="shot"><a href="5/pr_before_delete.png"><img src="5/pr_before_delete.png" alt="Before: Drag Knife dressup (orange path) on Adaptive inside the Roughing group, Lead In/Outs (blue) in Finishing."></a><figcaption>Before: Drag Knife dressup (orange path) on Adaptive inside the Roughing group, Lead In/Outs (blue) in Finishing.</figcaption></figure><figure class="shot"><a href="5/pr_dragknife_setup.png"><img src="5/pr_dragknife_setup.png" alt="Test setup in 3D: class tray with the Drag Knife on Adaptive (orange) and the two finishing Profiles (blue); the model is 80% transparent and the stock is hidden."></a><figcaption>Test setup in 3D: class tray with the Drag Knife on Adaptive (orange) and the two finishing Profiles (blue); the model is 80% transparent and the stock is hidden.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="5/dragknife-group-tray.FCStd">dragknife-group-tray.FCStd</a></li><li><a href="5/dragknife-tray.FCStd">dragknife-tray.FCStd</a></li><li><a href="5/group-test-tray.FCStd">group-test-tray.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li><strong>Fixed: a Drag Knife dressup can be deleted again.</strong> Its base op goes back where the dressup was, inside a group or not. Deleting a Job that holds a Drag Knife removes everything, as on main.</li>
+<li><strong>No new problems.</strong> The new commit changes one line. All other delete paths I retested still work, and the full CAM test suite passes.</li>
+<li><strong>Issue #34553 is still fixed</strong> (unchanged code; checked in the earlier runs).</li>
+</ul>
+<h2>Setup</h2>
+<ul>
+<li>Re-review. The PR head is now 5a17eed. The only new commit, &quot;fix review 4&quot;, changes one line in <code>Path/Dressup/Gui/Dragknife.py</code> <code>onDelete</code>: <code>findParentJob(self.obj)</code> becomes <code>findParentJob(vobj.Object.Base)</code>. The view provider has no <code>self.obj</code>, so that was the AttributeError the last run reported.</li>
+<li>The review3 tree is main (5aedc626) plus the PR's five commits, built. I checked that the running FreeCAD had loaded the new <code>onDelete</code>.</li>
+<li>Models: <code>dragknife-tray.FCStd</code> from the last run (class tray A with a Drag Knife on Adaptive), and <code>dragknife-group-tray.FCStd</code>, new in this run: the grouped tray with a Drag Knife on Adaptive inside &quot;Roughing&quot;.</li>
+</ul>
+<h2>Earlier blocking defect</h2>
+<table>
+<thead>
+<tr>
+<th>Earlier defect</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deleting a Drag Knife dressup raises AttributeError and the dressup stays; deleting the Job stops halfway</td>
+<td><strong>Fixed.</strong> See below.</td>
+</tr>
+</tbody>
+</table>
+<p>What I measured on the PR:</p>
+<ul>
+<li><code>dragknife-tray.FCStd</code>, Drag Knife selected, Delete in the tree: the dressup is removed. Adaptive is back at index 0 of Operations, where the dressup was, and is visible. No error.</li>
+<li>Same file, Delete on the Job: every CAM object is removed (Job, Operations, ops, dressups, tools, stock, model clone). Only the Body is left (13 objects).</li>
+<li><code>dragknife-group-tray.FCStd</code>, Delete on the Drag Knife inside Roughing: Adaptive goes back into Roughing, and the document root holds only the Job (<code>pr_before_delete.png</code>, <code>pr_after_delete.png</code>, video).</li>
+<li>Delete on the Roughing group, answering &quot;Yes&quot; to deleting its contents: the Drag Knife and Roughing are deleted, and Adaptive ends up at the end of Operations. That matches what the last run measured for Lead In/Out on a group delete.</li>
+<li>Job editor &gt; Workplan &gt; select DragknifeDressup &gt; Delete (calls <code>onDelete</code> with an empty tuple): the row becomes Adaptive under Roughing, with no error. Closed the editor with OK.</li>
+<li>The Report view showed no errors or tracebacks during any of these.</li>
+</ul>
+<h2>Defects</h2>
+<p>None.</p>
+<h2>From the code (not reproduced)</h2>
+<p>The code review (medium) mostly repeated items that earlier runs already reported or dropped (<code>getGroup</code> / <code>self.job</code> in <code>addOperation</code>, the move-down bound, the mock check in <code>getOperations</code>, the lost docstring, Post Process Selected filtering, onDelete returning False). Checked and dropped:</p>
+<ul>
+<li><code>Path/Main/Gui/Job.py:1395</code>, &quot;deleting a group plus one of its ops from the Job editor raises&quot;. The <code>operationsList</code> tree widget is single-selection (no <code>selectionMode</code> set), so it can't be reached from the GUI.</li>
+<li><code>Path/Dressup/Gui/LeadInOut.py:268</code>, &quot;a recursive group delete leaves base ops at the end of Operations&quot;. That is the intended result. The base op is kept on purpose (the last run checked it), and it lands inside the Job.</li>
+<li><code>Path/Post/Command.py:384</code>, &quot;Post Process Selected with the Job selected does nothing&quot;. An earlier run measured that it posts the whole Job.</li>
+<li><code>Path/Main/Gui/Job.py:518</code> (a non-<code>DocumentObjectGroup</code> with <code>Group</code> inside Operations) and <code>Path/Main/Job.py:704</code> (non-op objects dragged into Operations are orphaned on Job delete). Not a normal CAM workflow, and not blocking.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<p>Nothing new in this push. The one-line change only fixes the earlier defect.</p>
+<h2>Other checks</h2>
+<ul>
+<li>Unit tests: full CAM suite, 2407 tests, OK (11 skipped, 4 expected failures). This push adds no tests.</li>
+<li>Toolpaths: this push touches only dressup delete handling, so I didn't rerun <code>cam-ab</code>. Earlier runs found main and the PR IDENTICAL on class tray A.</li>
+<li>A window grab taken right after a delete can show the base op at the document root for a moment. The tree refreshes on a timer; a moment later it shows the right parent, and the data is correct the whole time. Not a defect.</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#34553: fixed (the code for it hasn't changed since the last run, which checked the grouped tray: no invalid objects, cycle time 00:03:50).</li>
+</ul>
+<h2>Test files</h2>
+<ul>
+<li><code>dragknife-group-tray.FCStd</code>: the grouped class tray with a Drag Knife on Adaptive in Roughing. Delete the dressup, the Roughing group or the Job.</li>
+<li><code>dragknife-tray.FCStd</code>: class tray A with a Drag Knife on Adaptive (no groups), from the last run.</li>
+<li><code>group-test-tray.FCStd</code>: the class tray with Roughing and Finishing groups, from earlier runs.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
