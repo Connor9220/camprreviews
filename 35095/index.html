@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="35095-7762539973">
+<meta name="campr-job" content="35095-7764944771">
 <title>PR #35095 campr</title>
 <meta property="og:title" content="PR #35095: CAM: Dressups refactoring 1 - viewprovider">
-<meta property="og:image" content="2/poster.jpg">
+<meta property="og:image" content="3/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,113 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>2 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>3 reviews</span></div>
 <h1>CAM: Dressups refactoring 1 - viewprovider</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-2" data-job="35095-7762539973" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-3" data-job="35095-7764944771" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 3</span><span class="meta">2026-12-16 04:16 · PR head 3f1e1342313 · main a0659e0f9d7 · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Fixed: the Dogbone panel that opens on create now lists all bones with their markers (4, 20 and 46 bones on three pockets), and turning a bone off there is saved on OK.</li>
+<li>The Job panel delete fix from the first review is still in place.</li>
+<li>No new problems found. CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<p>From the code (not reproduced):</p>
+<ul>
+<li><code>Base.py</code> <code>unsetEdit</code> calls <code>abort()</code> on a Lead In/Out or AxisMap panel kept after Cancel or OK. In testing, the next op panel still opened normally, and OK and Cancel left no transaction open and logged no errors.</li>
+</ul>
+</div></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-3" src="3/demo.mp4" controls preload="metadata" playsinline poster="3/poster.jpg"></video><figcaption>PR head 3f1e134: CAM &gt; Path Dressup &gt; Dogbone on a pocket opens the panel with all 20 bones listed and their markers shown; picking a bone highlights its marker; OK keeps the dressup.</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="3/pr_dogbone_panel_on_create.png"><img src="3/pr_dogbone_panel_on_create.png" alt="The Dogbone panel right after the create command: 20 bones in the list and green markers at every corner (the earlier head showed an empty list here)."></a><figcaption>The Dogbone panel right after the create command: 20 bones in the list and green markers at every corner (the earlier head showed an empty list here).</figcaption></figure><figure class="shot"><a href="3/pr_dogbone_toolpath.png"><img src="3/pr_dogbone_toolpath.png" alt="The resulting Dogbone dressup on P_Offset_default (model as wireframe, base op hidden): bones at the pocket corners and around the island."></a><figcaption>The resulting Dogbone dressup on P_Offset_default (model as wireframe, base op hidden): bones at the pocket corners and around the island.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="3/dogbone-create.FCStd">dogbone-create.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> the Dogbone panel that opens when you create the dressup now lists every bone, with its markers, so bones can be turned off right away. Checked on three pockets (4, 20 and 46 bones).</li>
+<li>The fix from the first review (deleting a dressup from the Job panel) is unchanged and still in place.</li>
+<li>No new problems found. CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head 5aad0bee342. The new commit is &quot;fix review 2&quot; (3f1e134, applied here as 04b3708258c). It changes only <code>Path/Dressup/Gui/DogboneII.py</code> <code>Create()</code>:</p>
+<ul>
+<li>adds <code>FreeCAD.ActiveDocument.recompute()</code> before <code>setEdit()</code>, so the dressup is computed before the panel builds its bone list. This is the fix suggested last time, with a document recompute instead of <code>obj.recompute()</code>.</li>
+<li>drops the <code>if FreeCAD.GuiUp:</code> guard around the view provider and <code>setEdit()</code> lines. This is a GUI-only module (loaded from <code>GuiInit.py</code>, and its only caller is the GUI command), so nothing headless reaches it.</li>
+</ul>
+<p>The installed <code>DogboneII.py</code> in the build matches the source. The test FreeCAD was started fresh after the apply.</p>
+<h2>Earlier blocking finding: Dogbone panel on create shows no bones. Fixed</h2>
+<p>Tested on <code>dogbone-create.FCStd</code> (the <code>all-dressups.FCStd</code> file from the earlier runs). For each op: select it, run CAM &gt; Path Dressup &gt; Dogbone, and read the panel before touching anything:</p>
+<table>
+<thead>
+<tr>
+<th>Op</th>
+<th>Bone rows in the panel</th>
+<th>Markers</th>
+<th>Bones in the dressup</th>
+<th>Earlier head</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P_NoClear_Fin1</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+<td>0 rows</td>
+</tr>
+<tr>
+<td>P_Offset_default</td>
+<td>20</td>
+<td>20</td>
+<td>20</td>
+<td>0 rows</td>
+</tr>
+<tr>
+<td>P_ZigZag_Fin1</td>
+<td>46</td>
+<td>46</td>
+<td>46</td>
+<td>not measured</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Unchecking a bone on P_NoClear_Fin1 and pressing OK saved <code>BoneBlacklist = [0, 5]</code>.</li>
+<li>After OK the panel is closed and nothing is left in edit mode. The undo stack keeps a separate &quot;Create Dogbone Dress-up&quot; entry, then &quot;Edit Dogbone Dress-up&quot;.</li>
+<li>Cancel followed by Undo removes the dressup and makes the base op visible again.</li>
+<li>No errors or tracebacks in the Report view.</li>
+<li>The video shows the same thing through the real menu with the mouse.</li>
+</ul>
+<h2>Earlier blocking finding from the first run: Job panel Delete</h2>
+<p>That fix (<code>Base.py</code>, <code>args and &quot;group_recursive_deletion&quot; in args</code>) is unchanged since the last run, which tested it on all 12 dressup types. It is not retested here.</p>
+<h2>Code review (medium) of the full PR</h2>
+<p>Most candidates repeat what the earlier runs already covered (Transform / edit mode 1, <code>attach()</code> stopping at the first group, the unused <code>mode</code> argument, the Tags debug code, Mirror's <code>closeDialog</code> with no panel). They are not repeated here. New candidates, checked in FreeCAD:</p>
+<ul>
+<li><strong>Lead In/Out and AxisMap keep their panel in <code>self.panel</code> after Cancel</strong>, so a later <code>unsetEdit</code> could call <code>abort()</code> on a closed panel and close the next task dialog. Not reproduced: after Cancel in the Lead In/Out panel, double-clicking another op (<code>setEdit</code> on R_default) opened its panel normally. Its Cancel button closed it cleanly, and there were no errors.</li>
+<li><strong>OK in the AxisMap / Lead In/Out panel aborts re-entrantly</strong> (dialog closed twice). Not reproduced: OK on both closes the panel, adds exactly one undo entry, leaves no open transaction or edit mode, and logs no errors.</li>
+<li><strong>The Dogbone <code>Create()</code> no longer has the GuiUp guard</strong> and always opens the panel. Dropped: the module is GUI-only, and opening the panel on create was already listed under scope in the first run.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>Path/Dressup/Gui/Base.py:253-254</code> (<code>unsetEdit</code> calling <code>panel.abort()</code> on a panel kept after Cancel or OK in Lead In/Out and AxisMap): in testing, the next panel opens normally, and OK and Cancel leave no transaction open and log no errors.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<p>No new scope changes since the earlier runs. The new commit only fixes the Dogbone create panel.</p>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). The PR adds no tests.</p>
+<h2>Files</h2>
+<ul>
+<li><code>dogbone-create.FCStd</code>: the same all-dressups file the earlier runs used. Select <code>P_Offset_default</code> or <code>P_NoClear_Fin1</code>, then CAM &gt; Path Dressup &gt; Dogbone.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-2" data-job="35095-7762539973" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 2</span><span class="meta">2026-12-16 02:29 · PR head 5aad0bee342 · main a0659e0f9d7 · requested by @tarman3</span></summary>
 <div class="body">
 
