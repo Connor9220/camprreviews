@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="35095-7760790969">
+<meta name="campr-job" content="35095-7762539973">
 <title>PR #35095 campr</title>
 <meta property="og:title" content="PR #35095: CAM: Dressups refactoring 1 - viewprovider">
-<meta property="og:image" content="1/poster.jpg">
+<meta property="og:image" content="2/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,121 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>1 review</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>2 reviews</span></div>
 <h1>CAM: Dressups refactoring 1 - viewprovider</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-1" data-job="35095-7760790969" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-2" data-job="35095-7762539973" data-state="final">
 <details class="run" open>
+<summary><span class="rn">Review 2</span><span class="meta">2026-12-16 02:29 · PR head 5aad0bee342 · main a0659e0f9d7 · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-2" src="2/demo.mp4" controls preload="metadata" playsinline poster="2/poster.jpg"></video><figcaption>PR: CAM &gt; Path Dressup &gt; Dogbone on a pocket finishing op opens the new panel with an empty bone list; editing the same dressup afterwards lists its 4 bones.</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="2/pr_dogbone_create_empty.png"><img src="2/pr_dogbone_create_empty.png" alt="PR: the Dogbone panel right after creating the dressup. The bone list is empty, though the dressup has 4 bones."></a><figcaption>PR: the Dogbone panel right after creating the dressup. The bone list is empty, though the dressup has 4 bones.</figcaption></figure><figure class="shot"><a href="2/pr_dogbone_edit_later.png"><img src="2/pr_dogbone_edit_later.png" alt="PR: the same kind of dressup opened again by double-click. All 4 bones are listed."></a><figcaption>PR: the same kind of dressup opened again by double-click. All 4 bones are listed.</figcaption></figure><figure class="shot"><a href="2/pr_dogbone_edit_later_full.png"><img src="2/pr_dogbone_edit_later_full.png" alt="PR: a second dressup on the same op, reopened for editing, also lists the 4 bones (wider view of the pocket)."></a><figcaption>PR: a second dressup on the same op, reopened for editing, also lists the 4 bones (wider view of the pocket).</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="2/all-dressups.FCStd">all-dressups.FCStd</a></li><li><a href="2/job-panel-delete-repro.FCStd">job-panel-delete-repro.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> deleting a dressup from the Job panel works again. All 12 dressup types delete with no error, and the base op goes back into the Job.</li>
+<li><strong>New, blocks the PR:</strong> the Dogbone panel that this PR now opens on create shows an empty bone list, so the user can't pick bones there. The panel is built before the dressup is computed. Editing the dressup later lists the bones correctly. One-line fix, tested below.</li>
+<li>CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The earlier run reviewed head f0c04904994. The only new commit is &quot;fix review 1&quot; (5aad0bee342). It applies the one-line fix suggested last time in <code>Path/Dressup/Gui/Base.py:77</code> (<code>before = None if args and &quot;group_recursive_deletion&quot; in args else vobj.Object</code>). Apart from that line, the CAM code is the same as f0c04904994. The build in the review tree has the new line.</p>
+<h2>Earlier blocking finding: Job panel Delete raises TypeError. Fixed</h2>
+<p>Tested on <code>all-dressups.FCStd</code> (one dressup of every type, from the earlier run). I opened the Job task panel, selected each dressup in the Workplan list and pressed the panel's Delete button:</p>
+<table>
+<thead>
+<tr>
+<th>Dressup</th>
+<th>Deleted</th>
+<th>Base op back in the Job</th>
+<th>Base op visible</th>
+<th>Error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Array, Boundary, AxisMap, Mirror, Boundary2, Dogbone, Dragknife, Lead In/Out, Plunge Milling, Ramp Entry, Tag, ZCorrect</td>
+<td>yes (12/12)</td>
+<td>yes (12/12)</td>
+<td>yes (12/12)</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p>The Report view showed no errors or tracebacks.</p>
+<p>Regression check of the other delete path: a tree Delete (Std_Delete) of a Lead In/Out dressup still removes it and puts R_RampHelix back into the Job. Undo restores the dressup with its Base and both expressions (RadiusIn, RadiusOut), as in the earlier run.</p>
+<h2>New finding</h2>
+<h3>Dogbone panel on create shows no bones (blocks the PR)</h3>
+<p>On main, the Dogbone command creates the dressup with no panel. This PR's <code>DogboneII.Create()</code> (<code>Path/Dressup/Gui/DogboneII.py:286</code>) now calls <code>setEdit()</code> right away. The panel's <code>setupUi()</code> fills the bone list from <code>boneStates()</code>, but the dressup has not been computed yet: <code>CommandDressupDogboneII.Activated</code> only recomputes after <code>Create()</code> returns. So the panel opens with an empty bone list and no corner markers. The list is never refilled unless the user changes Style, Side, Incision or Length, so it is not possible to turn individual bones off in that panel.</p>
+<p>Measured on <code>all-dressups.FCStd</code>, op <code>P_NoClear_Fin1</code> (pocket finishing pass with 4 inside corners):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Rows in the bone list</th>
+<th>Markers</th>
+<th><code>boneStates()</code> after the command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PR, panel opened by the command</td>
+<td>0</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>PR, same dressup opened again by double-click</td>
+<td>4</td>
+<td>4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>I reproduced it twice through the menu (CAM &gt; Path Dressup &gt; Dogbone) and once with <code>runCommand</code>. On <code>P_Offset_default</code> the dressup has 20 bones, and the create panel showed 0.</p>
+<p>Steps:</p>
+<ol>
+<li>Open <code>all-dressups.FCStd</code>, select <code>P_NoClear_Fin1</code> (Job &gt; Operations).</li>
+<li>CAM &gt; Path Dressup &gt; Dogbone.</li>
+<li>The panel's bone list is empty. Press OK, then double-click the new dressup: 4 bones are listed.</li>
+</ol>
+<p>Fix, tested in the running FreeCAD by patching <code>Create()</code>: compute the dressup before opening the panel.</p>
+<pre><code class="language-python">    if FreeCAD.GuiUp:
+        ViewProviderDressup(obj.ViewObject)
+        obj.Base.ViewObject.Visibility = False
+        obj.recompute()
+        obj.ViewObject.Document.setEdit(obj.ViewObject, 0)
+</code></pre>
+<p>With that change, the command on <code>P_Offset_default</code> opened the panel with all 20 bones and 20 markers. I unchecked one bone and pressed OK, and <code>BoneBlacklist</code> was saved as <code>[0, 37]</code>. The undo stack keeps a separate &quot;Create Dogbone Dress-up&quot; entry.</p>
+<h2>Code review (medium) of the full PR</h2>
+<p>New candidates, checked in FreeCAD:</p>
+<ul>
+<li>Dogbone panel empty on create: reproduced (above).</li>
+<li>Double-clicking a dressup with no panel (Mirror) while an op panel is open closes the op panel and leaves Mirror in edit mode with no panel. <strong>Also on main:</strong> with main's Mirror <code>setEdit</code> patched in, the same double-click does the same, because FreeCAD ends the earlier edit itself. Dropped.</li>
+</ul>
+<p>Candidates the earlier run already covered (Transform / edit mode 1, <code>attach()</code> stopping at the first group, the unused <code>mode</code> argument, the Tags debug code) are not repeated here.</p>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>LeadInOut.py:773</code> (also <code>AxisMap.py:230</code>, <code>ZCorrect.py:364</code>): the subclass calls <code>super().setEdit(vobj)</code> without <code>mode</code>, so a <code>setEdit(vobj, 2)</code> runs the base class's mode-0 branch, which could show a panel left over from an earlier Cancel. In testing, Cancel in the Lead In/Out panel followed by <code>setEdit(vobj, 2)</code> showed no panel, and nothing in CAM calls <code>Create(..., mode=2)</code>.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<p>No new scope changes since the earlier run. The new commit changes only the line above.</p>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). The PR adds no tests.</p>
+<h2>Files</h2>
+<ul>
+<li><code>all-dressups.FCStd</code>: one dressup of every type, used for the Job panel delete check and the Dogbone repro (<code>P_NoClear_Fin1</code>).</li>
+<li><code>job-panel-delete-repro.FCStd</code>: the class tray file from the earlier run's Job panel delete repro.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-1" data-job="35095-7760790969" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 1</span><span class="meta">2026-12-16 01:08 · PR head f0c04904994 · main a0659e0f9d7 · requested by @tarman3</span></summary>
 <div class="body">
 
