@@ -1,0 +1,117 @@
+<section class="review" id="review-1" data-job="35095-7760790969" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-16 01:08 · PR head f0c04904994 · main a0659e0f9d7 · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>PR: Job panel &gt; Workplan &gt; select a Lead In/Out dressup &gt; Delete. The Report view shows a TypeError from the new dressup base class, and the dressup stays in the list.</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="1/main_job_delete_ok.png"><img src="1/main_job_delete_ok.png" alt="Main&#x27;s dressup delete code, same steps: the dressup is gone and Profile is back in the Workplan list in its place."></a><figcaption>Main&#x27;s dressup delete code, same steps: the dressup is gone and Profile is back in the Workplan list in its place.</figcaption></figure><figure class="shot"><a href="1/pr_job_delete_error.png"><img src="1/pr_job_delete_error.png" alt="PR: after Delete, TypeError at Dressup/Gui/Base.py line 77; DressupLeadInOut is still listed and its Profile is not back in the Job."></a><figcaption>PR: after Delete, TypeError at Dressup/Gui/Base.py line 77; DressupLeadInOut is still listed and its Profile is not back in the Job.</figcaption></figure><figure class="shot"><a href="1/setup_job_panel.png"><img src="1/setup_job_panel.png" alt="Setup: CAM 101 class tray, Job panel Workplan tab with two Lead In/Out dressups, row 1 selected before pressing Delete."></a><figcaption>Setup: CAM 101 class tray, Job panel Workplan tab with two Lead In/Out dressups, row 1 selected before pressing Delete.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/all-dressups.FCStd">all-dressups.FCStd</a></li><li><a href="1/job-panel-delete-repro.FCStd">job-panel-delete-repro.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Deleting a dressup from the Job panel is broken.</strong> In the Job task panel (Workplan tab), Delete on a dressup now throws a TypeError. The dressup is not deleted and its base operation does not go back into the Job. This affects 11 of the 12 dressup types (all except the old Boundary dressup). Main deletes them fine. One-line fix, tested below.</li>
+<li>Everything else checked works as on main: creating all 12 dressup types, opening their panels with OK/Cancel/Apply, tree Delete and Undo, deleting the whole Job, reopening saved files, and the Dragknife toolpath. The CAM unit tests pass.</li>
+</ul>
+<h2>What was tested</h2>
+<p>Build: the PR applied on main a0659e0f9d7 in the review tree, test FreeCAD 27.1 on its own display. The PR changes Python only (plus one CMakeLists line that installs the new <code>Base.py</code>). For main comparisons I patched main's own view-provider code into the running FreeCAD for the method under test.</p>
+<p>Models: <code>class-tray-A-no-workplane.FCStd</code> (two Lead In/Out dressups on Profiles) and <code>pocket-island-variants.FCStd</code> (26 Pocket/Profile/Face ops). From the latter I built <code>all-dressups.FCStd</code>, one dressup of every type made through its toolbar command (Array, AxisMap, Boundary, Boundary2, Dogbone, Dragknife, Lead In/Out, Mirror, Plunge Milling, Ramp Entry, Tag, ZCorrect).</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create each of the 12 dressups via its command, press OK in the panel</td>
+<td>all fine, no Report-view errors</td>
+</tr>
+<tr>
+<td>Save, reopen, open each dressup's panel, OK</td>
+<td>all fine; view providers restore with the same class names; base ops stay out of the Job list</td>
+</tr>
+<tr>
+<td>Lead In/Out panel: change, OK / change, Apply, Cancel</td>
+<td>OK keeps the change; Cancel reverts the applied change (same as main)</td>
+</tr>
+<tr>
+<td>Tree Delete of a dressup</td>
+<td>dressup removed, Profile back in the Job, visible</td>
+</tr>
+<tr>
+<td>Tree Delete then Undo</td>
+<td>dressup comes back with its Base and both expressions (RadiusIn/RadiusOut)</td>
+</tr>
+<tr>
+<td>Delete the whole Job</td>
+<td>everything removed, no errors</td>
+</tr>
+<tr>
+<td><strong>Job panel &gt; Workplan &gt; Delete on a dressup</strong></td>
+<td><strong>TypeError for 11 of 12 types (finding 1)</strong></td>
+</tr>
+<tr>
+<td>Dragknife toolpath, PR vs main's code, on 3 ops (R_default, P_Offset_default, R_RampHelix)</td>
+<td>identical: 52/251/52 commands, same G-code</td>
+</tr>
+<tr>
+<td>Two dressup commands in a row with the first panel still open (Dragknife, Lead In/Out)</td>
+<td>works; Cancel in the second panel still reverts</td>
+</tr>
+<tr>
+<td>CAM unit tests (TestCAMApp)</td>
+<td>2405 run, OK (11 skipped, 4 expected failures). The PR adds no tests.</td>
+</tr>
+</tbody>
+</table>
+<h2>Findings</h2>
+<h3>1. Deleting a dressup from the Job panel raises TypeError (blocks the PR)</h3>
+<p>The Job panel's Delete button calls <code>obj.ViewObject.Proxy.onDelete(obj.ViewObject, None)</code> (<code>Path/Main/Gui/Job.py:1360</code>). The new shared <code>ViewProvider.onDelete</code> in <code>Path/Dressup/Gui/Base.py:77</code> runs <code>&quot;group_recursive_deletion&quot; in args</code>, and <code>args</code> is <code>None</code> here, so it raises <code>TypeError: argument of type 'NoneType' is not iterable</code>. That happens after the base op's Visibility is set to True but before <code>addOperation</code> and <code>removeObject</code>. The dressup stays in the Job, and its base op is now visible but still hidden inside the dressup. The old per-dressup <code>onDelete</code> methods ignored the second argument, so main works.</p>
+<p>Steps:</p>
+<ol>
+<li>Open <code>job-panel-delete-repro.FCStd</code> (the CAM 101 class tray).</li>
+<li>Double-click Job, open the Workplan tab, select row 1 (DressupLeadInOut).</li>
+<li>Press Delete. The Report view shows the TypeError and the row is still there.</li>
+</ol>
+<p>On main (its own Lead In/Out <code>onDelete</code> patched in) the same steps remove the dressup and put Profile back at row 1. Per type on the PR: Array, AxisMap, Boundary2, Dogbone, Dragknife, Lead In/Out, Mirror, Plunge Milling, Ramp Entry, Tag and ZCorrect all fail. Boundary works because it keeps its own <code>onDelete</code>.</p>
+<p>Fix, tested on all 12 types in <code>all-dressups.FCStd</code> (each one deleted, base op back in the Job, no errors). Tree Delete and Job delete still behave the same:</p>
+<pre><code class="language-python">before = None if args and &quot;group_recursive_deletion&quot; in args else vobj.Object
+</code></pre>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>Base.py:49</code> <code>attach()</code> now stops after removing the base op from the first group that holds it; the old code cleaned every group. That only matters if a base op sits in two groups at once, which I couldn't produce through the GUI.</li>
+</ul>
+<p>Code-review candidates that turned out wrong or were also on main, dropped:</p>
+<ul>
+<li>Transform (edit mode 1) no longer runs <code>Std_TransformManip</code> on most dressups. On main the same call shows no dragger either, so nothing is lost.</li>
+<li>The Dogbone panel opening on create leaves a dangling transaction. Tested: the create step gets its own Undo entry, and Cancel keeps the dressup, like Tags and Boundary.</li>
+<li>Panel-less dressups (Mirror, Array, ...) enter edit mode with no panel on double-click. Main's <code>setEdit</code> also returned True with no panel.</li>
+<li>ZCorrect's <code>shapes.itervalues()</code> is Python 2 code that this PR didn't change (also on main).</li>
+</ul>
+<p>Also on main, not this PR: Cancel in the Lead In/Out and Dogbone panels closes the panel but leaves the object in edit mode.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Dogbone: the command now opens the task panel right after creating the dressup; main created it with no panel. (tested)</li>
+<li>Mirror, Ramp Entry, Plunge Milling, Boundary2: creating one no longer leaves it in edit mode with no panel, and their <code>Create(..., mode=)</code> argument now does nothing. (tested)</li>
+<li>The Transform branch (edit mode 1) was removed from AxisMap, Lead In/Out, ZCorrect, Mirror, Boundary2, Plunge Milling and Ramp Entry. (tested: no dragger on main either)</li>
+<li>Deleting a dressup now clears its expressions first. (tested: Undo restores the dressup and its expressions)</li>
+<li>Array and Boundary dressups now also take their base op out of the Job's operation list when a file loads, and Array delete now goes through the shared view provider instead of the Array object's own <code>onDelete</code>. (tested: base ops stay out of the list after reload; Array delete works through the Job panel only with the fix above)</li>
+<li>Dragknife: its module-level position state is now kept per object. (tested: toolpath identical to main on 3 ops)</li>
+<li>Tags: the commented-out debug-display code is back as live code behind a hard-coded <code>debug = False</code>. (not tested, unreachable)</li>
+<li>The task panel constructors of DogboneII (argument order swapped), Dragknife and ZCorrect take new arguments, which affects scripts that build these panels directly. (not tested)</li>
+</ul>
+<h2>Optional</h2>
+<ul>
+<li><code>Tags.py</code>: the revived debug code is unreachable (<code>debug = False</code>, and <code>addDebugDisplay</code> is not defined anywhere). Leaving it commented out or removing it would be clearer.</li>
+<li>The <code>mode</code> argument of <code>Create()</code> in Mirror, Ramp Entry, Plunge Milling and Boundary2 is now unused.</li>
+</ul>
+<h2>Files</h2>
+<ul>
+<li><code>job-panel-delete-repro.FCStd</code>: the class tray used for the repro and the video.</li>
+<li><code>all-dressups.FCStd</code>: one dressup of every type, made with the PR, used for the per-type delete check.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>

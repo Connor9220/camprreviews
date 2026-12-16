@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="35095-7760790969">
+<title>PR #35095 campr</title>
+<meta property="og:title" content="PR #35095: CAM: Dressups refactoring 1 - viewprovider">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.verdict.ready { color:#1a7f37; }
+.verdict.wait { color:#c77d1a; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>1 review</span></div>
+<h1>CAM: Dressups refactoring 1 - viewprovider</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="35095-7760790969" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-16 01:08 · PR head f0c04904994 · main a0659e0f9d7 · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>PR: Job panel &gt; Workplan &gt; select a Lead In/Out dressup &gt; Delete. The Report view shows a TypeError from the new dressup base class, and the dressup stays in the list.</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="1/main_job_delete_ok.png"><img src="1/main_job_delete_ok.png" alt="Main&#x27;s dressup delete code, same steps: the dressup is gone and Profile is back in the Workplan list in its place."></a><figcaption>Main&#x27;s dressup delete code, same steps: the dressup is gone and Profile is back in the Workplan list in its place.</figcaption></figure><figure class="shot"><a href="1/pr_job_delete_error.png"><img src="1/pr_job_delete_error.png" alt="PR: after Delete, TypeError at Dressup/Gui/Base.py line 77; DressupLeadInOut is still listed and its Profile is not back in the Job."></a><figcaption>PR: after Delete, TypeError at Dressup/Gui/Base.py line 77; DressupLeadInOut is still listed and its Profile is not back in the Job.</figcaption></figure><figure class="shot"><a href="1/setup_job_panel.png"><img src="1/setup_job_panel.png" alt="Setup: CAM 101 class tray, Job panel Workplan tab with two Lead In/Out dressups, row 1 selected before pressing Delete."></a><figcaption>Setup: CAM 101 class tray, Job panel Workplan tab with two Lead In/Out dressups, row 1 selected before pressing Delete.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/all-dressups.FCStd">all-dressups.FCStd</a></li><li><a href="1/job-panel-delete-repro.FCStd">job-panel-delete-repro.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Deleting a dressup from the Job panel is broken.</strong> In the Job task panel (Workplan tab), Delete on a dressup now throws a TypeError. The dressup is not deleted and its base operation does not go back into the Job. This affects 11 of the 12 dressup types (all except the old Boundary dressup). Main deletes them fine. One-line fix, tested below.</li>
+<li>Everything else checked works as on main: creating all 12 dressup types, opening their panels with OK/Cancel/Apply, tree Delete and Undo, deleting the whole Job, reopening saved files, and the Dragknife toolpath. The CAM unit tests pass.</li>
+</ul>
+<h2>What was tested</h2>
+<p>Build: the PR applied on main a0659e0f9d7 in the review tree, test FreeCAD 27.1 on its own display. The PR changes Python only (plus one CMakeLists line that installs the new <code>Base.py</code>). For main comparisons I patched main's own view-provider code into the running FreeCAD for the method under test.</p>
+<p>Models: <code>class-tray-A-no-workplane.FCStd</code> (two Lead In/Out dressups on Profiles) and <code>pocket-island-variants.FCStd</code> (26 Pocket/Profile/Face ops). From the latter I built <code>all-dressups.FCStd</code>, one dressup of every type made through its toolbar command (Array, AxisMap, Boundary, Boundary2, Dogbone, Dragknife, Lead In/Out, Mirror, Plunge Milling, Ramp Entry, Tag, ZCorrect).</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Create each of the 12 dressups via its command, press OK in the panel</td>
+<td>all fine, no Report-view errors</td>
+</tr>
+<tr>
+<td>Save, reopen, open each dressup's panel, OK</td>
+<td>all fine; view providers restore with the same class names; base ops stay out of the Job list</td>
+</tr>
+<tr>
+<td>Lead In/Out panel: change, OK / change, Apply, Cancel</td>
+<td>OK keeps the change; Cancel reverts the applied change (same as main)</td>
+</tr>
+<tr>
+<td>Tree Delete of a dressup</td>
+<td>dressup removed, Profile back in the Job, visible</td>
+</tr>
+<tr>
+<td>Tree Delete then Undo</td>
+<td>dressup comes back with its Base and both expressions (RadiusIn/RadiusOut)</td>
+</tr>
+<tr>
+<td>Delete the whole Job</td>
+<td>everything removed, no errors</td>
+</tr>
+<tr>
+<td><strong>Job panel &gt; Workplan &gt; Delete on a dressup</strong></td>
+<td><strong>TypeError for 11 of 12 types (finding 1)</strong></td>
+</tr>
+<tr>
+<td>Dragknife toolpath, PR vs main's code, on 3 ops (R_default, P_Offset_default, R_RampHelix)</td>
+<td>identical: 52/251/52 commands, same G-code</td>
+</tr>
+<tr>
+<td>Two dressup commands in a row with the first panel still open (Dragknife, Lead In/Out)</td>
+<td>works; Cancel in the second panel still reverts</td>
+</tr>
+<tr>
+<td>CAM unit tests (TestCAMApp)</td>
+<td>2405 run, OK (11 skipped, 4 expected failures). The PR adds no tests.</td>
+</tr>
+</tbody>
+</table>
+<h2>Findings</h2>
+<h3>1. Deleting a dressup from the Job panel raises TypeError (blocks the PR)</h3>
+<p>The Job panel's Delete button calls <code>obj.ViewObject.Proxy.onDelete(obj.ViewObject, None)</code> (<code>Path/Main/Gui/Job.py:1360</code>). The new shared <code>ViewProvider.onDelete</code> in <code>Path/Dressup/Gui/Base.py:77</code> runs <code>&quot;group_recursive_deletion&quot; in args</code>, and <code>args</code> is <code>None</code> here, so it raises <code>TypeError: argument of type 'NoneType' is not iterable</code>. That happens after the base op's Visibility is set to True but before <code>addOperation</code> and <code>removeObject</code>. The dressup stays in the Job, and its base op is now visible but still hidden inside the dressup. The old per-dressup <code>onDelete</code> methods ignored the second argument, so main works.</p>
+<p>Steps:</p>
+<ol>
+<li>Open <code>job-panel-delete-repro.FCStd</code> (the CAM 101 class tray).</li>
+<li>Double-click Job, open the Workplan tab, select row 1 (DressupLeadInOut).</li>
+<li>Press Delete. The Report view shows the TypeError and the row is still there.</li>
+</ol>
+<p>On main (its own Lead In/Out <code>onDelete</code> patched in) the same steps remove the dressup and put Profile back at row 1. Per type on the PR: Array, AxisMap, Boundary2, Dogbone, Dragknife, Lead In/Out, Mirror, Plunge Milling, Ramp Entry, Tag and ZCorrect all fail. Boundary works because it keeps its own <code>onDelete</code>.</p>
+<p>Fix, tested on all 12 types in <code>all-dressups.FCStd</code> (each one deleted, base op back in the Job, no errors). Tree Delete and Job delete still behave the same:</p>
+<pre><code class="language-python">before = None if args and &quot;group_recursive_deletion&quot; in args else vobj.Object
+</code></pre>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>Base.py:49</code> <code>attach()</code> now stops after removing the base op from the first group that holds it; the old code cleaned every group. That only matters if a base op sits in two groups at once, which I couldn't produce through the GUI.</li>
+</ul>
+<p>Code-review candidates that turned out wrong or were also on main, dropped:</p>
+<ul>
+<li>Transform (edit mode 1) no longer runs <code>Std_TransformManip</code> on most dressups. On main the same call shows no dragger either, so nothing is lost.</li>
+<li>The Dogbone panel opening on create leaves a dangling transaction. Tested: the create step gets its own Undo entry, and Cancel keeps the dressup, like Tags and Boundary.</li>
+<li>Panel-less dressups (Mirror, Array, ...) enter edit mode with no panel on double-click. Main's <code>setEdit</code> also returned True with no panel.</li>
+<li>ZCorrect's <code>shapes.itervalues()</code> is Python 2 code that this PR didn't change (also on main).</li>
+</ul>
+<p>Also on main, not this PR: Cancel in the Lead In/Out and Dogbone panels closes the panel but leaves the object in edit mode.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Dogbone: the command now opens the task panel right after creating the dressup; main created it with no panel. (tested)</li>
+<li>Mirror, Ramp Entry, Plunge Milling, Boundary2: creating one no longer leaves it in edit mode with no panel, and their <code>Create(..., mode=)</code> argument now does nothing. (tested)</li>
+<li>The Transform branch (edit mode 1) was removed from AxisMap, Lead In/Out, ZCorrect, Mirror, Boundary2, Plunge Milling and Ramp Entry. (tested: no dragger on main either)</li>
+<li>Deleting a dressup now clears its expressions first. (tested: Undo restores the dressup and its expressions)</li>
+<li>Array and Boundary dressups now also take their base op out of the Job's operation list when a file loads, and Array delete now goes through the shared view provider instead of the Array object's own <code>onDelete</code>. (tested: base ops stay out of the list after reload; Array delete works through the Job panel only with the fix above)</li>
+<li>Dragknife: its module-level position state is now kept per object. (tested: toolpath identical to main on 3 ops)</li>
+<li>Tags: the commented-out debug-display code is back as live code behind a hard-coded <code>debug = False</code>. (not tested, unreachable)</li>
+<li>The task panel constructors of DogboneII (argument order swapped), Dragknife and ZCorrect take new arguments, which affects scripts that build these panels directly. (not tested)</li>
+</ul>
+<h2>Optional</h2>
+<ul>
+<li><code>Tags.py</code>: the revived debug code is unreachable (<code>debug = False</code>, and <code>addDebugDisplay</code> is not defined anywhere). Leaving it commented out or removing it would be clearer.</li>
+<li>The <code>mode</code> argument of <code>Create()</code> in Mirror, Ramp Entry, Plunge Milling and Boundary2 is now unused.</li>
+</ul>
+<h2>Files</h2>
+<ul>
+<li><code>job-panel-delete-repro.FCStd</code>: the class tray used for the repro and the video.</li>
+<li><code>all-dressups.FCStd</code>: one dressup of every type, made with the PR, used for the per-type delete check.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>
