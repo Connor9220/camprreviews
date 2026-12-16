@@ -1,0 +1,186 @@
+<section class="review" id="review-4" data-job="35095-7777482208" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 4</span><span class="meta">2026-12-16 11:36 · PR head 55c7085553a · main 1ae91572efc · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-4" src="4/demo.mp4" controls preload="metadata" playsinline poster="4/poster.jpg"></video><figcaption>Real mouse, CAM menu: Cancel removes a new Drag Knife dressup; Apply then Cancel on a new Tag still removes it; after opening and cancelling the existing Dogbone dressup, Cancel on a new Drag Knife dressup no longer removes it.</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="4/pr_after_apply_cancel.png"><img src="4/pr_after_apply_cancel.png" alt="PR: the same dressup after Apply then Cancel. It is gone and R_StartAtEdge is back in the Job, although the PR text says Apply should keep it."></a><figcaption>PR: the same dressup after Apply then Cancel. It is gone and R_StartAtEdge is back in the Job, although the PR text says Apply should keep it.</figcaption></figure><figure class="shot"><a href="4/pr_cancel_keeps_dressup.png"><img src="4/pr_cancel_keeps_dressup.png" alt="PR: after cancelling the existing Dogbone panel, a new Drag Knife dressup survives Cancel (highlighted, R_RampM1_angle0 inside it)."></a><figcaption>PR: after cancelling the existing Dogbone panel, a new Drag Knife dressup survives Cancel (highlighted, R_RampM1_angle0 inside it).</figcaption></figure><figure class="shot"><a href="4/pr_new_leadinout_panel.png"><img src="4/pr_new_leadinout_panel.png" alt="PR: a new Lead In/Out dressup on R_StartAtEdge with its panel open (lead arcs visible, dressup listed in the Job)."></a><figcaption>PR: a new Lead In/Out dressup on R_StartAtEdge with its panel open (lead arcs visible, dressup listed in the Job).</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="4/cancel-removes-dressup.FCStd">cancel-removes-dressup.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>New, blocks the PR:</strong> Cancel on a new dressup removes it only while nothing else is in edit mode. If the user has opened an existing Lead In/Out or Dogbone dressup and pressed Cancel earlier (both stay in edit mode after Cancel, also on main), the next new dressup is committed right away and Cancel no longer removes it.</li>
+<li><strong>New, blocks the PR (or fix the description):</strong> Apply then Cancel still removes the new dressup. The PR text says Apply should keep it.</li>
+<li>On a fresh document the new behavior works: Cancel removes a new dressup of all 7 types that have a panel and puts the base op back in the Job, visible.</li>
+<li>The two earlier blocking fixes (Job panel Delete, Dogbone bone list on create) are still in place. CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head 3f1e1342313. The new commit is &quot;remove by cancel&quot; (55c7085553a, applied here as bafb7a3cad5). The PR description now also says: &quot;Remove dressup if after creating press Cancel (but not press Apply before)&quot;.</p>
+<p>The commit:</p>
+<ul>
+<li>adds an <code>init</code> flag to the shared view provider (<code>Base.py</code>), True for a view provider made in this session and cleared in <code>setEdit()</code>;</li>
+<li>makes the panels of Lead In/Out, AxisMap (shared simple panel), Boundary, Dogbone, Dragknife, Tag and Z Correct skip opening their &quot;Edit ...&quot; transaction while <code>init</code> is True, so Cancel's <code>abortTransaction()</code> undoes the command's still-open creation transaction;</li>
+<li>drops <code>commitTransaction()</code> from <code>Create()</code> in Lead In/Out, Tag and Boundary, and adds a <code>mode</code> argument to <code>Create()</code> in Boundary, Dogbone and Tag;</li>
+<li>passes <code>mode</code> on to the base <code>setEdit()</code>.</li>
+</ul>
+<p>The build in the review tree matches the source (installed <code>.py</code> files identical). The test FreeCAD was restarted after the apply, and again before every test below.</p>
+<p>Test file: <code>cancel-removes-dressup.FCStd</code>, the <code>all-dressups.FCStd</code> from the earlier runs (pocket-island part, one dressup of every type plus free Profile/Pocket ops).</p>
+<h2>What the PR claims: Cancel removes a new dressup</h2>
+<p>Fresh document, for each type: select a free op, run the dressup command, press Cancel.</p>
+<table>
+<thead>
+<tr>
+<th>Dressup</th>
+<th>Op</th>
+<th>Dressup removed</th>
+<th>Base op back in Job, visible</th>
+<th>Undo stack</th>
+<th>Left in edit mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lead In/Out</td>
+<td>R_RampM1_angle0</td>
+<td>yes</td>
+<td>yes</td>
+<td>empty</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Dogbone</td>
+<td>P_NoClear_Fin1</td>
+<td>yes</td>
+<td>yes</td>
+<td>empty</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Dragknife</td>
+<td>R_StartAtEdge</td>
+<td>yes</td>
+<td>yes</td>
+<td>empty</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>R_Fin1_OneStep</td>
+<td>yes</td>
+<td>yes</td>
+<td>empty</td>
+<td>no</td>
+</tr>
+<tr>
+<td>AxisMap</td>
+<td>M_default</td>
+<td>yes</td>
+<td>yes</td>
+<td>empty</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Boundary</td>
+<td>P_ZigZag_Fin1</td>
+<td>yes</td>
+<td>yes</td>
+<td>empty</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Z Correct</td>
+<td>M_Fin1</td>
+<td>yes</td>
+<td>yes</td>
+<td>empty (no InterpolationSurface left)</td>
+<td>no</td>
+</tr>
+</tbody>
+</table>
+<p>Also checked:</p>
+<ul>
+<li>OK on a new Lead In/Out keeps the dressup, with one undo entry (&quot;Create a DressupLeadInOut&quot;).</li>
+<li>Dogbone created from the CAM menu still lists all bones with markers (4 of 4 on P_NoClear_Fin1). OK leaves one undo entry.</li>
+<li>Editing an existing Lead In/Out (AngleIn 45° → 60°, Apply, Cancel) still reverts to 45°, so the <code>init</code> flag doesn't affect dressups loaded from a file.</li>
+<li>No Report-view errors in any of these.</li>
+</ul>
+<h2>Finding 1: after an earlier Cancel, Cancel no longer removes a new dressup (blocks the PR)</h2>
+<p>The Cancel button in the Lead In/Out and Dogbone panels leaves that dressup in edit mode (the first review noted this is also on main). When the next dressup command calls <code>setEdit()</code> on its new object, FreeCAD first ends the old edit, and the creation transaction is committed at that point. The new panel then has no open transaction to abort, so Cancel only closes the panel. The new dressup stays in the Job, and stays in edit mode too.</p>
+<p>Measured with the real mouse and the CAM menu, fresh document each time:</p>
+<table>
+<thead>
+<tr>
+<th>Before the new dressup</th>
+<th>After the command</th>
+<th>Cancel removes the new Drag Knife dressup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nothing</td>
+<td>transaction open, undo empty</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>double-click DressupDogbone, Cancel</td>
+<td>&quot;Create Dress-up&quot; already committed</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>double-click DressupLeadInOut, Cancel</td>
+<td>&quot;Create Dress-up&quot; already committed</td>
+<td><strong>no</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Steps:</p>
+<ol>
+<li>Open <code>cancel-removes-dressup.FCStd</code>.</li>
+<li>Double-click <code>DressupDogbone</code> in the tree, then press Cancel.</li>
+<li>Select <code>R_RampM1_angle0</code>, then CAM &gt; Path Dressup &gt; Drag Knife.</li>
+<li>Press Cancel. The new DragknifeDressup is still in the Job, with R_RampM1_angle0 inside it.</li>
+</ol>
+<p>On main, Cancel never removes a new dressup, so this is not worse than main. But the PR's new behavior depends on hidden state from an earlier panel, which a user can't see. I tried ending edit mode in the Dogbone panel's <code>reject()</code> (<code>resetEdit()</code>, as <code>accept()</code> already does) in the running FreeCAD. After that, Cancel after a Dogbone Cancel removed the new dressup. The Lead In/Out panel has its own Cancel path, so I didn't test a full fix and give no code.</p>
+<h2>Finding 2: Apply then Cancel still removes the new dressup (blocks the PR, or fix the description)</h2>
+<p>None of the panels commits on Apply, so the creation transaction stays open and Cancel aborts it. Checked on Lead In/Out (qt and mouse) and Tag (qt and mouse, in the video): after Apply, Cancel removed the dressup and put the op back in the Job. The description says that shouldn't happen after Apply. Either Apply should commit the creation, or the description should say that Cancel always removes a dressup that was never confirmed with OK.</p>
+<p>Steps:</p>
+<ol>
+<li>Select <code>R_StartAtEdge</code>, then CAM &gt; Path Dressup &gt; Lead In/Out.</li>
+<li>Press Apply, then Cancel. The dressup is gone.</li>
+</ol>
+<h2>Crashes I hit, and why they aren't GUI bugs</h2>
+<p>With a new dressup's panel open, two scripted actions segfault FreeCAD on the PR, and main survives both:</p>
+<ul>
+<li><code>FreeCADGui.runCommand(&quot;CAM_DressupDragKnife&quot;)</code> on another op. The crash is in <code>Dragknife.py:582</code>, the <code>setEdit</code> call.</li>
+<li><code>FreeCADGui.ActiveDocument.setEdit(&quot;DressupDogbone&quot;)</code>.</li>
+</ul>
+<p>The open panel's <code>unsetEdit()</code> → <code>abort()</code> aborts the transaction that is creating the dressup now being opened. In the GUI neither action is possible: FreeCAD disables every dressup menu and toolbar item while a task panel is open. A real double-click in the tree commits the pending creation first, so the new dressup is kept and the Dogbone panel opens normally. This affects macros only. It is listed below, not as a defect.</p>
+<h2>Code review (medium) of the full PR</h2>
+<p>New candidates from the new commit, checked:</p>
+<ul>
+<li>Scripted <code>Create(..., mode != 0)</code> leaves the creation transaction open: not reachable from the GUI (listed below).</li>
+<li><code>init</code> stays True for a view provider made by a script that never calls <code>setEdit()</code>: not reachable from the GUI (listed below).</li>
+<li>The panel is built before <code>Base.setEdit()</code> closes the previous dialog: with real GUI actions the earlier panel's transaction is committed or ended first. See the crash section above for the scripted case.</li>
+</ul>
+<p>Candidates the earlier runs already covered (Transform / edit mode 1, <code>attach()</code> stopping at the first group, the unused <code>mode</code> argument, the Tags debug code, the stale panel after Cancel, Boundary's own <code>onDelete</code>) are not repeated.</p>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>Path/Dressup/Gui/Base.py:66</code> (<code>unsetEdit</code> → <code>panel.abort()</code>): with a new dressup's panel open, a macro that calls <code>runCommand</code> for another dressup or <code>setEdit()</code> on another object segfaults FreeCAD (main survives). Menus and the tree can't trigger it.</li>
+<li><code>Path/Dressup/Gui/LeadInOut.py:830</code> (also <code>Tags.py:546</code>, <code>Boundary.py:227</code>): <code>Create()</code> no longer commits, so a script calling it with <code>mode != 0</code> (no panel) leaves the creation transaction open. Nothing in CAM does this.</li>
+<li><code>Path/Dressup/Gui/Base.py:38,63</code>: <code>init</code> is cleared only in <code>setEdit()</code>, so a dressup view provider made by a script without <code>setEdit()</code> opens no transaction on its first edit, and Cancel can't revert applied values there.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Creating a dressup and pressing OK now leaves one undo entry. Before this commit there were two: the creation, then the panel edit. (tested)</li>
+<li><code>Create()</code> in Boundary, Dogbone and Tag takes a new <code>mode</code> argument, and Lead In/Out, Tag and Boundary <code>Create()</code> no longer commit the transaction themselves. (not tested beyond the GUI path)</li>
+</ul>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). The PR adds no tests.</p>
+<h2>Files</h2>
+<ul>
+<li><code>cancel-removes-dressup.FCStd</code>: the all-dressups file used for every check above. For finding 1: double-click <code>DressupDogbone</code>, Cancel, select <code>R_RampM1_angle0</code>, CAM &gt; Path Dressup &gt; Drag Knife, Cancel.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
