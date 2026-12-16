@@ -68,21 +68,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Dressups refactoring 1 - viewprovider</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-3" data-job="35095-7764944771" data-state="draft">
+<section class="review" id="review-3" data-job="35095-7764944771" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 3</span><span class="meta">2026-12-16 04:16 · PR head 3f1e1342313 · main a0659e0f9d7 · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Fixed: the Dogbone panel that opens on create now lists all bones with their markers (4, 20 and 46 bones on three pockets), and turning a bone off there is saved on OK.</li>
-<li>The Job panel delete fix from the first review is still in place.</li>
-<li>No new problems found. CAM unit tests pass (2405 run, OK).</li>
-</ul>
-<p>From the code (not reproduced):</p>
-<ul>
-<li><code>Base.py</code> <code>unsetEdit</code> calls <code>abort()</code> on a Lead In/Out or AxisMap panel kept after Cancel or OK. In testing, the next op panel still opened normally, and OK and Cancel left no transaction open and logged no errors.</li>
-</ul>
-</div></section>
+
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-3" src="3/demo.mp4" controls preload="metadata" playsinline poster="3/poster.jpg"></video><figcaption>PR head 3f1e134: CAM &gt; Path Dressup &gt; Dogbone on a pocket opens the panel with all 20 bones listed and their markers shown; picking a bone highlights its marker; OK keeps the dressup.</figcaption></figure>
 <div class="shots"><figure class="shot"><a href="3/pr_dogbone_panel_on_create.png"><img src="3/pr_dogbone_panel_on_create.png" alt="The Dogbone panel right after the create command: 20 bones in the list and green markers at every corner (the earlier head showed an empty list here)."></a><figcaption>The Dogbone panel right after the create command: 20 bones in the list and green markers at every corner (the earlier head showed an empty list here).</figcaption></figure><figure class="shot"><a href="3/pr_dogbone_toolpath.png"><img src="3/pr_dogbone_toolpath.png" alt="The resulting Dogbone dressup on P_Offset_default (model as wireframe, base op hidden): bones at the pocket corners and around the island."></a><figcaption>The resulting Dogbone dressup on P_Offset_default (model as wireframe, base op hidden): bones at the pocket corners and around the island.</figcaption></figure></div>
