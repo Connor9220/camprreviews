@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="35095-7819982976">
+<meta name="campr-job" content="35095-7822214332">
 <title>PR #35095 campr</title>
 <meta property="og:title" content="PR #35095: CAM: Dressups refactoring 1 - Viewprovider and Task panel">
-<meta property="og:image" content="7/poster.jpg">
+<meta property="og:image" content="8/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,161 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>7 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>8 reviews</span></div>
 <h1>CAM: Dressups refactoring 1 - Viewprovider and Task panel</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-7"><span class="t">2026-12-17 15:46</span><span>Review 7 · head edb5ed7 · requested by @tarman3</span></a></li><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-7" data-job="35095-7819982976" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-8"><span class="t">2026-12-17 17:04</span><span>Review 8 · head 80ab09c · requested by @tarman3</span></a></li><li><a href="#review-7"><span class="t">2026-12-17 15:46</span><span>Review 7 · head edb5ed7 · requested by @tarman3</span></a></li><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-8" data-job="35095-7822214332" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 8</span><span class="meta">2026-12-17 17:04 · PR head 80ab09c4178 · main b3859be719d · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Fixed: opening an existing Dogbone panel keeps disabled bones off, and OK keeps them.</li>
+<li>New, blocking (small): a Dogbone with Incision &quot;custom&quot; opens with Length grayed out. Main has it enabled.</li>
+<li>Marker clicks, new Dogbone create/OK/Cancel and the CAM unit tests all pass.</li>
+</ul>
+<p><strong>Custom Length is disabled when the Dogbone panel opens</strong>
+Only <code>updateUI()</code> enables Length, and <code>setupUi()</code> no longer calls it. To edit the custom length, the user has to switch Incision away and back. Calling <code>updateUI()</code> in place of <code>updateBoneList()</code> in <code>setupUi()</code> fixed it in a test, and the bones list and marker clicks behaved the same (code on the review page).</p>
+<ol>
+<li>Open the attached <code>dogbone-custom-length.FCStd</code>.</li>
+<li>Double-click <code>Dogbone_Deep</code>: Incision is &quot;custom&quot;, Length is grayed out.</li>
+</ol>
+<p><strong>Not in the PR description</strong>
+No new items since the last run.</p>
+</div></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="8/main_custom_length_enabled.png"><img src="8/main_custom_length_enabled.png" alt="main, the same file: Length is enabled and shows 2.000."></a><figcaption>main, the same file: Length is enabled and shows 2.000.</figcaption></figure><figure class="shot"><a href="8/pr_bones_list_on_open.png"><img src="8/pr_bones_list_on_open.png" alt="PR, same panel: the bones list is filled on open and row (47, 18) stays unchecked."></a><figcaption>PR, same panel: the bones list is filled on open and row (47, 18) stays unchecked.</figcaption></figure><figure class="shot"><a href="8/pr_custom_length_disabled.png"><img src="8/pr_custom_length_disabled.png" alt="PR, a Dogbone saved with Incision = custom, Length 2 mm: the panel opens with Length grayed out."></a><figcaption>PR, a Dogbone saved with Incision = custom, Length 2 mm: the panel opens with Length grayed out.</figcaption></figure><figure class="shot"><a href="8/pr_disabled_bone_kept.png"><img src="8/pr_disabled_bone_kept.png" alt="PR, Dogbone_Deep panel just opened on a freshly loaded file (Top view): the disabled corner (47, 18) keeps its red marker and gets no dogbone; the other three corners are green."></a><figcaption>PR, Dogbone_Deep panel just opened on a freshly loaded file (Top view): the disabled corner (47, 18) keeps its red marker and gets no dogbone; the other three corners are green.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="8/dogbone-custom-length.FCStd">dogbone-custom-length.FCStd</a></li><li><a href="8/dogbone-disabled-bones.FCStd">dogbone-disabled-bones.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> opening an existing Dogbone panel keeps the disabled bones off now. The list, the markers and the path match the saved choice, and OK keeps it.</li>
+<li><strong>New, blocks the PR (small):</strong> a Dogbone saved with Incision &quot;custom&quot; opens with the Length field grayed out, so the user can't edit the custom length without switching Incision away and back. Main has the field enabled. A one-line fix was tested.</li>
+<li>Marker clicks, creating a new Dogbone, Cancel on a new Dogbone and the CAM unit tests (2405 run, OK) all check out.</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head edb5ed72e42. The new head is 80ab09c4178, on the same main (b3859be719d). The only CAM change is in <code>Path/Dressup/Gui/DogboneII.py</code>:</p>
+<ul>
+<li><code>TaskPanel.setupUi()</code> no longer calls <code>updateModel()</code> first. It now runs <code>setupWidgets()</code>, <code>setFields()</code>, <code>obj.Proxy.execute()</code>, <code>updateBoneList()</code>, <code>showMarkers(True)</code> and then connects the signal handlers.</li>
+<li>The view provider's <code>addSelection()</code> now also selects the dressup object after a marker click picks a row.</li>
+</ul>
+<p><strong>How this was tested:</strong> the freecad-review3 MCP server again failed to connect (its launcher was not found), so <code>gui_steps</code> and the real-mouse recording were not available, and there is <strong>no video</strong> this run. All GUI checks ran in the real FreeCAD GUI under Xvfb, started from <code>cam-ab</code> probes: main's full build (b3859be719d) on side A and this PR's build on side B. Panels were opened with <code>setEdit()</code> and driven through their own widgets, <code>accept()</code> and <code>reject()</code>. Field edits were typed with key presses. Screenshots come from those runs.</p>
+<h2>Earlier blocking finding: disabled bones turned back on: fixed</h2>
+<p>File <code>dogbone-disabled-bones.FCStd</code> (from the last run): the pocket-island part, with <code>Dogbone_Deep</code>'s (47, 18) corner (bones 0 and 5) turned off. Both cases from the last run, on the PR:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Freshly opened file</th>
+<th>After a recompute</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows on open</td>
+<td>(47, 18) unchecked, other 3 checked</td>
+<td>same</td>
+</tr>
+<tr>
+<td>BoneBlacklist after open</td>
+<td>[0, 5]</td>
+<td>[0, 5]</td>
+</tr>
+<tr>
+<td>Cutting moves (G1/G2/G3) after open</td>
+<td>31 (same as the file)</td>
+<td>31</td>
+</tr>
+<tr>
+<td>After OK</td>
+<td>[0, 5]</td>
+<td>[0, 5]</td>
+</tr>
+<tr>
+<td>Reopen, uncheck (13, 52), OK</td>
+<td>[0, 2, 5, 7], 27 moves</td>
+<td>same</td>
+</tr>
+<tr>
+<td>Cancel on the existing dressup</td>
+<td>dressup kept, blacklist unchanged, no open transaction</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>The list is filled on a freshly opened file too. On main it comes up empty, so this is still an improvement over main.</p>
+<h2>Other checks on the new commit</h2>
+<ul>
+<li><strong>Marker clicks</strong> (selection at a point on the top face of each marker, 1 mm off its axis): all 4 markers selected their own row. Afterwards the selection holds only the dressup, with no sub-elements. The extra <code>addSelection()</code> inside the observer is queued by FreeCAD's selection notifier (<code>Selection.cpp</code> NotificationQueue), so it does not recurse.</li>
+<li><strong>New Dogbone</strong> (CAM &gt; Dogbone on <code>Pocket_Shape</code>): the panel lists all 20 bones. Unchecking the first row and pressing OK saved <code>BoneBlacklist = [0, 37]</code>. Reopening showed that row unchecked. The undo stack shows &quot;Edit DressupDogbone&quot; over &quot;Create Dogbone Dress-up&quot;.</li>
+<li><strong>Cancel on a new Dogbone</strong> removes it.</li>
+</ul>
+<h2>New: custom Length disabled when the panel opens (blocks the PR)</h2>
+<p>The Length spin box is disabled in <code>DogboneEdit.ui</code>. Only <code>updateUI()</code> enables it, and <code>updateUI()</code> runs only when the Incision combo changes. <code>setupUi()</code> (<code>Path/Dressup/Gui/DogboneII.py:111</code>) never calls it, so a dressup that already uses &quot;custom&quot; opens with Length (and its label) grayed out. Main's old <code>setFields()</code> set the enabled state.</p>
+<p>File <code>dogbone-custom-length.FCStd</code>: the same part, with <code>Dogbone_Deep</code> set to Incision = custom and Custom = 2 mm (saved from main's GUI).</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incision combo on open</td>
+<td>custom</td>
+<td>custom</td>
+</tr>
+<tr>
+<td>Length field</td>
+<td>enabled, 2.000</td>
+<td><strong>disabled</strong>, 2.00</td>
+</tr>
+</tbody>
+</table>
+<p>Steps:</p>
+<ol>
+<li>Open <code>dogbone-custom-length.FCStd</code>.</li>
+<li>Double-click <code>Dogbone_Deep</code>: Incision shows &quot;custom&quot;, but Length is grayed out.</li>
+<li>The only way to edit it is to switch Incision to another value and back.</li>
+</ol>
+<p><strong>Fix tested</strong> (patched into the PR build's GUI at runtime): call <code>updateUI()</code> in place of <code>updateBoneList()</code> in <code>setupUi()</code>. <code>updateUI()</code> sets the enabled state and then calls <code>updateBoneList()</code> itself:</p>
+<pre><code class="language-python">    def setupUi(self):
+        self.setupWidgets()
+        self.setFields()
+        self.obj.Proxy.execute(self.obj)
+        self.updateUI()
+        self.viewProvider.showMarkers(True)
+        self.pageRegisterSignalHandlers()
+</code></pre>
+<p>With it, Length opens enabled with 2.00 on the file above. The disabled-bones run above gave identical results with the patch: rows, blacklists [0, 5] and [0, 2, 5, 7], 31 and 27 moves, and all 4 marker clicks, in both the fresh and the recomputed case.</p>
+<p>Screenshots: <code>pr_custom_length_disabled.png</code> and <code>main_custom_length_enabled.png</code>.</p>
+<h2>Code review (medium)</h2>
+<p>Ten candidates.</p>
+<ul>
+<li><strong>Custom Length disabled on open:</strong> confirmed, above.</li>
+<li><strong>Boundary: stock extent edits dropped on OK/Apply</strong> (<code>Boundary.py</code>, no <code>stockEdit.getFields()</code> on accept): wrong. The Job stock editors write each field on <code>textChanged</code>. On both builds, typing 7 mm into X+ on a new Boundary gave <code>ExtXpos = 7 mm</code> before and after OK. Re-editing to 3 mm and pressing OK gave 3 mm.</li>
+<li><strong>Gui <code>DogboneII.Create()</code> has no <code>FreeCAD.GuiUp</code> guard:</strong> dropped. It is the GUI module's <code>Create</code>. Headless scripts use <code>Path.Dressup.DogboneII.Create</code>, not the Gui one.</li>
+<li><strong>The rest repeat items earlier runs already tested or listed:</strong> the &quot;Uncreate Dressup&quot; transaction on Cancel, <code>init</code> left set by <code>Create(..., mode=2)</code>, Transform (edit mode 1), the bone list not following a Style/Side change until Apply, the selection gate with no <code>allow()</code>, Length decimals, and Boundary stock visibility after <code>abort()</code>. They are not repeated here.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<p>No new user-facing changes since the last run. After a marker click, the dressup itself stays selected. That is part of the marker-click feature the description names.</p>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). No new tests. The <code>broken.fcm</code> ERROR line in the log is expected output from a machine-loader test, not a failure.</p>
+<h2>Files</h2>
+<ul>
+<li><code>dogbone-custom-length.FCStd</code>: repro for the new finding (<code>Dogbone_Deep</code> with Incision = custom, Length 2 mm).</li>
+<li><code>dogbone-disabled-bones.FCStd</code>: the last run's repro, used here to confirm the fix.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-7" data-job="35095-7819982976" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 7</span><span class="meta">2026-12-17 15:46 · PR head edb5ed72e42 · main b3859be719d · requested by @tarman3</span></summary>
 <div class="body">
 
