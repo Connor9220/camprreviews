@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="35095-7815964966">
+<meta name="campr-job" content="35095-7819982976">
 <title>PR #35095 campr</title>
 <meta property="og:title" content="PR #35095: CAM: Dressups refactoring 1 - Viewprovider and Task panel">
-<meta property="og:image" content="6/poster.jpg">
+<meta property="og:image" content="7/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,177 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>6 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>7 reviews</span></div>
 <h1>CAM: Dressups refactoring 1 - Viewprovider and Task panel</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-6" data-job="35095-7815964966" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-7"><span class="t">2026-12-17 15:46</span><span>Review 7 · head edb5ed7 · requested by @tarman3</span></a></li><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-7" data-job="35095-7819982976" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 7</span><span class="meta">2026-12-17 15:46 · PR head edb5ed72e42 · main b3859be719d · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Fixed: clicking a Dogbone marker from Top view now selects its row on deep pockets too.</li>
+<li>New, blocking: opening an existing Dogbone panel turns every disabled bone back on, and OK saves that. Main keeps them off.</li>
+<li>Everything else from the new commits checks out, and the CAM unit tests pass.</li>
+</ul>
+<p><strong>Opening the Dogbone panel clears the disabled bones</strong>
+<code>setupUi()</code> now calls <code>updateModel()</code> before the bones list is filled, so <code>getFields()</code> writes an empty <code>BoneBlacklist</code>. All rows come up checked, the path cuts the disabled corners again right away, and OK saves it. Unchecking a new row only keeps that one. Running <code>execute()</code> first, then <code>setupWidgets()</code>, <code>setFields()</code>, <code>updateUI()</code> and reading nothing back during setup fixed it in a test. It also keeps the list filled on a freshly opened file (code on the review page).</p>
+<ol>
+<li>Open the attached <code>dogbone-disabled-bones.FCStd</code> (corner (47, 18) of <code>Dogbone_Deep</code> turned off).</li>
+<li>Double-click <code>Dogbone_Deep</code>: every row is checked and that corner gets a dogbone.</li>
+<li>OK: <code>BoneBlacklist</code> is empty.</li>
+</ol>
+<p><strong>Not in the PR description</strong>
+No new items since the last run.</p>
+</div></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="7/panel_open_main.png"><img src="7/panel_open_main.png" alt="main: opening the Dogbone panel on a dressup with the (47, 18) corner turned off. The row stays unchecked."></a><figcaption>main: opening the Dogbone panel on a dressup with the (47, 18) corner turned off. The row stays unchecked.</figcaption></figure><figure class="shot"><a href="7/panel_open_pr.png"><img src="7/panel_open_pr.png" alt="PR: the same dressup and the same click. Every row comes up checked; the panel cleared the disabled-bones list when it opened."></a><figcaption>PR: the same dressup and the same click. Every row comes up checked; the panel cleared the disabled-bones list when it opened.</figcaption></figure><figure class="shot"><a href="7/path_after_open_main.png"><img src="7/path_after_open_main.png" alt="main, Top view, panel open: the bottom-right corner (47, 18) has a red marker and no dogbone cut."></a><figcaption>main, Top view, panel open: the bottom-right corner (47, 18) has a red marker and no dogbone cut.</figcaption></figure><figure class="shot"><a href="7/path_after_open_pr.png"><img src="7/path_after_open_pr.png" alt="PR, same view: the bottom-right marker is green and the path now cuts a dogbone there (44 moves instead of 40)."></a><figcaption>PR, same view: the bottom-right marker is green and the path now cuts a dogbone there (44 moves instead of 40).</figcaption></figure><figure class="shot"><a href="7/path_before_open_main.png"><img src="7/path_before_open_main.png" alt=""></a></figure><figure class="shot"><a href="7/path_before_open_pr.png"><img src="7/path_before_open_pr.png" alt=""></a></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="7/dogbone-disabled-bones.FCStd">dogbone-disabled-bones.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> clicking a Dogbone marker from Top view now selects its list row on deep pockets too. The click now ignores height.</li>
+<li><strong>New, blocks the PR:</strong> opening an existing Dogbone panel turns every disabled bone back on. The list shows all bones checked, the path gains the dogbones right away, and OK saves it. Main keeps them off.</li>
+<li>Everything else from the new commits checked out. The Incision &quot;custom&quot; check works and the CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head 3697f66ffa1. The new head is edb5ed72e42, rebased on main b3859be719d. The CAM changes since then are only in <code>Path/Dressup/Gui/DogboneII.py</code> and <code>Path/Dressup/Gui/Dragknife.py</code>:</p>
+<ul>
+<li><code>markerAtPoint()</code> compares XY distance only (the fix the last run suggested).</li>
+<li>The <code>SelObserver</code> class is gone. The view provider registers itself as selection gate and observer in <code>setEdit()</code> and removes both in <code>clearTaskPanel()</code>.</li>
+<li><code>updateUI()</code> checks Incision &quot;custom&quot; by enum index instead of by translated text.</li>
+<li><code>setupUi()</code> now calls <code>updateModel()</code> first, then <code>setupWidgets()</code>, <code>setFields()</code> and the signal handlers.</li>
+<li>The Dragknife undo name is now &quot;Edit DressupDragKnife&quot;.</li>
+</ul>
+<p><strong>How this was tested:</strong> the freecad-review3 MCP server did not connect for this run (its launcher was not found), so the real-mouse GUI and <code>gui_steps</code> were not available. All GUI checks ran instead in the real FreeCAD GUI, started off-screen inside <code>cam-ab</code> probes: main's full build (b3859be719d, side A) against this PR's build (side B). Panels were opened with <code>setEdit()</code> and driven through their own widgets and <code>accept()</code>/<code>reject()</code>. Screenshots come from those runs (<code>saveImage</code> and widget grabs). There is no video this time.</p>
+<h2>Earlier blocking finding: marker click on deep pockets: fixed</h2>
+<p>On <code>dogbone-marker-depth.FCStd</code> (the last run's file), I added a selection on the dressup at a point on the top face of each marker, 1.0/1.1 mm off its axis, which is what a Top-view click delivers. This goes through FreeCAD's selection and the view provider's <code>addSelection()</code>, as a real click does.</p>
+<table>
+<thead>
+<tr>
+<th>Dogbone</th>
+<th>Marker height</th>
+<th>Tool radius</th>
+<th>Top-face clicks → row selected</th>
+<th>Point 4 mm away</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dogbone_Deep</td>
+<td>5.17 mm</td>
+<td>3 mm</td>
+<td>4 of 4, correct rows</td>
+<td>no row</td>
+</tr>
+<tr>
+<td>Dogbone_Shallow</td>
+<td>1 mm</td>
+<td>3 mm</td>
+<td>4 of 4, correct rows</td>
+<td>no row</td>
+</tr>
+</tbody>
+</table>
+<p>On the last head, Dogbone_Deep selected no rows. After Cancel the panel is cleared from the view provider, along with the observer and the gate. The gate has no <code>allow()</code> method, which FreeCAD treats as &quot;allow everything&quot; (<code>SelectionGatePython::allow</code>), so it only replaces the CAM edge gate while the panel is open.</p>
+<h2>New: opening the Dogbone panel turns disabled bones back on (blocks the PR)</h2>
+<p><code>TaskPanel.setupUi()</code> (<code>Path/Dressup/Gui/DogboneII.py:112</code>) now starts with <code>self.updateModel()</code>. That runs <code>getFields()</code> before anything is filled in. The bones list is still empty at that point, so <code>getFields()</code> sets <code>BoneBlacklist = []</code>. It then recomputes the dressup and builds the list from the cleared blacklist. The <code>_fc</code> map is empty too, so Style, Side, Incision and Length are left alone. Only the disabled bones are lost.</p>
+<p>File <code>dogbone-disabled-bones.FCStd</code>: the pocket-island part, with the (47, 18) corner (bones 0 and 5) turned off on <code>Dogbone_Deep</code>.</p>
+<p>Case 1: the dressup was computed in this session (it was just created, edited or recomputed). This is the normal &quot;turn a corner off, OK, reopen to check&quot; workflow.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BoneBlacklist after the panel opens</td>
+<td>[0, 5]</td>
+<td>[]</td>
+</tr>
+<tr>
+<td>Row (47, 18)</td>
+<td>unchecked</td>
+<td>checked</td>
+</tr>
+<tr>
+<td>Path moves</td>
+<td>40</td>
+<td>44 (dogbone cut at (47, 18))</td>
+</tr>
+<tr>
+<td>After OK</td>
+<td>[0, 5]</td>
+<td>[] saved</td>
+</tr>
+<tr>
+<td>Uncheck row (13, 52), then OK</td>
+<td>[0, 2, 5, 7]</td>
+<td>[2, 7]: the earlier choice is lost</td>
+</tr>
+<tr>
+<td>Cancel</td>
+<td>[0, 5]</td>
+<td>[0, 5] (transaction aborted)</td>
+</tr>
+</tbody>
+</table>
+<p>Case 2: the file was just opened, with no recompute. On main the panel opens with an <strong>empty</strong> list, and OK also saves an empty blacklist (also on main). On the PR the list is filled but all rows are checked, and OK saves <code>[]</code>. So the PR fixes main's empty list on a freshly opened file, but on the PR the disabled bones are lost in both cases.</p>
+<p>Steps:</p>
+<ol>
+<li>Open <code>dogbone-disabled-bones.FCStd</code>.</li>
+<li>Double-click <code>Dogbone_Deep</code>: all four rows are checked and the bottom-right corner (47, 18) now shows a green marker and a dogbone.</li>
+<li>Press OK: <code>BoneBlacklist</code> is empty and the corner is cut.</li>
+</ol>
+<p><strong>Fix tested</strong> (patched into the PR build's GUI, both cases above): run the dressup, then fill the widgets, then build the list from the object, and read nothing back during setup:</p>
+<pre><code class="language-python">    def setupUi(self):
+        self.obj.Proxy.execute(self.obj)
+        self.setupWidgets()
+        self.viewProvider.showMarkers(True)
+        self.setFields()
+        self.updateUI()
+        self.pageRegisterSignalHandlers()
+</code></pre>
+<p>With it, the freshly opened file shows row (47, 18) unchecked and the other rows filled. The blacklist stays [0, 5] after open and after OK (40 moves). Unchecking (13, 52) and pressing OK gives [0, 2, 5, 7] (36 moves). The <code>execute()</code> call keeps the PR's improvement over main (the list is filled on a freshly opened file).</p>
+<p>Screenshots: <code>panel_open_main.png</code> / <code>panel_open_pr.png</code> (the list), <code>path_after_open_main.png</code> / <code>path_after_open_pr.png</code> (Top view of the pocket: red marker and no cut on main, green marker and a dogbone on the PR).</p>
+<h2>Other checks on the new commits</h2>
+<ul>
+<li>Incision combo: &quot;custom&quot; enables Length, &quot;adaptive&quot; and &quot;fixed&quot; disable it. Checked on both dressups. The check no longer depends on the translated text.</li>
+<li>Dragknife undo name: trivial, not tested.</li>
+</ul>
+<h2>Code review (medium)</h2>
+<p>Ten candidates. One is the disabled-bones wipe above (confirmed). The rest repeat items the earlier runs already tested or listed:</p>
+<ul>
+<li>the Uncreate transaction on Cancel</li>
+<li>Transform (edit mode 1)</li>
+<li>the stale bone list after a Style/Side change</li>
+<li>Dogbone Length decimals</li>
+<li><code>init</code> left set by <code>Create(..., mode=2)</code></li>
+<li>the panel-less <code>closeDialog</code>, also on main</li>
+<li><code>attach()</code> stopping at the first group</li>
+<li>the unused <code>mode</code> argument</li>
+<li>the Python 2 <code>itervalues()</code> in ZCorrect debug code, which predates this PR</li>
+</ul>
+<p>They are not repeated here.</p>
+<h2>Not in the PR description</h2>
+<p>No new user-facing changes since the last run. The fix for the empty Dogbone list on a freshly opened file is a side effect of the new <code>setupUi()</code>. It is noted above together with the wipe it causes.</p>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). No new tests.</p>
+<h2>Files</h2>
+<ul>
+<li><code>dogbone-disabled-bones.FCStd</code>: the pocket-island part with <code>Dogbone_Deep</code>'s (47, 18) corner turned off. Repro for the new finding.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-6" data-job="35095-7815964966" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 6</span><span class="meta">2026-12-17 13:31 · PR head 3697f66ffa1 · main b3859be719d · requested by @tarman3</span></summary>
 <div class="body">
 <section class="notes"><h2>Requested by @tarman3</h2><p>Issue: **Boundary box stays visible after OK**
