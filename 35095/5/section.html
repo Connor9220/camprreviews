@@ -1,0 +1,167 @@
+<section class="review" id="review-5" data-job="35095-7813695681" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 5</span><span class="meta">2026-12-17 12:29 · PR head ed8a75a98a7 · main b3859be719d · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-5" src="5/demo.mp4" controls preload="metadata" playsinline poster="5/poster.jpg"></video><figcaption>Re-review on the PR build: Cancel after an earlier Dogbone Cancel now removes a new Drag Knife dressup (fixed); clicking a Dogbone bone marker selects no row; after OK on a new Boundary dressup its boundary box stays visible.</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="5/boundary_after_ok.png"><img src="5/boundary_after_ok.png" alt="New Boundary dressup on P_ZigZag_Fin1 after OK: the boundary box (dark box with dashed outline) stays shown over the part. Main hides it again on OK."></a><figcaption>New Boundary dressup on P_ZigZag_Fin1 after OK: the boundary box (dark box with dashed outline) stays shown over the part. Main hides it again on OK.</figcaption></figure><figure class="shot"><a href="5/dogbone_marker_click.png"><img src="5/dogbone_marker_click.png" alt="Dogbone panel on P_NoClear_Fin1 right after a mouse click on the front bone marker: the dressup is picked in 3D, but none of the 4 rows in the bone list is selected."></a><figcaption>Dogbone panel on P_NoClear_Fin1 right after a mouse click on the front bone marker: the dressup is picked in 3D, but none of the 4 rows in the bone list is selected.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="5/dressup-cancel.FCStd">dressup-cancel.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> Cancel on a new dressup now removes it even after the user has cancelled another dressup panel. All 7 dressup types with a panel were checked; the base op goes back into the Job, visible.</li>
+<li><strong>New, blocks the PR:</strong> after OK on a Boundary dressup (new or existing), the boundary box stays shown over the part. Main hides it again. One-line fix, tested below.</li>
+<li><strong>Blocks the PR (or drop the line from the description):</strong> clicking a bone marker in the 3D view does not select its row in the Dogbone panel, so the new &quot;marker selects list row&quot; feature does nothing.</li>
+<li>Dogbone toolpaths are identical to main (90 combinations). CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head 55c7085553a. The PR was reworked into 6 commits (head ed8a75a98a7, applied here on main b3859be719d):</p>
+<ul>
+<li>&quot;Remove new dressup by cancel&quot; was rewritten. <code>Create()</code> now commits the creation before the panel opens. The panel remembers that the dressup is new (<code>deleteOnReject</code>), and Cancel deletes it in its own &quot;Uncreate Dressup&quot; transaction instead of aborting the creation.</li>
+<li>New commits move the Dragknife, ZCorrect, Dogbone and Boundary panels onto <code>SimpleEditPanel</code>, add the Dogbone &quot;click a marker in 3D to select its list row&quot; feature, and drop tooltips from the <code>.ui</code> files (they now come from the property docs).</li>
+<li><code>DogboneII.py</code> (the dressup itself) has a small refactor: boundbox compare through <code>Path.Geom.pointsCoincide</code>, a list comprehension, and reworded property docs.</li>
+<li>The description now reads &quot;Remove dressup if after creating press Cancel&quot; and no longer says that Apply keeps it.</li>
+</ul>
+<p>The installed CAM Python matches the source, and <code>PathGui</code> was rebuilt after the <code>.ui</code> changes. The test FreeCAD was restarted before the screenshots and video.</p>
+<p>Test file: <code>dressup-cancel.FCStd</code>, the all-dressups file from the earlier runs (pocket-island part, one dressup of every type plus free Profile/Pocket ops).</p>
+<h2>Earlier blocking findings</h2>
+<p><strong>1. Cancel no longer removed a new dressup after an earlier Cancel: fixed.</strong> With the real mouse: double-click <code>DressupDogbone</code> and press Cancel, then select <code>R_RampM1_angle0</code>, CAM &gt; Path Dressup &gt; Drag Knife, Cancel. The new dressup is gone. R_RampM1_angle0 is back in the Job and visible, and the undo stack holds &quot;Create Dress-up&quot; and &quot;Uncreate Dressup&quot;. Undo brings the dressup back with its base op inside it, a second Undo removes it, and Redo replays both steps consistently.</p>
+<p><strong>2. Apply then Cancel removed the new dressup: closed by the description change.</strong> The behavior is unchanged (Apply, then Cancel still removes a new dressup), and the description no longer claims otherwise.</p>
+<h2>Cancel on a new dressup, every type</h2>
+<p>Fresh document; for each type: select a free op, run the command, Cancel.</p>
+<table>
+<thead>
+<tr>
+<th>Dressup</th>
+<th>Op</th>
+<th>Removed</th>
+<th>Base op back in Job, visible</th>
+<th>Leftovers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lead In/Out</td>
+<td>R_RampM1_angle0</td>
+<td>yes</td>
+<td>yes</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Dogbone</td>
+<td>P_NoClear_Fin1</td>
+<td>yes</td>
+<td>yes</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Dragknife</td>
+<td>R_StartAtEdge</td>
+<td>yes</td>
+<td>yes</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Tag</td>
+<td>R_Fin1_OneStep</td>
+<td>yes</td>
+<td>yes</td>
+<td>none</td>
+</tr>
+<tr>
+<td>AxisMap</td>
+<td>M_default</td>
+<td>yes</td>
+<td>yes</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Boundary</td>
+<td>P_ZigZag_Fin1</td>
+<td>yes</td>
+<td>yes</td>
+<td>boundary Stock removed</td>
+</tr>
+<tr>
+<td>Z Correct</td>
+<td>M_Fin1</td>
+<td>yes</td>
+<td>yes</td>
+<td>no InterpolationSurface left</td>
+</tr>
+</tbody>
+</table>
+<p>The object count was 71 before and after all seven rounds. No Report-view errors.</p>
+<h2>The four rewritten panels</h2>
+<ul>
+<li><strong>Dragknife:</strong> filterAngle / offset / pivot height set to 30°, 3 mm and 5 mm, then OK: all saved. Change, Apply, Cancel: reverted.</li>
+<li><strong>Dogbone:</strong> Style changed, Apply, Cancel: reverted. A new Dogbone on P_NoClear_Fin1 opens with 4 bones and 4 markers. Combos list the same entries as main.</li>
+<li><strong>ZCorrect:</strong> a probe file typed in and applied: <code>probefile</code> set, path corrected, one InterpolationSurface shown. After OK or Cancel, the surface is removed.</li>
+<li><strong>Boundary:</strong> Ext X- set to −20 mm and Inside turned off, then OK: both saved (the path went from 114 to 88 commands). The stock fields still write to the stock as you type, so nothing is lost by dropping the old <code>updateDressup()</code>. But see finding 1.</li>
+<li>Job panel Delete on Array and Boundary (their <code>onDelete</code> changed): base op back at the same position, visible, and the boundary Stock removed.</li>
+</ul>
+<h2>Finding 1: Boundary box stays visible after OK (blocks the PR)</h2>
+<p>The Boundary panel shows the boundary Stock while it is open, and restores the old visibility only in <code>cleanup(gui=True)</code> (<code>Path/Dressup/Gui/Boundary.py:65</code>). The old panel's <code>accept()</code> called <code>cleanup(True)</code>. <code>SimpleEditPanel.accept()</code> doesn't call it, and the <code>resetEdit()</code> → <code>unsetEdit()</code> → <code>abort()</code> path calls <code>cleanup(False)</code>. So after OK the box stays shown over the part, for every new Boundary dressup and every OK on an existing one. Cancel still hides it. On main (and at the last reviewed head), OK hides it again.</p>
+<p>Steps:</p>
+<ol>
+<li>Open <code>dressup-cancel.FCStd</code>, select <code>P_ZigZag_Fin1</code>.</li>
+<li>CAM &gt; Path Dressup &gt; Boundary, press OK.</li>
+<li>The new &quot;Boundary&quot; stock (Stock002) is visible (<code>Visibility = True</code>).</li>
+</ol>
+<p>Fix, tested in the running FreeCAD: on a new Boundary dressup with OK, and on OK in an existing one, the box was hidden afterwards and the edits were saved:</p>
+<pre><code class="language-python">    def accept(self):
+        super().accept()
+        if self.obj.Stock:
+            self.obj.Stock.Visibility = self.visibilityBoundary
+</code></pre>
+<h2>Finding 2: clicking a bone marker doesn't select its list row (blocks the PR, or drop the line from the description)</h2>
+<p>The description lists &quot;Dogbone: selection marker in 3d view selecting marker in task panel list&quot;. Clicking a marker in the 3D view never selected a row. This was tried 6 times with the real mouse, in top and isometric views, with the model made unselectable so the pick reaches the marker (<code>getObjectInfo</code> under the cursor: <code>DressupDogbone001</code>, component <code>&quot;&quot;</code>). Two things stop it:</p>
+<ul>
+<li><code>ViewProviderDressup.markerAtPoint()</code> (<code>Path/Dressup/Gui/DogboneII.py:253</code>) compares the picked point with the marker's base point in 3D and accepts it within one tool radius. The marker is a cylinder as tall as the cut depth range, and a click lands on its top or side. On P_NoClear_Fin1 the marker is 5.17 mm tall and the tool radius is 3 mm, so a click on the center of the marker top is 5.18 mm away and is rejected. Only a point within 3 mm of the bottom center matches, which can't be clicked through the marker.</li>
+<li>The panel still installs the CAM edge-only selection gate (<code>SelObserver</code> → <code>PST.eselect()</code>). That gate rejects marker picks, which have an empty sub-element, and also rejects the dressup's own path picks, whose sub-element is a G-code line, not &quot;Edge…&quot;. In a fresh session the click selects nothing at all. Because the gate is global and an old panel's observer clears it when it is garbage-collected, whether the gate is active varies.</li>
+</ul>
+<p><code>addSelection()</code> itself works: a programmatic selection at a marker's mid-height selected row 1 &quot;(47.00, 52.00): 1,6&quot;.</p>
+<p>Steps:</p>
+<ol>
+<li>Open <code>dressup-cancel.FCStd</code>, select <code>P_NoClear_Fin1</code>, CAM &gt; Path Dressup &gt; Dogbone (4 bones, 4 green markers).</li>
+<li>Click a marker in the 3D view.</li>
+<li>No row in the bone list gets selected.</li>
+</ol>
+<p>Tested in the running FreeCAD: with the selection gate removed and <code>markerAtPoint()</code> comparing XY distance only, a click on the front marker selected &quot;(47.00, 18.00): 0,5&quot;. The full change also means not installing the edge gate in this panel, and I tested that only by removing the gate at runtime, so I give no code.</p>
+<h2>Toolpaths: main vs PR</h2>
+<p>The PR changes <code>Path/Dressup/DogboneII.py</code>. cam-ab with main's own build (b3859be719d) as side A: Dogbone created headless on P_NoClear_Fin1, P_Offset_default, P_ZigZag_Fin1, R_default and R_Fin1_OneStep, for Side Left/Right × Style Dogbone / T-bone horizontal / T-bone long edge × Incision adaptive/fixed/custom (Custom 1.5 mm), 90 cases. Verdict <strong>IDENTICAL</strong> (command count, bone count and coordinate checksum).</p>
+<h2>Code review (medium) of the full PR</h2>
+<p>Candidates checked in FreeCAD and dropped:</p>
+<ul>
+<li>&quot;Cancel aborts its own Uncreate transaction from <code>unsetEdit()</code>&quot;: not reproduced. All 7 types are removed cleanly, and Undo and Redo of &quot;Uncreate Dressup&quot; restore a consistent Job.</li>
+<li>&quot;Boundary panel no longer saves stock edits&quot;: not reproduced. The stock editors write on every text change, and the edits were saved.</li>
+<li>&quot;Stale Dogbone bone list after Style/Side changes&quot;: the list refreshes on Apply. Listed under scope below.</li>
+<li><code>init</code> left True by <code>Create(..., mode=2)</code>, and the Transform (edit mode 1) removal: script-only, or covered by earlier runs.</li>
+<li>ZCorrect's <code>Placement.Base.z</code> assignment on a copy: moved over unchanged, also on main.</li>
+</ul>
+<h2>From the code (not reproduced)</h2>
+<ul>
+<li><code>Path/Dressup/Gui/DogboneII.py:168</code>: <code>updateUI()</code> compares the translated Incision combo text with <code>&quot;custom&quot;</code>. In a language that translates that entry, the Length field would stay disabled when Custom is chosen. The old code compared <code>obj.Incision</code>. Not testable here (English UI).</li>
+</ul>
+<h2>Not in the PR description (new since the last run)</h2>
+<ul>
+<li>The creation is now its own undo step. OK on a new dressup leaves two entries (create + edit). Cancel leaves &quot;Create …&quot; and &quot;Uncreate Dressup&quot;, and Undo brings the cancelled dressup back. (tested)</li>
+<li>Dogbone: changing Style, Side, Incision or Length no longer recomputes the bone list, markers and path right away. You need Apply. (tested)</li>
+<li>ZCorrect: a typed probe-file name is no longer applied on Enter. You need Apply or OK. (tested)</li>
+<li>Dragknife, ZCorrect and Dogbone fields take their tooltips from the property docs, and the Dogbone property docs are reworded. Dogbones loaded from an existing file keep the old saved text. (tested)</li>
+</ul>
+<h2>Optional</h2>
+<ul>
+<li><code>Dragknife.py:488</code>: the edit's undo entry is named &quot;Edit DressupAxisMap&quot;.</li>
+<li>Dogbone Length now shows 2 decimals instead of 3, so OK rounds a stored value (0.125 mm → 0.13 mm, measured).</li>
+</ul>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). The PR adds no tests.</p>
+<h2>Files</h2>
+<ul>
+<li><code>dressup-cancel.FCStd</code>: the all-dressups file used for every check above. Finding 1: select <code>P_ZigZag_Fin1</code>, CAM &gt; Path Dressup &gt; Boundary, OK. Finding 2: select <code>P_NoClear_Fin1</code>, CAM &gt; Path Dressup &gt; Dogbone, click a marker.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
