@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="35095-7813695681">
+<meta name="campr-job" content="35095-7815964966">
 <title>PR #35095 campr</title>
 <meta property="og:title" content="PR #35095: CAM: Dressups refactoring 1 - Viewprovider and Task panel">
-<meta property="og:image" content="5/poster.jpg">
+<meta property="og:image" content="6/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,139 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>5 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>6 reviews</span></div>
 <h1>CAM: Dressups refactoring 1 - Viewprovider and Task panel</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-5" data-job="35095-7813695681" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-6" data-job="35095-7815964966" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 6</span><span class="meta">2026-12-17 13:31 · PR head 3697f66ffa1 · main b3859be719d · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>Fixed: after OK on a Boundary dressup (new or existing), the boundary box is hidden again, and edits are still saved.</li>
+<li>Dogbone marker click from Top view: selects its row on a shallow cut, but not on a pocket deeper than the tool radius.</li>
+<li>Nothing else changed since the last run. OK still closes every dressup panel cleanly, and the CAM unit tests pass.</li>
+</ul>
+<p><strong>Dogbone marker click does nothing when the marker is taller than the tool radius</strong>
+With one 1 mm cut level, a Top-view click on a marker selects its row. On the full-depth pocket (two levels, marker 5.2 mm tall, tool radius 3 mm), every click selected the dressup but no row. <code>markerAtPoint()</code> measures 3D distance to the marker's bottom center, so a click on the top face is out of range. An XY-only comparison fixed it in a real-mouse test (code on the review page).</p>
+<ol>
+<li>Open the attached <code>dogbone-marker-depth.FCStd</code>, Top view.</li>
+<li>Double-click <code>Dogbone_Deep</code>, click a green marker: no row is selected.</li>
+<li>Same with <code>Dogbone_Shallow</code>: the row is selected.</li>
+</ol>
+<p><strong>Not in the PR description</strong>
+No new items since the last run.</p>
+</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>Issue: **Boundary box stays visible after OK**
+Should be fixed
+
+Issue: **clicking a Dogbone marker in 3D doesn&#x27;t select its row**
+As I see on the video from review, you try to select model shape instead of marker
+Try to do it from Top view
+
+&lt;img width=&quot;972&quot; height=&quot;373&quot; alt=&quot;Screenshot_20261217_200144_lossy&quot; src=&quot;https://github.com/user-attachments/assets/f431093d-3dcc-4450-a235-0d7bbf242d7f&quot; /&gt;</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-6" src="6/demo.mp4" controls preload="metadata" playsinline poster="6/poster.jpg"></video><figcaption>Real mouse, test display: a new Boundary dressup, then OK hides the boundary box again. Then from Top view: a marker click selects its row on a 1 mm cut but selects no row on the full-depth pocket (5.2 mm markers, 3 mm tool radius).</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="6/boundary_after_ok.png"><img src="6/boundary_after_ok.png" alt="After OK: the boundary box is hidden again (fixed since the last run)."></a><figcaption>After OK: the boundary box is hidden again (fixed since the last run).</figcaption></figure><figure class="shot"><a href="6/boundary_panel_open.png"><img src="6/boundary_panel_open.png" alt="Boundary panel open on P_ZigZag_Fin1: the boundary box (dashed outline) is shown while editing."></a><figcaption>Boundary panel open on P_ZigZag_Fin1: the boundary box (dashed outline) is shown while editing.</figcaption></figure><figure class="shot"><a href="6/dogbone_deep_click.png"><img src="6/dogbone_deep_click.png" alt="Top view, Dogbone_Deep (two cut levels, 5.2 mm markers): the same click selects no row and no marker is highlighted."></a><figcaption>Top view, Dogbone_Deep (two cut levels, 5.2 mm markers): the same click selects no row and no marker is highlighted.</figcaption></figure><figure class="shot"><a href="6/dogbone_shallow_click.png"><img src="6/dogbone_shallow_click.png" alt="Top view, Dogbone_Shallow (one cut level, 1 mm markers): clicking the front-right marker selects row (47.00, 18.00) and highlights the marker."></a><figcaption>Top view, Dogbone_Shallow (one cut level, 1 mm markers): clicking the front-right marker selects row (47.00, 18.00) and highlights the marker.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="6/dogbone-marker-depth.FCStd">dogbone-marker-depth.FCStd</a></li><li><a href="6/dressup-cancel.FCStd">dressup-cancel.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> after OK on a Boundary dressup, the boundary box is hidden again. Checked on new and existing Boundary dressups, with Apply, OK and Cancel. Edits are still saved.</li>
+<li><strong>Partly working (blocks the PR):</strong> in Top view, clicking a Dogbone marker selects its list row when the cut is shallow. On a pocket cut in two depth levels (marker 5.2 mm tall, tool radius 3 mm), the same click selects nothing. Comparing the click with the marker in XY only fixed it (tested).</li>
+<li>Nothing else changed since the last run. OK still closes the Dragknife, Dogbone, ZCorrect, Lead In/Out and AxisMap panels cleanly. CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head ed8a75a98a7. The new head is 3697f66ffa1. The only code difference is in <code>PathPythonGui/simple_edit_panel.py</code>. <code>accept()</code> now calls <code>cleanup(True)</code> instead of calling <code>resetEdit()</code>, <code>closeDialog()</code> and <code>recompute()</code> itself. <code>cleanup(True)</code> now also calls <code>resetEdit()</code>. So subclass <code>cleanup()</code> overrides, like Boundary's visibility restore, now run on OK.</p>
+<p>The review tree matches the PR head for all CAM files, and the installed CAM Python matches the source. The test FreeCAD was running this build. All checks used the real mouse on the tree's own display.</p>
+<h2>Earlier finding 1: Boundary box stays visible after OK: fixed</h2>
+<ul>
+<li>New Boundary on <code>P_ZigZag_Fin1</code>, OK: the new boundary Stock has <code>Visibility = False</code>. The base op is hidden inside the dressup.</li>
+<li>Existing Boundary: open, Apply, OK: box hidden. Open again, Cancel: box hidden and the dressup kept.</li>
+<li>Existing Boundary: open, untick &quot;Inside&quot;, OK: <code>Inside</code> saved as False, box hidden.</li>
+</ul>
+<p>Screenshots: <code>boundary_panel_open.png</code> (box shown while editing) and <code>boundary_after_ok.png</code> (hidden after OK).</p>
+<h2>Earlier finding 2: clicking a Dogbone marker: works on shallow cuts only</h2>
+<p>The requester said the earlier video clicked the model, not the marker, and asked for a retry from Top view. Here is what I measured.</p>
+<p>Setup: the pocket-island part (<code>dogbone-marker-depth.FCStd</code>), Top view, other paths and the stock hidden, the model left visible. Under the cursor, <code>getObjectInfo</code> returned the Dogbone dressup (the marker), not the part. Every click below selected the dressup in FreeCAD's selection, so each click did reach the marker.</p>
+<table>
+<thead>
+<tr>
+<th>Dogbone</th>
+<th>Base op</th>
+<th>Cut levels</th>
+<th>Marker height</th>
+<th>Tool radius</th>
+<th>Top-view click on a marker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dogbone_Shallow</td>
+<td>P_NoClear_Shallow (copy of P_NoClear_Fin1, Start Depth 14 mm)</td>
+<td>1</td>
+<td>1 mm</td>
+<td>3 mm</td>
+<td>row selected (2 of 2 markers tried)</td>
+</tr>
+<tr>
+<td>Dogbone_Deep</td>
+<td>P_NoClear_Fin1 (unchanged from the file)</td>
+<td>2</td>
+<td>5.175 mm</td>
+<td>3 mm</td>
+<td>no row (every click: 9 on 2 markers, in 3 panel sessions)</td>
+</tr>
+</tbody>
+</table>
+<p>So the requester's result is right for a shallow cut. The feature still fails when the marker is taller than the tool radius. <code>markerAtPoint()</code> (<code>Path/Dressup/Gui/DogboneII.py:253</code>) measures the 3D distance from the clicked point to the marker's bottom center. A Top-view click lands on the marker's top face, one marker height above that center. When the marker is taller than the tool radius, the distance is always larger than the radius and the click is rejected. Measured point: click (46.5, 18.5) on the top at z 17.175, marker base (47.88, 17.12, 12): distance 5.53 mm against a 3 mm limit. A scripted selection at the marker's mid-height selects the row.</p>
+<p>A pocket deeper than the tool radius is ordinary dogbone use (for example a 6 mm tool through 12 mm sheet), so I keep this as blocking.</p>
+<p>The earlier run also blamed the CAM edge-only selection gate. In this session, every click that landed on a marker selected the dressup, so that part did not reproduce. I dropped it.</p>
+<p><strong>Fix tested in the running FreeCAD:</strong> comparing XY distance only. With the selection gate left as it is, real Top-view clicks on Dogbone_Deep selected row 0 &quot;(47.00, 18.00): 0,5&quot; and row 2 &quot;(13.00, 52.00): 2,7&quot;. XY distance is never larger than the 3D distance, so shallow markers still work.</p>
+<pre><code class="language-python">    def markerAtPoint(self, point):
+        &quot;&quot;&quot;Returns index of marker from given point&quot;&quot;&quot;
+        v = FreeCAD.Vector(point)
+        candidates = [
+            (i, math.hypot(m.pt.x - v.x, m.pt.y - v.y)) for i, m in enumerate(self.panel.markers)
+        ]
+        candidate = min(candidates, key=lambda p: p[1])
+        return candidate[0] if candidate[1] &lt;= self.panel.markers[0].r else -1
+</code></pre>
+<p>(<code>math</code> needs importing in that file.)</p>
+<p>Steps:</p>
+<ol>
+<li>Open <code>dogbone-marker-depth.FCStd</code>, switch to Top view.</li>
+<li>Double-click <code>Dogbone_Deep</code> in the tree.</li>
+<li>Click the top of any green marker in the pocket: no row is selected.</li>
+<li>Do the same with <code>Dogbone_Shallow</code>: the row is selected.</li>
+</ol>
+<p>Video <code>demo.mp4</code> shows both. Stills: <code>dogbone_shallow_click.png</code> and <code>dogbone_deep_click.png</code>.</p>
+<h2>Did the new commit break anything?</h2>
+<p>OK through the new <code>accept()</code> → <code>cleanup(True)</code> path, existing dressups (real mouse):</p>
+<ul>
+<li>Dragknife, ZCorrect, Lead In/Out (after Apply) and AxisMap: panels close, nothing left in edit, no Report-view errors.</li>
+<li>Dogbone: after OK the marker switch is off and empty, and the view provider has no panel.</li>
+<li>ZCorrect: no InterpolationSurface left.</li>
+<li>New Dogbone on two ops: OK kept both dressups. Cancel on a new Dogbone removed it, and its base op went back into Operations.</li>
+</ul>
+<p><code>resetEdit()</code> now runs after <code>clearTaskPanel()</code>, so <code>unsetEdit()</code> no longer calls <code>abort()</code> on OK. That <code>abort()</code> only aborted an already-committed transaction, so nothing is lost.</p>
+<h2>Code review (medium)</h2>
+<p>The candidates repeat items the earlier runs already tested or listed: Boundary stock edits, the Uncreate transaction, the stale Dogbone list, the translated &quot;custom&quot; check, Transform mode, the Dragknife fields, the ZCorrect Enter key and the Dragknife undo name. One new claim was &quot;the view provider's <code>addSelection</code> is never called because it isn't registered as an observer&quot;. The real clicks above contradict it: the shallow marker click selected its row. Dropped. One new nit about <code>attach()</code> removing the base op from only the first group: not blocking, left out per the re-review scope.</p>
+<h2>Not in the PR description</h2>
+<p>No new scope changes since the last run.</p>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). No new tests.</p>
+<h2>Files</h2>
+<ul>
+<li><code>dogbone-marker-depth.FCStd</code>: the pocket-island part with <code>Dogbone_Shallow</code> (works) and <code>Dogbone_Deep</code> (no row selected), used for the Dogbone check above.</li>
+<li><code>dressup-cancel.FCStd</code>: the earlier run's all-dressups file, used for the Boundary and OK checks.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-5" data-job="35095-7813695681" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 5</span><span class="meta">2026-12-17 12:29 · PR head ed8a75a98a7 · main b3859be719d · requested by @tarman3</span></summary>
 <div class="body">
 
