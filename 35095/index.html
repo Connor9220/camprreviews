@@ -68,26 +68,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Dressups refactoring 1 - Viewprovider and Task panel</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-6" data-job="35095-7815964966" data-state="draft">
+<section class="review" id="review-6" data-job="35095-7815964966" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 6</span><span class="meta">2026-12-17 13:31 · PR head 3697f66ffa1 · main b3859be719d · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Fixed: after OK on a Boundary dressup (new or existing), the boundary box is hidden again, and edits are still saved.</li>
-<li>Dogbone marker click from Top view: selects its row on a shallow cut, but not on a pocket deeper than the tool radius.</li>
-<li>Nothing else changed since the last run. OK still closes every dressup panel cleanly, and the CAM unit tests pass.</li>
-</ul>
-<p><strong>Dogbone marker click does nothing when the marker is taller than the tool radius</strong>
-With one 1 mm cut level, a Top-view click on a marker selects its row. On the full-depth pocket (two levels, marker 5.2 mm tall, tool radius 3 mm), every click selected the dressup but no row. <code>markerAtPoint()</code> measures 3D distance to the marker's bottom center, so a click on the top face is out of range. An XY-only comparison fixed it in a real-mouse test (code on the review page).</p>
-<ol>
-<li>Open the attached <code>dogbone-marker-depth.FCStd</code>, Top view.</li>
-<li>Double-click <code>Dogbone_Deep</code>, click a green marker: no row is selected.</li>
-<li>Same with <code>Dogbone_Shallow</code>: the row is selected.</li>
-</ol>
-<p><strong>Not in the PR description</strong>
-No new items since the last run.</p>
-</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>Issue: **Boundary box stays visible after OK**
+<section class="notes"><h2>Requested by @tarman3</h2><p>Issue: **Boundary box stays visible after OK**
 Should be fixed
 
 Issue: **clicking a Dogbone marker in 3D doesn&#x27;t select its row**
