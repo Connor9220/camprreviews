@@ -1,0 +1,112 @@
+<section class="review" id="review-10" data-job="35095-7841063233" data-state="draft">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 10</span><span class="meta">2026-12-18 08:20 · PR head c332e3107c1 · main f9e797b56e1 · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>The new unit-field commit works here: Lead In/Out, Boundary, Dogbone, Dragknife and Axis Map panels save on OK, and Cancel undoes the edits.</li>
+<li>Blocking (from the code): the checkboxes now use a Qt 6.7+ signal, so on older Qt the Lead In/Out, Boundary and Axis Map panels would not open. Switching to <code>toggled</code> was tested and works.</li>
+<li>Earlier fixes still hold. CAM unit tests pass.</li>
+</ul>
+<h3>From the code (not reproduced)</h3>
+<p><strong>Checkbox hookups need Qt 6.7+ (blocking)</strong>
+<code>connectWidget(..., signal=&quot;checkStateChanged&quot;)</code> runs <code>getattr(widget, signal)</code>. <code>QCheckBox.checkStateChanged</code> only exists from Qt 6.7, so on Qt 6.4-6.6 (e.g. Ubuntu 24.04) the panel constructor raises <code>AttributeError</code>. Main's Boundary panel had a <code>hasattr(..., &quot;checkStateChanged&quot;)</code> fallback to <code>stateChanged</code>, and this PR drops it. Affected: <code>LeadInOut.py:621-623</code>, <code>Boundary.py:65</code>, <code>AxisMap.py:208</code>. I couldn't reproduce it (this build has Qt 6.11). Using <code>signal=&quot;toggled&quot;</code> for those five calls was tested here: each checkbox updated its property right away, and Cancel restored it.</p>
+<h3>Not in the PR description</h3>
+<ul>
+<li>Boundary panel: new Retract threshold field (tested)</li>
+<li>Dogbone Length is now a unit field with an expression button (tested)</li>
+<li>Combos and checkboxes in Lead In/Out, Dogbone, Axis Map and Boundary now write to the object as they change, not on Apply/OK; Cancel still reverts them (tested)</li>
+</ul>
+</div></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-10" src="10/demo.mp4" controls preload="metadata" playsinline poster="10/poster.jpg"></video><figcaption>PR build: Lead In/Out panel (Style In change hides Angle, Extend In and Rapid plunge saved on OK), then the Boundary panel&#x27;s new Retract threshold field and Inside checkbox, saved on OK.</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="10/boundary_panel.png"><img src="10/boundary_panel.png" alt="PR build: Boundary dressup panel with the new Retract threshold field under the boundary body group."></a><figcaption>PR build: Boundary dressup panel with the new Retract threshold field under the boundary body group.</figcaption></figure><figure class="shot"><a href="10/dogbone_panel.png"><img src="10/dogbone_panel.png" alt="PR build: Dogbone panel with Incision custom; Length is now a unit field (0.1181 in = 3 mm) and the disabled bones stay unchecked."></a><figcaption>PR build: Dogbone panel with Incision custom; Length is now a unit field (0.1181 in = 3 mm) and the disabled bones stay unchecked.</figcaption></figure><figure class="shot"><a href="10/leadinout_panel.png"><img src="10/leadinout_panel.png" alt="PR build: Lead In/Out panel after the move to the shared panel; Radius fields driven by an expression show read-only."></a><figcaption>PR build: Lead In/Out panel after the move to the shared panel; Radius fields driven by an expression show read-only.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="10/work_dogbone-custom-length.FCStd">work_dogbone-custom-length.FCStd</a></li><li><a href="10/work_dressup-cancel.FCStd">work_dressup-cancel.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li>The new commit (unit fields in the shared dressup panel) works on this build: Lead In/Out, Boundary, Dogbone, Dragknife and Axis Map panels open, save on OK, and Cancel undoes the edits.</li>
+<li>Blocking, from the code: the checkboxes are now hooked to a Qt signal that only exists in Qt 6.7 and later. On an older Qt (e.g. Ubuntu 24.04's Qt 6.4) the Lead In/Out, Boundary and Axis Map panels would fail to open. Not reproducible here (Qt 6.11). Using <code>toggled</code> instead was tested and works.</li>
+<li>The earlier fixes still hold. CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head 9ff3bebd9aa. The new head is c332e3107c1, rebased on main f9e797b56e1 (no CAM changes in main between the two bases). Apart from one new commit, the CAM diff is two moved blocks (<code>setupWidgets()</code> in Boundary and Dogbone), with no change in behavior.</p>
+<p>The new commit, &quot;Added QuantitySpinBox to SimpleEditPanel&quot;:</p>
+<ul>
+<li><code>SimpleEditPanel.connectWidget()</code> now takes a <code>signal</code> argument that connects the widget straight to <code>getFields()</code>, and binds <code>Gui::QuantitySpinBox</code> widgets through the CAM <code>QuantitySpinBox</code> helper. <code>setFields()</code> can block signals.</li>
+<li>Lead In/Out, Dragknife and Axis Map drop their own spin-box wiring and use it. Lead In/Out's visibility code is rewritten into one loop.</li>
+<li>Dogbone's Length field becomes a <code>Gui::QuantitySpinBox</code>.</li>
+<li>Boundary gets a new Retract threshold field.</li>
+</ul>
+<p>How this was tested: in the PR's FreeCAD GUI (Qt 6.11.3), on the class-tray model and the all-dressups file from the earlier runs (<code>dressup-panels</code> = <code>work_dressup-cancel.FCStd</code>, <code>work_dogbone-custom-length.FCStd</code>). Fields were set through the panel widgets (<code>gui_steps</code>, Qt and mouse mode), and OK/Cancel were pressed through the panel's buttons.</p>
+<h2>Checked, fine</h2>
+<table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>What was done</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lead In/Out</td>
+<td>Style In Tangent to Arc, Lead Out off, Rapid plunge on, Extend In 10 mm, then Cancel</td>
+<td>Each change written right away (Angle shows for Arc, label switches to &quot;Radius&quot;). Cancel restores all four</td>
+</tr>
+<tr>
+<td>Lead In/Out</td>
+<td>Extend In 0.5 in, Offset Out 0.1 in, Style Out Tangent, OK</td>
+<td>Saved (12.7 mm, 2.54 mm, Tangent)</td>
+</tr>
+<tr>
+<td>Lead In/Out</td>
+<td>Radius In/Out driven by an expression</td>
+<td>Shown read-only, expression kept after edits</td>
+</tr>
+<tr>
+<td>Boundary</td>
+<td>Retract threshold 0.25 in, uncheck Inside, OK</td>
+<td>RetractThreshold 6.35 mm, Inside False, boundary box hidden again, path up to date</td>
+</tr>
+<tr>
+<td>Dogbone (Incision custom, bones 0,5 off)</td>
+<td>Opens with Length enabled (0.0787 in) and row (47,18) unchecked; Length 3 mm; Incision adaptive and back; uncheck (13,52); OK</td>
+<td>Custom 3 mm, blacklist [0, 2, 5, 7], up to date</td>
+</tr>
+<tr>
+<td>Dragknife</td>
+<td>Pivot height 5 mm, Angle 30°, OK</td>
+<td>pivotheight 5.0, filterAngle 30°</td>
+</tr>
+<tr>
+<td>Axis Map</td>
+<td>Radius 12 mm, Reverse on, OK</td>
+<td>Radius 12 mm, Reverse True</td>
+</tr>
+</tbody>
+</table>
+<p>No new tracebacks in the Report view. The Boundary .ui now has a second top-level grid layout, but it lays out correctly: the Retract threshold row and the Inside checkbox sit under the boundary body group.</p>
+<p>This PR changes no toolpath code, so there is no cam-ab run.</p>
+<h2>Blocking (from the code, not reproduced)</h2>
+<p><strong>Checkbox hookups need Qt 6.7 or later.</strong> <code>connectWidget()</code> does <code>getattr(widget, signal).connect(...)</code>, and the new calls pass <code>signal=&quot;checkStateChanged&quot;</code>. Those calls are Lead In/Out <code>InvertIn</code>, <code>InvertOut</code> and <code>RapidPlunge</code> (<code>Path/Dressup/Gui/LeadInOut.py:621-623</code>), Boundary <code>Inside</code> (<code>Path/Dressup/Gui/Boundary.py:65</code>), and Axis Map <code>Reverse</code> (<code>Path/Dressup/Gui/AxisMap.py:208</code>). <code>QCheckBox.checkStateChanged</code> was added in Qt 6.7. On older Qt the getattr raises <code>AttributeError</code> in the panel's constructor, so these three dressups could not be edited. Main's own Boundary panel had a fallback for exactly this (<code>if hasattr(self.form.stockInside, &quot;checkStateChanged&quot;):  # Qt version &gt;= 6.7.0 ... else: stateChanged</code>, main <code>Path/Dressup/Gui/Boundary.py:187</code>), and the PR drops it. Main still builds against older Qt 6 elsewhere too: the BIM workbench guards the same signal with <code>hasattr(..., &quot;checkStateChanged&quot;)  # Qt version &gt;= 6.7.0</code>, and <code>src/Gui</code> has <code>QT_VERSION_CHECK(6, 3/6, 5)</code> branches. This build has Qt 6.11.3, so the failure can't be shown here.</p>
+<p>Fix tested here: mapping <code>checkStateChanged</code> to <code>toggled</code> (available on every QAbstractButton in all Qt versions) in the running FreeCAD. Lead In/Out RapidPlunge and InvertIn, Boundary Inside and Axis Map Reverse each wrote the new value as soon as the box was clicked, and Cancel put the old value back.</p>
+<h2>Code review (medium)</h2>
+<p>Nine candidates. The only new one tied to the new commit is the Qt 6.7 signal above. The rest are in code earlier runs already covered and are not repeated: Cancel on a new dressup (tested working for all types in earlier runs), Transform (edit mode 1), <code>init</code> left set by <code>Create(..., mode=2)</code>, the Dogbone bone list not following Style/Side until Apply (same before this commit), the ZCorrect probe file not applied on Enter, the unused <code>mode</code> argument, <code>abort()</code> not closing the dialog, and <code>attach()</code> stopping at the first group.</p>
+<h2>Not in the PR description</h2>
+<p>New since the last run:</p>
+<ul>
+<li>Boundary panel: new <strong>Retract threshold</strong> field (the property existed but had no panel field). Tested: shown, saved on OK.</li>
+<li>Dogbone <strong>Length</strong> is now a unit field with an expression button, shown in the user's units (in inches here: 0.0787 in for 2 mm). Tested.</li>
+<li>Combo boxes and checkboxes in Lead In/Out, Dogbone, Axis Map and Boundary now write to the object as soon as they change, not on Apply/OK. Cancel still reverts them. Tested.</li>
+</ul>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). No new tests.</p>
+<h2>Files</h2>
+<ul>
+<li><code>work_dressup-cancel.FCStd</code>: the all-dressups file used for the panel checks and the video (the same file earlier runs used, unchanged).</li>
+<li><code>work_dogbone-custom-length.FCStd</code>: the Dogbone custom-length file from the last run, unchanged.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
