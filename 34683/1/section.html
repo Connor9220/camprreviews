@@ -1,0 +1,101 @@
+<section class="review" id="review-1" data-job="34683-session-20261218-121552" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-18 12:16 · PR head  · main 8ee7cf8aaff · requested by @Connor9220</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 0 tests · OK</code></p>
+
+
+
+<div class="summary"><h1>PR #34683: CAM: wire up the G0 collapse pass so Filter Inefficient Moves works again</h1>
+<p>Author: Daweut. Head e16d8fe6d3e, applied to upstream/main 8ee7cf8aaff in review3. Python only: <code>Path/Post/Processor.py</code> and <code>CAMTests/TestProcessorOptimizations.py</code>.</p>
+<h2>Verdict: not ready to merge</h2>
+<p>One blocker: the PR is the first caller of <code>collapse_g0()</code>, and that function crashes on its F check. Two existing CAM tests fail. The fix is two lines and was tested.</p>
+<h2>What the PR changes</h2>
+<ul>
+<li><code>_optimize_g0()</code> gets fixed and wired up. It returns early unless <code>FILTER_INEFFICIENT_MOVES</code> is set. It drops the dead <code>cmd</code> / <code>section_state[&quot;previous&quot;]</code> code, imports <code>collapse_g0</code>, and calls <code>_edit_item_list()</code> with the right arguments.</li>
+<li><code>export2()</code> calls <code>_optimize_g0()</code> after all expansions and before <code>_optimize_duplicates_doubles()</code>.</li>
+<li>New <code>TestOptimizeG0</code> class with 4 tests: collapse, option off, the #31965 sequences, and no collapse across postables or text blocks.</li>
+<li>Earlier review: awgrover asked for changes (removal of the de-dup barrier, test cleanup). The author explained that the barrier is structural (one <code>collapse_g0()</code> call per postable), added a boundary test and cleaned up the tests. awgrover approved on e16d8fe.</li>
+</ul>
+<h2>Defect (blocks the PR)</h2>
+<h3><code>collapse_g0()</code> crashes on rapids with F</h3>
+<p><code>PathOptimizationUtils.py:218</code>: <code>compatible_F()</code> returns <code>math.isclose(g0_f, cmd_f, 1e-4)</code>. <code>math</code> is never imported, and <code>isclose()</code> takes <code>rel_tol</code> only as a keyword (<code>TypeError: isclose() takes exactly 2 positional arguments (3 given)</code>). The code is only reached when two consecutive rapids chain on one axis and both carry an F. That happens when the post adds F to rapids (<code>f_for_rapid_moves</code>), or when translated drill cycles write explicit <code>G0 X Y Z F</code> moves.</p>
+<p>Test run in review3 (<code>campr test</code>), CAM part:</p>
+<pre><code>Ran 2414 tests in 49.594s
+FAILED (errors=2, skipped=11, expected failures=4)
+ERROR: test_full_export_no_crash (CAMTests.TestEstlCamPost...)
+ERROR: test_full_export_no_crash (CAMTests.TestOpenSBPPost...)
+  File &quot;.../PathOptimizationUtils.py&quot;, line 218, in compatible_F
+    return math.isclose(g0_f, cmd_f, 1e-4)
+NameError: name 'math' is not defined
+</code></pre>
+<p>Both tests set <code>filter_inefficient_moves = True</code> and pass on main (main's <code>Processor.py</code> swapped into the build tree: EstlCam 3 OK, OpenSBP 55 OK). Both test files are older than the PR's base, so its CI will fail too. CI is still pending approval.</p>
+<p>Direct check: <code>collapse_g0([G1 X0 Y0 Z0, G0 X0 Y0 Z5 F100, G0 X0 Y0 Z10 F100, G1 X10 Y0 Z0])</code></p>
+<ul>
+<li>PR as is: <code>NameError: name 'math' is not defined</code></li>
+<li>with the fix: <code>G1 X0 Y0 Z0</code>, <code>G0 F100 X0 Y0 Z10</code>, <code>G1 X10 Y0 Z0</code></li>
+</ul>
+<p>Fix (applied to the build copy, tested, then reverted):</p>
+<pre><code class="language-diff">+import math
+ from collections.abc import Iterator
+ ...
+-            return math.isclose(g0_f, cmd_f, 1e-4)
++            return math.isclose(g0_f, cmd_f, rel_tol=1e-4)
+</code></pre>
+<p>With the fix: TestEstlCamPost 3 OK, TestOpenSBPPost 55 OK (3 expected failures), TestProcessorOptimizations 33 OK, full TestCAMApp <code>Ran 2411 tests, OK (skipped=11, expected failures=4)</code>.</p>
+<h2>Issue #31965: fixed</h2>
+<p>Headless probe: a mock job, the linuxcnc post on a 3-axis machine, XY before Z after tool change on, and the issue's moves (<code>G0 Z15</code>, <code>G0 X19.932 Y13.077</code>, <code>G0 Z3</code>, plunge, arc, retract, traverse, descend). With the filter off and with it on, the output is the same 15 motion lines: <code>M6 T1</code>, <code>G0 X19.932 Y13.077</code>, <code>G0 Z15</code>, <code>G0 Z3</code>, ... The XY rapid stays first, and the dog-leg after the arc is kept.</p>
+<p>On main the filter option is read from the machine but never used, so the issue doesn't reproduce on main either. The old string filter that culled the move was removed in #31722.</p>
+<h2>Real but separate (also on main)</h2>
+<p>On real jobs, the filter changes nothing. Posted with linuxcnc on a 3-axis machine, XY before Z on, filter off vs on:</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Lines off</th>
+<th>Lines on</th>
+<th>G0 off</th>
+<th>G0 on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pocket-island-variants (26 ops)</td>
+<td>3159</td>
+<td>3159</td>
+<td>776</td>
+<td>776</td>
+</tr>
+<tr>
+<td>class-tray-A-no-workplane</td>
+<td>6156</td>
+<td>6156</td>
+<td>350</td>
+<td>350</td>
+</tr>
+</tbody>
+</table>
+<p>The diff is only the output time stamp. Adding F to rapids made no difference either. Operations write only the axes that move (<code>G0 Z15</code>, then <code>G0 X.. Y..</code>). <code>collapse_g0()</code> compares the written parameters, not the merged machine state; its docstring says it assumes operations write all of X, Y and Z. So two modal Z rapids never chain. This is how <code>collapse_g0()</code> was designed in #31722, not something this PR causes.</p>
+<h2>Checked, fine</h2>
+<ul>
+<li>Gate: <code>_optimize_g0()</code> returns before touching anything when the option is off (new test, and the probes above).</li>
+<li>Postable boundary: one <code>collapse_g0()</code> call per postable, each with a fresh machine state. Text blocks (<code>path</code> None) are skipped.</li>
+<li>Order: it runs after all expansions and before modal dedup, the spot awgrover confirmed.</li>
+<li><code>item.Path = ...</code> goes through <code>Postable</code>'s <code>Path</code> setter and updates <code>path</code>.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<p>Nothing. The diff only does what the description says.</p>
+<h2>Other test results</h2>
+<p>The <code>campr test</code> run also reported failures outside CAM: OpenSCAD <code>test_import_linear_extrude</code> (4004.97 != 4000.0) and the Base gtest <code>CrashReporterTests.realCrashCapturesUsableFrames</code>. The PR touches only CAM Python, so these are unrelated.</p>
+<h2>From the code (not reported)</h2>
+<ul>
+<li>A bare <code>M6</code> with no <code>T</code> in an operation path raises <code>KeyError: 'T'</code> in <code>MachineState</code>. It also happens with the filter off, so it's on main, not from this PR.</li>
+<li><code>opensbp_post.py</code> overrides <code>_optimize_gcode()</code> to turn this filter off, but <code>Processor</code> no longer has <code>_optimize_gcode()</code>, so that override is dead since #31722. With this PR, an OpenSBP machine with the option on gets the collapse. With the fix, TestOpenSBPPost passes. Real impact not shown.</li>
+</ul>
+<h2>Not done</h2>
+<p>No GUI test: the change is post processor only, so it was exercised headless with FreeCADCmd. No video.</p>
+</div>
+</div>
+</details>
+</section>

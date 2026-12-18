@@ -1,5 +1,15 @@
 [
  {
+  "pr": 34683,
+  "run": 1,
+  "job": "34683-session-20261218-121552",
+  "title": "CAM: wire up the G0 collapse pass so Filter Inefficient Moves works again",
+  "date": "2026-12-18 12:16",
+  "requester": "Connor9220",
+  "poster": false,
+  "head": ""
+ },
+ {
   "pr": 35095,
   "run": 10,
   "job": "35095-7841063233",
