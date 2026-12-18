@@ -1,0 +1,119 @@
+<section class="review" id="review-9" data-job="35095-7830739814" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 9</span><span class="meta">2026-12-18 01:43 · PR head 9ff3bebd9aa · main b3859be719d · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="9/pr_custom_length_enabled.png"><img src="9/pr_custom_length_enabled.png" alt="PR: Dogbone_Deep saved with Incision custom, 2 mm. The panel opens with Length enabled (2.00); the disabled (47, 18) bone stays unchecked."></a><figcaption>PR: Dogbone_Deep saved with Incision custom, 2 mm. The panel opens with Length enabled (2.00); the disabled (47, 18) bone stays unchecked.</figcaption></figure><figure class="shot"><a href="9/pr_dogbone_markers.png"><img src="9/pr_dogbone_markers.png" alt="PR: Top view while the panel is open. Green markers on the enabled corners, red on the disabled (47, 18) corner."></a><figcaption>PR: Top view while the panel is open. Green markers on the enabled corners, red on the disabled (47, 18) corner.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="9/dogbone-custom-length.FCStd">dogbone-custom-length.FCStd</a></li><li><a href="9/dogbone-disabled-bones.FCStd">dogbone-disabled-bones.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li><strong>Fixed:</strong> a Dogbone saved with Incision &quot;custom&quot; now opens with the Length field enabled, and an edited length is saved on OK.</li>
+<li>Disabled bones, marker clicks, OK and Cancel still work as in the last run. No new problems found.</li>
+<li>CAM unit tests pass (2405 run, OK).</li>
+</ul>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head 80ab09c4178. The new head is 9ff3bebd9aa, on the same main (b3859be719d). The only CAM change is one line in <code>Path/Dressup/Gui/DogboneII.py</code>: <code>setupUi()</code> now calls <code>updateUI()</code> instead of <code>updateBoneList()</code>. That is the fix the last run tested. <code>updateUI()</code> sets the Length field's enabled state and then rebuilds the bone list.</p>
+<p><strong>How this was tested:</strong> the freecad-review3 MCP server did not connect at the start of this run, so the checks ran in the real FreeCAD GUI on a private off-screen X display, started from <code>cam-ab</code> probes: main's full build (b3859be719d) on side A, this PR's build on side B. The panel was opened with <code>setEdit()</code>, the Length field was typed into with key presses, and OK/Cancel were pressed through the panel's own buttons. There is no video this run.</p>
+<h2>Earlier blocking finding: custom Length disabled on open: fixed</h2>
+<p>File <code>dogbone-custom-length.FCStd</code> (from the last run): <code>Dogbone_Deep</code> with Incision = custom, Custom = 2 mm.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incision on open</td>
+<td>custom</td>
+<td>custom</td>
+</tr>
+<tr>
+<td>Length field and label on open</td>
+<td>enabled, 2.000</td>
+<td>enabled, 2.00</td>
+</tr>
+<tr>
+<td>Incision to &quot;adaptive&quot;</td>
+<td>disabled</td>
+<td>disabled</td>
+</tr>
+<tr>
+<td>Back to &quot;custom&quot;</td>
+<td>enabled</td>
+<td>enabled</td>
+</tr>
+<tr>
+<td>Type 3, OK</td>
+<td>Custom = 3 mm</td>
+<td>Custom = 3 mm</td>
+</tr>
+</tbody>
+</table>
+<h2>The earlier fixes still hold</h2>
+<p>File <code>dogbone-disabled-bones.FCStd</code>: <code>Dogbone_Deep</code> with the (47, 18) corner (bones 0 and 5) turned off. Opened fresh, no recompute.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rows on open</td>
+<td>empty list (also on main)</td>
+<td>(47, 18) unchecked, other 3 checked</td>
+</tr>
+<tr>
+<td>Length field (Incision adaptive)</td>
+<td>disabled</td>
+<td>disabled</td>
+</tr>
+<tr>
+<td>OK without changes</td>
+<td>blacklist [] (also on main)</td>
+<td>[0, 5], 31 cutting moves</td>
+</tr>
+<tr>
+<td>Reopen, uncheck (13, 52), OK</td>
+<td>[2, 7]</td>
+<td>[0, 2, 5, 7], 27 cutting moves</td>
+</tr>
+<tr>
+<td>Reopen, Cancel</td>
+<td>dressup kept</td>
+<td>dressup kept, blacklist unchanged</td>
+</tr>
+<tr>
+<td>Marker clicks (point 1 mm off each marker's axis)</td>
+<td>no feature on main</td>
+<td>4 of 4 select their own row</td>
+</tr>
+</tbody>
+</table>
+<h2>Code review (medium)</h2>
+<p>Nine candidates. None is new and blocking:</p>
+<ul>
+<li>Already covered by earlier runs, not repeated: <code>init</code> left set by <code>Create(..., mode=2)</code>, Transform (edit mode 1), the bone list not following Style/Side changes until Apply, Dogbone Length decimals, the ZCorrect probe file not applied on Enter, the unused <code>mode</code> argument, and the Tags debug code.</li>
+<li>Dogbone combos showing lowercase enum values: an earlier run found that the combos list the same entries as main. Dropped.</li>
+<li>Tags edits written after the transaction commits (<code>Tags.py:108</code>): the same order is on main. Not this PR.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<p>No new user-facing changes since the last run.</p>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2405 tests run, OK (11 skipped, 4 expected failures). No new tests.</p>
+<h2>Files</h2>
+<ul>
+<li><code>dogbone-custom-length.FCStd</code>: the repro for the finding fixed here (Incision = custom, Length 2 mm).</li>
+<li><code>dogbone-disabled-bones.FCStd</code>: used to check that the disabled bones are still kept.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
