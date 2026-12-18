@@ -1,5 +1,15 @@
 [
  {
+  "pr": 34710,
+  "run": 1,
+  "job": "34710-local-20261218-121051",
+  "title": "CAM: Vcarve - batch exterior classification for performance improvement.",
+  "date": "2026-12-18 12:27",
+  "requester": "Connor9220",
+  "poster": true,
+  "head": "a7b98071181"
+ },
+ {
   "pr": 34683,
   "run": 1,
   "job": "34683-session-20261218-121552",

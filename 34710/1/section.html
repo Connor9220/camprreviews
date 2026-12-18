@@ -1,0 +1,115 @@
+<section class="review" id="review-1" data-job="34710-local-20261218-121051" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-18 12:27 · PR head a7b98071181 · main 8ee7cf8aaff · requested by @Connor9220</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2411 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="1/pr_gear_top.png"><img src="1/pr_gear_top.png" alt="Top view of the PR&#x27;s gear VCarve (feed moves orange, gear outline white): the medial path stays out of the bore and the four holes. 0.7 s on the PR vs 36 s on main."></a><figcaption>Top view of the PR&#x27;s gear VCarve (feed moves orange, gear outline white): the medial path stays out of the bore and the four holes. 0.7 s on the PR vs 36 s on main.</figcaption></figure><figure class="shot"><a href="1/pr_plaque_iso.png"><img src="1/pr_plaque_iso.png" alt="Test plaque on the PR: VCarve on name text (blue) and on a 1405-edge gear with five holes (orange). Both paths are identical to main&#x27;s."></a><figcaption>Test plaque on the PR: VCarve on name text (blue) and on a 1405-edge gear with five holes (orange). Both paths are identical to main&#x27;s.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/vcarve-plaque-text-gear.FCStd">vcarve-plaque-text-gear.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li>No defects found. VCarve output is byte-identical to main on every model I tried, and it is much faster: a 5,605-edge gear went from 589 s to 5.8 s, a 1,405-edge gear from 36 s to 0.7 s.</li>
+<li>The new batch form of <code>Face.isPartOfDomain</code> (from #34708) gives the same answer as the one-point form on 3,062 test points, including points on edges and vertices.</li>
+<li>All CAM tests pass (2,411), plus the 6 new Part tests and the new VCarve hole test.</li>
+</ul>
+<h2>What I checked</h2>
+<h3>Speed and toolpath identity (main vs PR)</h3>
+<p>Each comparison ran headless with cam-ab: side A was a full build of main (8ee7cf8aaff, main's own C++), side B was this PR's build. Each op was executed fresh, and its G-code was hashed after rounding to 4 decimals.</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Edges</th>
+<th>main</th>
+<th>PR</th>
+<th>Commands</th>
+<th>Path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synthetic gear, 70 teeth, bore + 4 holes</td>
+<td>1,405</td>
+<td>36.29 s</td>
+<td>0.67 s</td>
+<td>4,338 / 4,338</td>
+<td>identical (same hash)</td>
+</tr>
+<tr>
+<td>Synthetic gear, 280 teeth, bore + 4 holes</td>
+<td>5,605</td>
+<td>589.21 s</td>
+<td>5.84 s</td>
+<td>17,280 / 17,280</td>
+<td>identical (same hash)</td>
+</tr>
+<tr>
+<td>Plaque: VCarve on name text &quot;Brad &amp; Ada&quot; (Liberation Sans Bold, 16 mm)</td>
+<td>–</td>
+<td>0.60 s</td>
+<td>0.20 s</td>
+<td>1,177 / 1,177</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Plaque: VCarve on 1,405-edge gear face (larger scale)</td>
+<td>1,405</td>
+<td>33.99 s</td>
+<td>0.70 s</td>
+<td>4,052 / 4,052</td>
+<td>identical</td>
+</tr>
+</tbody>
+</table>
+<p>The gears have trapezoid teeth with a slight wobble, so no two edges are collinear, plus a bore and four holes. Every cutting move stays at least 1.58 mm (small gear) or 6.16 mm (large gear) clear of every hole, on both sides.</p>
+<p>The speedups match the PR's claim: about 100x on the 5,600-edge gear. That is a bit under the author's 325x, but main also took longer here (589 s vs 372 s).</p>
+<h3>Included from #34708: batch <code>isPartOfDomain</code></h3>
+<ul>
+<li>The 6 new <code>PartTestFaceIsPartOfDomain</code> tests pass on the PR build. (On main the class doesn't exist, as expected.)</li>
+<li>I compared the batch form with per-point calls on the 9 faces of the plaque (the text letters, including the holes in &quot;B&quot;, &quot;a&quot;, &quot;d&quot; and &quot;&amp;&quot;, plus the gear face). I used 300 random points per face around its bounding box, plus up to 50 of the face's own vertices, so ON cases are covered. 3,062 points gave 0 mismatches. The batch call took 0.15 s against 2.67 s for single calls.</li>
+<li>Other input forms: generators and numpy arrays work. Bad input raises <code>TypeError</code> and doesn't crash.</li>
+<li>A null <code>Part.Face()</code> returns <code>[True]</code> from the batch form and <code>True</code> from the single form, so the two forms agree. That behavior isn't new.</li>
+</ul>
+<h3>Code read</h3>
+<ul>
+<li><code>/code-review medium</code> found no correctness bugs. I checked one thing by hand: can the callback's dict lookup <code>exterior_vertices[v.Index]</code> ever miss? The C++ <code>callbackWithVertex</code> only calls back for vertices whose color is still 0, colors only get added after the snapshot, and Python's <code>Color</code> masks the same bits. So the dict always covers every vertex the callback sees. Main's lazy evaluation and the PR's up-front evaluation call the same classifier with the same tolerance, which is why the paths are identical.</li>
+<li>The new VCarve test <code>testCarveLeavesHole</code> passes on both main and the PR. It is a regression guard against future misclassification (as the PR says), not a test of the speedup.</li>
+</ul>
+<h3>Unit tests</h3>
+<ul>
+<li>Full CAM suite on the PR: 2,411 tests, OK (11 skipped, 4 expected failures).</li>
+<li><code>TestPathVcarve</code>: 17 pass (16 on main plus the new one).</li>
+<li><code>TestPartApp.PartTestFaceIsPartOfDomain</code>: 6 pass.</li>
+</ul>
+<h3>GUI</h3>
+<p>The PR changes no task panel, property or default, so there was no panel to check. I built the plaque test model in the PR's FreeCAD (CAM workbench, Job with a 60° V-bit) and ran both VCarve ops with the PR's VCarve code: 0.2 s for the text and 0.7 s for the gear. The screenshots show the result.</p>
+<p>One local wrinkle, not related to the PR: this test machine's FreeCAD has an add-on that replaces the stock VCarve module and its task panel. For the GUI part I loaded the PR's own <code>Vcarve.py</code> in its place. No video was recorded: the PR changes neither the toolpath nor the GUI, only the speed, and the GUI's VCarve panel here belongs to that add-on, so a video would not show the PR's code. All the main-vs-PR numbers above come from clean headless runs.</p>
+<h3>Old files</h3>
+<p>The PR adds no properties and doesn't change any saved data, so there is no migration to check.</p>
+<h2>Issues</h2>
+<ul>
+<li>#34707 (VCarve recompute takes minutes): <strong>fixed</strong>. On the issue's own &quot;Vcarve gear 1400 edges&quot; file the VCarve op went from 38.2 s on main to 0.32 s on the PR, 3,612 commands, identical G-code (same hash). On equivalent synthetic gears: 1,405 edges 36 s → 0.7 s; 5,605 edges 589 s → 5.8 s. The issue's 5,600-edge file itself was not run to the end.</li>
+</ul>
+<h2>Included from #34708</h2>
+<ul>
+<li>Batch overload of <code>Part.Face.isPartOfDomain(points)</code>: tested. It matches single-point results on 3,062 points, its 6 new tests pass, and it is about 18x faster on the plaque faces.</li>
+<li>Effect outside CAM: the PR only adds a one-argument form. The two-argument <code>isPartOfDomain(u, v)</code> code path is unchanged. Inside FreeCAD the only caller is VCarve; a GitHub code search for <code>isPartOfDomain</code> found about 40 other projects and add-ons (CurvesWB, OpticsWorkbench, GEOUNED, ElmerFEM batch tools and others), all calling it with two arguments or <code>*uv</code>. Before this PR a one-argument call always raised <code>TypeError</code>, so no working code changes behavior. The full Part suite (319 tests) and Part gtests pass.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Calling <code>isPartOfDomain</code> with a single argument now always takes the batch path, so passing one <code>(u, v)</code> tuple, e.g. straight from <code>Surface.parameter()</code>, gives a different <code>TypeError</code> text (&quot;point 0 must be a sequence, not float&quot; instead of &quot;takes exactly 2 arguments&quot;). It is still a <code>TypeError</code>. (tested)</li>
+</ul>
+<p>No properties, enum options, panel widgets, defaults or file formats change.</p>
+<h2>Optional</h2>
+<ul>
+<li>The error for <code>face.isPartOfDomain((u, v))</code> (one tuple instead of two floats or a list) could say &quot;expected two floats or a list of (u, v) pairs&quot;. The current text, &quot;point 0 must be a sequence, not float&quot;, points away from the actual mistake.</li>
+</ul>
+<h2>Files</h2>
+<ul>
+<li><code>vcarve-plaque-text-gear.FCStd</code>: 200×110×12 mm plaque with VCarve on name text and on a 1,405-edge gear with five holes, used for the GUI shots and the main-vs-PR document comparison.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
