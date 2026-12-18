@@ -1,23 +1,8 @@
-<section class="review" id="review-10" data-job="35095-7841063233" data-state="draft">
+<section class="review" id="review-10" data-job="35095-7841063233" data-state="final">
 <details class="run"<!--open-->>
 <summary><span class="rn">Review 10</span><span class="meta">2026-12-18 08:20 · PR head c332e3107c1 · main f9e797b56e1 · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>The new unit-field commit works here: Lead In/Out, Boundary, Dogbone, Dragknife and Axis Map panels save on OK, and Cancel undoes the edits.</li>
-<li>Blocking (from the code): the checkboxes now use a Qt 6.7+ signal, so on older Qt the Lead In/Out, Boundary and Axis Map panels would not open. Switching to <code>toggled</code> was tested and works.</li>
-<li>Earlier fixes still hold. CAM unit tests pass.</li>
-</ul>
-<h3>From the code (not reproduced)</h3>
-<p><strong>Checkbox hookups need Qt 6.7+ (blocking)</strong>
-<code>connectWidget(..., signal=&quot;checkStateChanged&quot;)</code> runs <code>getattr(widget, signal)</code>. <code>QCheckBox.checkStateChanged</code> only exists from Qt 6.7, so on Qt 6.4-6.6 (e.g. Ubuntu 24.04) the panel constructor raises <code>AttributeError</code>. Main's Boundary panel had a <code>hasattr(..., &quot;checkStateChanged&quot;)</code> fallback to <code>stateChanged</code>, and this PR drops it. Affected: <code>LeadInOut.py:621-623</code>, <code>Boundary.py:65</code>, <code>AxisMap.py:208</code>. I couldn't reproduce it (this build has Qt 6.11). Using <code>signal=&quot;toggled&quot;</code> for those five calls was tested here: each checkbox updated its property right away, and Cancel restored it.</p>
-<h3>Not in the PR description</h3>
-<ul>
-<li>Boundary panel: new Retract threshold field (tested)</li>
-<li>Dogbone Length is now a unit field with an expression button (tested)</li>
-<li>Combos and checkboxes in Lead In/Out, Dogbone, Axis Map and Boundary now write to the object as they change, not on Apply/OK; Cancel still reverts them (tested)</li>
-</ul>
-</div></section>
+
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
 <figure class="player"><video id="vid-10" src="10/demo.mp4" controls preload="metadata" playsinline poster="10/poster.jpg"></video><figcaption>PR build: Lead In/Out panel (Style In change hides Angle, Extend In and Rapid plunge saved on OK), then the Boundary panel&#x27;s new Retract threshold field and Inside checkbox, saved on OK.</figcaption></figure>
 <div class="shots"><figure class="shot"><a href="10/boundary_panel.png"><img src="10/boundary_panel.png" alt="PR build: Boundary dressup panel with the new Retract threshold field under the boundary body group."></a><figcaption>PR build: Boundary dressup panel with the new Retract threshold field under the boundary body group.</figcaption></figure><figure class="shot"><a href="10/dogbone_panel.png"><img src="10/dogbone_panel.png" alt="PR build: Dogbone panel with Incision custom; Length is now a unit field (0.1181 in = 3 mm) and the disabled bones stay unchecked."></a><figcaption>PR build: Dogbone panel with Incision custom; Length is now a unit field (0.1181 in = 3 mm) and the disabled bones stay unchecked.</figcaption></figure><figure class="shot"><a href="10/leadinout_panel.png"><img src="10/leadinout_panel.png" alt="PR build: Lead In/Out panel after the move to the shared panel; Radius fields driven by an expression show read-only."></a><figcaption>PR build: Lead In/Out panel after the move to the shared panel; Radius fields driven by an expression show read-only.</figcaption></figure></div>
