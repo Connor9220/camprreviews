@@ -1,22 +1,8 @@
-<section class="review" id="review-8" data-job="35095-7822214332" data-state="draft">
+<section class="review" id="review-8" data-job="35095-7822214332" data-state="final">
 <details class="run"<!--open-->>
 <summary><span class="rn">Review 8</span><span class="meta">2026-12-17 17:04 · PR head 80ab09c4178 · main b3859be719d · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>Fixed: opening an existing Dogbone panel keeps disabled bones off, and OK keeps them.</li>
-<li>New, blocking (small): a Dogbone with Incision &quot;custom&quot; opens with Length grayed out. Main has it enabled.</li>
-<li>Marker clicks, new Dogbone create/OK/Cancel and the CAM unit tests all pass.</li>
-</ul>
-<p><strong>Custom Length is disabled when the Dogbone panel opens</strong>
-Only <code>updateUI()</code> enables Length, and <code>setupUi()</code> no longer calls it. To edit the custom length, the user has to switch Incision away and back. Calling <code>updateUI()</code> in place of <code>updateBoneList()</code> in <code>setupUi()</code> fixed it in a test, and the bones list and marker clicks behaved the same (code on the review page).</p>
-<ol>
-<li>Open the attached <code>dogbone-custom-length.FCStd</code>.</li>
-<li>Double-click <code>Dogbone_Deep</code>: Incision is &quot;custom&quot;, Length is grayed out.</li>
-</ol>
-<p><strong>Not in the PR description</strong>
-No new items since the last run.</p>
-</div></section>
+
 <p class="tests">CAM unit tests with the PR applied: <code>Ran 2405 tests · OK (skipped=11, expected failures=4)</code></p>
 
 <div class="shots"><figure class="shot"><a href="8/main_custom_length_enabled.png"><img src="8/main_custom_length_enabled.png" alt="main, the same file: Length is enabled and shows 2.000."></a><figcaption>main, the same file: Length is enabled and shows 2.000.</figcaption></figure><figure class="shot"><a href="8/pr_bones_list_on_open.png"><img src="8/pr_bones_list_on_open.png" alt="PR, same panel: the bones list is filled on open and row (47, 18) stays unchecked."></a><figcaption>PR, same panel: the bones list is filled on open and row (47, 18) stays unchecked.</figcaption></figure><figure class="shot"><a href="8/pr_custom_length_disabled.png"><img src="8/pr_custom_length_disabled.png" alt="PR, a Dogbone saved with Incision = custom, Length 2 mm: the panel opens with Length grayed out."></a><figcaption>PR, a Dogbone saved with Incision = custom, Length 2 mm: the panel opens with Length grayed out.</figcaption></figure><figure class="shot"><a href="8/pr_disabled_bone_kept.png"><img src="8/pr_disabled_bone_kept.png" alt="PR, Dogbone_Deep panel just opened on a freshly loaded file (Top view): the disabled corner (47, 18) keeps its red marker and gets no dogbone; the other three corners are green."></a><figcaption>PR, Dogbone_Deep panel just opened on a freshly loaded file (Top view): the disabled corner (47, 18) keeps its red marker and gets no dogbone; the other three corners are green.</figcaption></figure></div>
