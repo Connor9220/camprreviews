@@ -1,0 +1,98 @@
+<section class="review" id="review-1" data-job="35044-mine-20261218-124125" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-18 12:54 · PR head 01e66a32a44 · main 375756faf79 · requested by @Connor9220</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2410 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>PR build: Pocket on a work plane on a vertical step wall. The green path reaches the open edges, but the task panel&#x27;s extension preview (pink) is drawn in front of the part instead of along the wall&#x27;s top edge</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="1/main_path.png"><img src="1/main_path.png" alt="main: Pocket on the step wall with top and right-edge extensions. The extensions are ignored, so the path stops short of the open top and right edges"></a><figcaption>main: Pocket on the step wall with top and right-edge extensions. The extensions are ignored, so the path stops short of the open top and right edges</figcaption></figure><figure class="shot"><a href="1/pr_path.png"><img src="1/pr_path.png" alt="PR: same Pocket. The path now runs out to the open top edge (Z 40) and the right end (X 100)"></a><figcaption>PR: same Pocket. The path now runs out to the open top edge (Z 40) and the right end (X 100)</figcaption></figure><figure class="shot"><a href="1/preview_off_part.png"><img src="1/preview_off_part.png" alt="PR (same on main): task panel preview of the top-edge extension (pink, selected) lands in front of the part, off the wall it extends"></a><figcaption>PR (same on main): task panel preview of the top-edge extension (pink, selected) lands in front of the part, off the wall it extends</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/extension-front-slot.FCStd">extension-front-slot.FCStd</a></li><li><a href="1/extension-step-wall.FCStd">extension-step-wall.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Toolpath fixed:</strong> on a tilted work plane, or with the Job zero moved, Pocket and Adaptive extensions now cut where they should. On main, Pocket ignored them and Adaptive cut them in the wrong place (out past the part).</li>
+<li><strong>Issue #34997 is only half fixed:</strong> the issue is about how the extension <em>looks</em> while you add it. The task panel still draws the extension preview off the part, and it never offers the side edges of a wall face. That code is the same on main, but the PR says &quot;Closes #34997&quot;.</li>
+<li>No change for ordinary jobs: all 16 ops of the multi-sided test block give identical paths, and an XY pocket with an extension is unchanged. The full CAM test suite passes.</li>
+</ul>
+<h2>What the PR does</h2>
+<p>One file, <code>Path/Op/FeatureExtension.py</code>: while an operation generates (<code>_geom_transform_matrix</code> set), <code>getExtensions()</code> wraps each extension's base object in a <code>_TransformedShapeProxy</code> carrying <code>shapeToFrame(obj.Shape)</code>. The extension wires are then built in the same frame as the base geometry from <code>baseShapes()</code>. Outside <code>execute()</code> nothing changes.</p>
+<h2>Test parts</h2>
+<ul>
+<li><code>extension-step-wall.FCStd</code> (GUI-built, download it): a 100x60x40 block with a full-width step cut into the front face. The Pocket Shape has a work plane on the vertical step wall (Face4, normal -Y), a 5 mm tool, and extensions on the wall's top edge (Edge13) and right edge (Edge12). The hidden <code>MainPath</code> object is the same op's path computed with main's <code>getExtensions()</code>, for comparison.</li>
+<li><code>extension-front-slot.FCStd</code>: a block with a slot cut into the front face, open at the top. This is the input for the headless A/B (Pocket and Adaptive on the slot-floor work plane, an XY pocket on the slot bottom, and the same XY pocket with the Job zero moved to (100, 60, 40)). It was built by script and has no view providers.</li>
+</ul>
+<h2>Main vs PR (cam-ab, side A = PR base 375756faf79, only FeatureExtension.py swapped)</h2>
+<p>Paths are measured in world coordinates (path points through the op Placement).</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pocket, slot-floor plane, top-edge ext</td>
+<td>same as no extension: top Z 37.5, 99 moves, 1319.6 mm</td>
+<td>top Z <strong>40.0</strong> (open edge), 123 moves, 1568.9 mm</td>
+</tr>
+<tr>
+<td>Adaptive, same plane and ext</td>
+<td>ext cut lands at world <strong>X up to 106.0</strong> (part ends at 100), Z max 37.9</td>
+<td>stays in the slot X 32.5–67.5, reaches Z <strong>40.0</strong></td>
+</tr>
+<tr>
+<td>Pocket, step wall, top + right ext</td>
+<td>X max 97.8, Z max 37.5, 2759.9 mm</td>
+<td>X max <strong>100.0</strong>, Z max <strong>40.0</strong>, 3436.6 mm</td>
+</tr>
+<tr>
+<td>XY pocket, ext on open front edge, zero at origin</td>
+<td>Y min 0.0, 1499.5 mm</td>
+<td>identical</td>
+</tr>
+<tr>
+<td>Same XY pocket, Job zero at (100,60,40)</td>
+<td>ext ignored: Y min 2.5, 616.3 mm</td>
+<td>ext applied: Y min <strong>0.0</strong>, 1489.6 mm</td>
+</tr>
+<tr>
+<td>twp-test-block-job, all 16 ops (no extensions)</td>
+<td>identical</td>
+<td>identical</td>
+</tr>
+</tbody>
+</table>
+<p>On the step wall, I also set the side extensions by property (the panel can't offer them, see below). The PR's path honors them: X 0–100 with both sides extended.</p>
+<h2>Findings</h2>
+<p><strong>Blocks the PR (for the &quot;Closes #34997&quot; claim): the task panel still shows extensions off the part on a work plane.</strong>
+The Extensions page builds its previews from the world-space shapes (<code>getExtensions()</code> and <code>createExtension()</code> called outside <code>execute()</code>). It judges the edges in world XY and adds the preview under the op's view root, whose transform is the work plane Placement. So the plane transform is applied on top of world coordinates. On the step wall, the top-edge preview is a flat 2.5 mm sliver computed at world Z 40, then drawn at world X 50–150, Y −30, Z 35–37.5: in front of the part and past its right end. The issue reports exactly this: &quot;it does no longer appear connected to the pocket ... in some mirror position around the main origin&quot;. A headless A/B of what the panel computes (getExtensions outside execute, edge validity) gives identical results on main and the PR, so this is old code, but the issue stays open in practice.</p>
+<p>The same root cause hides edges: the panel offers only Edge13 on the step wall. In the op's frame, the side edges Edge3 and Edge12 are valid extensions, and the PR's toolpath uses them when they are set by property. In world XY they are vertical (tangent x Z = 0), so the panel never lists them. A user can't pick them in the GUI. (Pressing OK on the panel keeps side extensions already set by property; checked.)</p>
+<p>Repro:</p>
+<ol>
+<li>Open <code>extension-step-wall.FCStd</code>, double-click Pocket, go to the Extensions page.</li>
+<li>Tick &quot;Show extensions&quot; (or select the Edge13 row): the pink preview is in front of the part, not on the wall's top edge.</li>
+<li>Only Edge13 is listed under Face4; the open side edges are missing.</li>
+</ol>
+<p>Either fix the panel here (build the previews in the op's frame; they are already drawn under the frame's transform), or change &quot;Closes&quot; to a reference and leave the panel for a follow-up.</p>
+<h2>From the code (not reproduced)</h2>
+<p>Nothing left after checking. Dropped: a null-shape extension object (fails on main too, in <code>getWire()</code>), the frame state left set after a failed <code>execute()</code> (old code in <code>Base.execute()</code>), and Adaptive's manual-mode <code>avoidFeatures</code> comparing Extension objects with face names (<code>Adaptive.py:1164</code>, old code).</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Adaptive extensions also move into the plane frame. On main they were cut in the wrong place, not ignored (tested, see the table).</li>
+<li>No properties, enum values, panel widgets, defaults or file-format changes. Old files: nothing to migrate.</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#34997: <strong>partly fixed.</strong> The toolpath now follows the extension (tested on main and PR, Pocket and Adaptive). The task panel preview, which the issue describes, is still drawn off the part on the PR and on main (tested).</li>
+</ul>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code>: 2410 tests, OK (11 skipped, 4 expected failures). The PR adds no test.</p>
+<h2>Optional</h2>
+<ul>
+<li>A test with a Pocket Shape on a tilted work plane plus an edge extension would keep this from coming back.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>

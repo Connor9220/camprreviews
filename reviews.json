@@ -1,5 +1,15 @@
 [
  {
+  "pr": 35044,
+  "run": 1,
+  "job": "35044-mine-20261218-124125",
+  "title": "CAM: apply extensions in the operation's frame",
+  "date": "2026-12-18 12:54",
+  "requester": "Connor9220",
+  "poster": true,
+  "head": "01e66a32a44"
+ },
+ {
   "pr": 34710,
   "run": 1,
   "job": "34710-local-20261218-121051",
