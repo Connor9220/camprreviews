@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="35182-7886031732">
+<title>PR #35182 campr</title>
+<meta property="og:title" content="PR #35182: CAM: applyPlacementToPath - skip if isIdentity">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.verdict.ready { color:#1a7f37; }
+.verdict.wait { color:#c77d1a; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35182">FreeCAD PR #35182</a><span>1 review</span></div>
+<h1>CAM: applyPlacementToPath - skip if isIdentity</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-20 06:51</span><span>Review 1 · head c4d94ba · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="35182-7886031732" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-20 06:51 · PR head c4d94bafc04 · main 76ab1205f42 · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2410 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="1/pr_class_tray_paths.png"><img src="1/pr_class_tray_paths.png" alt="Test setup on the PR build: class tray (no work plane) with its Adaptive and the two Profile + Lead In/Out paths."></a><figcaption>Test setup on the PR build: class tray (no work plane) with its Adaptive and the two Profile + Lead In/Out paths.</figcaption></figure><figure class="shot"><a href="1/pr_simple_copy.png"><img src="1/pr_simple_copy.png" alt="CAM Simple Copy of the Lead In/Out dressup on the PR (identity placement): the orange copy lies exactly on the original; its 61 moves match it."></a><figcaption>CAM Simple Copy of the Lead In/Out dressup on the PR (identity placement): the orange copy lies exactly on the original; its 61 moves match it.</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li>No defects found. When the placement does nothing, the function now skips the rewrite and hands back the input path. The output is the same as before, and it is faster (Adaptive's 7,156-command path: about 28 ms per call before, about 0 ms now).</li>
+<li>The SPDX header and lint fixes change no behavior. The full CAM test suite passes.</li>
+</ul>
+<h2>What the PR does</h2>
+<p><code>applyPlacementToPath()</code> in <code>Path/Base/Util.py</code> now returns the input path right away when <code>placement.isIdentity()</code>. The rest of the PR replaces the license header with the SPDX form and fixes some lint (f-strings, unused names, and a debug log in <code>documentUnitSchema</code> instead of a bare <code>pass</code>).</p>
+<h2>What I checked</h2>
+<p><strong>Output identical to before (headless, PR vs. its base commit 76ab1205f42, only <code>Util.py</code> swapped):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What was compared</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>class-tray-A-no-workplane</td>
+<td>identity placement on all 8 paths (7,308 commands): G-code, annotations, tool axes</td>
+<td>same on both sides</td>
+</tr>
+<tr>
+<td>twp-test-block-job (16 ops, 4 work planes)</td>
+<td>the placements Sanity (<code>_program_placement</code>) and Simple Copy (<code>workplaneForOp().inverse() * Placement</code>) use; 3 ops hit identity</td>
+<td>IDENTICAL</td>
+</tr>
+<tr>
+<td>class-tray-B-workplane</td>
+<td>same as above</td>
+<td>IDENTICAL</td>
+</tr>
+</tbody>
+</table>
+<p>The C++ <code>Command::transform</code> only rewrites X/Y/Z/A/B/C words that are already there, and an identity rotation maps them to the same values. So on the base code the full loop already gave back the same commands for an identity placement. The shortcut changes speed only.</p>
+<p><strong>Speed:</strong> with an identity placement, class-tray A's Adaptive path (7,156 commands) took 28.3 ms per call on the base code and about 0 ms on the PR. All 8 paths together: 29.1 ms before, 0.05 ms now.</p>
+<p><strong>Callers:</strong> none of the in-tree callers (Array op, Array dressup, Simple Copy, Sanity, Inspect, post Processor, rest-machining in Op/Util) changes the path it gets back. Because the shortcut returns the caller's own object, that matters: changing the result would now change the input. The op's stored Path stays safe, because <code>op.Path</code> hands out a copy.</p>
+<p><strong>GUI:</strong> in the review build, I ran CAM Simple Copy on the class tray's Lead In/Out dressup (no work plane, so the placement is identity). The copy's 61 moves match the original exactly.</p>
+<p><strong>Unit tests:</strong> 2410 tests, OK (skipped=11, expected failures=4).</p>
+<p><strong>Code review</strong> (<code>/code-review medium</code>): four items, all dropped. Three were behavior notes with no wrong result for any current use: the input object comes back as-is, the shortcut uses an exact identity test where callers use 1e-9, and the path's Center is kept. The fourth was an import-spacing style point.</p>
+<p>No video: the PR changes no toolpath, panel or GUI behavior, and there is no finding to reproduce.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>None. <code>documentUnitSchema</code> now logs its exception at debug level instead of ignoring it, and nothing a user sees changes (not tested).</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<section class="review" id="review-1" data-job="35182-7886031732" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-20 06:51 · PR head c4d94bafc04 · main 76ab1205f42 · requested by @tarman3</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2410 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="1/pr_class_tray_paths.png"><img src="1/pr_class_tray_paths.png" alt="Test setup on the PR build: class tray (no work plane) with its Adaptive and the two Profile + Lead In/Out paths."></a><figcaption>Test setup on the PR build: class tray (no work plane) with its Adaptive and the two Profile + Lead In/Out paths.</figcaption></figure><figure class="shot"><a href="1/pr_simple_copy.png"><img src="1/pr_simple_copy.png" alt="CAM Simple Copy of the Lead In/Out dressup on the PR (identity placement): the orange copy lies exactly on the original; its 61 moves match it."></a><figcaption>CAM Simple Copy of the Lead In/Out dressup on the PR (identity placement): the orange copy lies exactly on the original; its 61 moves match it.</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li>No defects found. When the placement does nothing, the function now skips the rewrite and hands back the input path. The output is the same as before, and it is faster (Adaptive's 7,156-command path: about 28 ms per call before, about 0 ms now).</li>
+<li>The SPDX header and lint fixes change no behavior. The full CAM test suite passes.</li>
+</ul>
+<h2>What the PR does</h2>
+<p><code>applyPlacementToPath()</code> in <code>Path/Base/Util.py</code> now returns the input path right away when <code>placement.isIdentity()</code>. The rest of the PR replaces the license header with the SPDX form and fixes some lint (f-strings, unused names, and a debug log in <code>documentUnitSchema</code> instead of a bare <code>pass</code>).</p>
+<h2>What I checked</h2>
+<p><strong>Output identical to before (headless, PR vs. its base commit 76ab1205f42, only <code>Util.py</code> swapped):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>What was compared</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>class-tray-A-no-workplane</td>
+<td>identity placement on all 8 paths (7,308 commands): G-code, annotations, tool axes</td>
+<td>same on both sides</td>
+</tr>
+<tr>
+<td>twp-test-block-job (16 ops, 4 work planes)</td>
+<td>the placements Sanity (<code>_program_placement</code>) and Simple Copy (<code>workplaneForOp().inverse() * Placement</code>) use; 3 ops hit identity</td>
+<td>IDENTICAL</td>
+</tr>
+<tr>
+<td>class-tray-B-workplane</td>
+<td>same as above</td>
+<td>IDENTICAL</td>
+</tr>
+</tbody>
+</table>
+<p>The C++ <code>Command::transform</code> only rewrites X/Y/Z/A/B/C words that are already there, and an identity rotation maps them to the same values. So on the base code the full loop already gave back the same commands for an identity placement. The shortcut changes speed only.</p>
+<p><strong>Speed:</strong> with an identity placement, class-tray A's Adaptive path (7,156 commands) took 28.3 ms per call on the base code and about 0 ms on the PR. All 8 paths together: 29.1 ms before, 0.05 ms now.</p>
+<p><strong>Callers:</strong> none of the in-tree callers (Array op, Array dressup, Simple Copy, Sanity, Inspect, post Processor, rest-machining in Op/Util) changes the path it gets back. Because the shortcut returns the caller's own object, that matters: changing the result would now change the input. The op's stored Path stays safe, because <code>op.Path</code> hands out a copy.</p>
+<p><strong>GUI:</strong> in the review build, I ran CAM Simple Copy on the class tray's Lead In/Out dressup (no work plane, so the placement is identity). The copy's 61 moves match the original exactly.</p>
+<p><strong>Unit tests:</strong> 2410 tests, OK (skipped=11, expected failures=4).</p>
+<p><strong>Code review</strong> (<code>/code-review medium</code>): four items, all dropped. Three were behavior notes with no wrong result for any current use: the input object comes back as-is, the shortcut uses an exact identity test where callers use 1e-9, and the path's Center is kept. The fourth was an import-spacing style point.</p>
+<p>No video: the PR changes no toolpath, panel or GUI behavior, and there is no finding to reproduce.</p>
+<h2>Not in the PR description</h2>
+<ul>
+<li>None. <code>documentUnitSchema</code> now logs its exception at debug level instead of ignoring it, and nothing a user sees changes (not tested).</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
