@@ -1,0 +1,104 @@
+<section class="review" id="review-1" data-job="35017-local-20261219-192649" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-19 19:35 · PR head 4b934210f05 · main 6ea69109e84 · requested by @Connor9220</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2410 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="1/report_main_vs_pr.png"><img src="1/report_main_vs_pr.png" alt="The same job posted with opensbp: main stops at the first arc (CAMValueError, K not allowed); the PR posts all 80 arcs, and K does not show up in the G-code."></a><figcaption>The same job posted with opensbp: main stops at the first arc (CAMValueError, K not allowed); the PR posts all 80 arcs, and K does not show up in the G-code.</figcaption></figure><figure class="shot"><a href="1/setup_offset_pocket.png"><img src="1/setup_offset_pocket.png" alt="Test part from issue #35016: a PartDesign pocket with two arc ends, Pocket Shape with the Offset pattern (green). Every one of its 80 arcs carries K0."></a><figcaption>Test part from issue #35016: a PartDesign pocket with two arc ends, Pocket Shape with the Offset pattern (green). Every one of its 80 arcs carries K0.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/issue35016-offset-pocket-arcs.FCStd">issue35016-offset-pocket-arcs.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li>Fixed: the OpenSBP (ShopBot) post no longer fails on arcs carrying <code>K0</code>. On main, an Offset pocket with arcs failed at its first arc. With the PR it posts, and the G-code is the same as for arcs without K.</li>
+<li>Nothing blocks this PR. The full CAM test suite passes.</li>
+<li>Optional: there is no unit test for the K0 case.</li>
+</ul>
+<h2>What the PR does</h2>
+<p><code>opensbp_post.py</code> rejected any G2/G3 word outside <code>XYZIJFN</code>. CAM operations write <code>K0</code> on most XY arcs, so the post failed on them. The PR deletes <code>K</code> from the arc's parameters when it is exactly 0, before that check. Any other <code>K</code> is still refused.</p>
+<h2>What I checked</h2>
+<p><strong>Issue #35016, from the issue's own steps.</strong> I made a PartDesign block (100 × 60 × 20 mm) with a 6 mm deep pocket that has two R15 arc ends. On it: a Job and a Pocket Shape with the Offset pattern, a 6 mm end mill and 2 mm step-down. The op has 80 G3 arcs, all with <code>K:0</code>. I posted it with main's <code>opensbp_post.py</code> (from the PR's base commit) and with the PR's version, in the same FreeCAD:</p>
+<ul>
+<li>main: <code>CAMValueError: Only NYJIXFZ allowed for G3, saw ['K'] in Command G3 [ ... K:0 ... ]</code>, and no file is written.</li>
+<li>PR: 196 lines, all 80 arcs come out as G3 with I/J, and there is no <code>K</code> word in the output.</li>
+</ul>
+<p><strong>Other models, main vs PR.</strong> Both versions ran in one process on the same documents:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Arcs with K</th>
+<th>Non-zero K</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pocket-island-variants (21 ops: every clearing pattern, helix ramps, finishing passes, Profile multi-pass, ramp methods)</td>
+<td>436</td>
+<td>0</td>
+<td>fails at first arc</td>
+<td>posts: 436 G2/G3 + 13 CG helixes</td>
+</tr>
+<tr>
+<td>class-tray A (Adaptive + Profile with Lead In/Out)</td>
+<td>4</td>
+<td>0</td>
+<td>fails at the Lead In/Out arc</td>
+<td>posts: 33 G2/G3 + 14 CG</td>
+</tr>
+<tr>
+<td>class-tray B (same, on a work plane)</td>
+<td>4</td>
+<td>0</td>
+<td>fails at the Lead In/Out arc</td>
+<td>posts: same as A</td>
+</tr>
+<tr>
+<td>TWP block (tilted work planes)</td>
+<td>~180</td>
+<td>0</td>
+<td>fails earlier for an unrelated reason (tilted plane on a 3-axis machine), same on both</td>
+<td>same</td>
+</tr>
+<tr>
+<td>issue part rotated 33° about Z, raised 0.1 mm</td>
+<td>80</td>
+<td>0</td>
+<td>(same as above)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Every K that CAM wrote was exactly 0, on tilted work planes too. So the exact <code>== 0</code> compare is enough for real CAM output.</p>
+<p><strong>Output equality.</strong> With K0 the PR's output is the same as main's output for the same arc without K:</p>
+<ul>
+<li>flat arc: <code>N160 G2 X-5.000 Y0.000 Z10.000 F6000.000 I-5.000 J0.000</code> (identical)</li>
+<li>helix (Z changes): <code>CG,,5.000,0.000,-5.000,0.000,T,1,2.000</code> / <code>CG,,5.000,0.000,-5.000,0.000,T,-1,2.000</code> (identical)</li>
+<li><code>K0.5</code> is still refused with the same CAMValueError, and <code>K-0.0</code> is accepted.</li>
+</ul>
+<p><strong>Backport.</strong> The author asks for 26.3. The pass-through G2/G3 still holds <code>K0</code> in its command. The base post drops the plane-normal center word (K on G17), and that code is also on <code>releases/FreeCAD-26-3</code>, so the backport will not print <code>K0</code> either.</p>
+<p><strong>Unit tests.</strong> The full CAM suite passes on the PR: 2410 tests, OK (11 skipped, 4 expected failures), including all of TestOpenSBPPost. The PR adds no test.</p>
+<p><strong>GUI.</strong> The PR changes no panel, operation or toolpath, so there was no GUI check or video. Posting through the GUI dialog was not run (this harness never posts through the GUI). The post module was called directly with a plain 3-axis machine config.</p>
+<h2>Findings</h2>
+<p>None that block the PR.</p>
+<h3>Optional</h3>
+<ul>
+<li>No unit test covers K0 (a flat arc, a helix going to CG, and a nonzero K still refused). One next to <code>test_G2_G3_noz</code> would keep #35016 from coming back.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Nothing. The only behavior change is the K0 one the description names.</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#35016 (opensbp refuses K0 on G2/G3): <strong>fixed</strong>. It reproduced on main from the issue's steps (Offset pocket on a PartDesign arc pocket) and posts cleanly on the PR.</li>
+</ul>
+<h2>Files</h2>
+<ul>
+<li><code>issue35016-offset-pocket-arcs.FCStd</code>: the issue's part with its Job and the Offset pocket.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>

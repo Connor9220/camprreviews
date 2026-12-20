@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="35017-local-20261219-192649">
+<title>PR #35017 campr</title>
+<meta property="og:title" content="PR #35017: CAM: opensbp tolerate K0 for G2/G3">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.verdict.ready { color:#1a7f37; }
+.verdict.wait { color:#c77d1a; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35017">FreeCAD PR #35017</a><span>1 review</span></div>
+<h1>CAM: opensbp tolerate K0 for G2/G3</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-19 19:35</span><span>Review 1 · head 4b93421 · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="35017-local-20261219-192649" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-19 19:35 · PR head 4b934210f05 · main 6ea69109e84 · requested by @Connor9220</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2410 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="1/report_main_vs_pr.png"><img src="1/report_main_vs_pr.png" alt="The same job posted with opensbp: main stops at the first arc (CAMValueError, K not allowed); the PR posts all 80 arcs, and K does not show up in the G-code."></a><figcaption>The same job posted with opensbp: main stops at the first arc (CAMValueError, K not allowed); the PR posts all 80 arcs, and K does not show up in the G-code.</figcaption></figure><figure class="shot"><a href="1/setup_offset_pocket.png"><img src="1/setup_offset_pocket.png" alt="Test part from issue #35016: a PartDesign pocket with two arc ends, Pocket Shape with the Offset pattern (green). Every one of its 80 arcs carries K0."></a><figcaption>Test part from issue #35016: a PartDesign pocket with two arc ends, Pocket Shape with the Offset pattern (green). Every one of its 80 arcs carries K0.</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/issue35016-offset-pocket-arcs.FCStd">issue35016-offset-pocket-arcs.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li>Fixed: the OpenSBP (ShopBot) post no longer fails on arcs carrying <code>K0</code>. On main, an Offset pocket with arcs failed at its first arc. With the PR it posts, and the G-code is the same as for arcs without K.</li>
+<li>Nothing blocks this PR. The full CAM test suite passes.</li>
+<li>Optional: there is no unit test for the K0 case.</li>
+</ul>
+<h2>What the PR does</h2>
+<p><code>opensbp_post.py</code> rejected any G2/G3 word outside <code>XYZIJFN</code>. CAM operations write <code>K0</code> on most XY arcs, so the post failed on them. The PR deletes <code>K</code> from the arc's parameters when it is exactly 0, before that check. Any other <code>K</code> is still refused.</p>
+<h2>What I checked</h2>
+<p><strong>Issue #35016, from the issue's own steps.</strong> I made a PartDesign block (100 × 60 × 20 mm) with a 6 mm deep pocket that has two R15 arc ends. On it: a Job and a Pocket Shape with the Offset pattern, a 6 mm end mill and 2 mm step-down. The op has 80 G3 arcs, all with <code>K:0</code>. I posted it with main's <code>opensbp_post.py</code> (from the PR's base commit) and with the PR's version, in the same FreeCAD:</p>
+<ul>
+<li>main: <code>CAMValueError: Only NYJIXFZ allowed for G3, saw ['K'] in Command G3 [ ... K:0 ... ]</code>, and no file is written.</li>
+<li>PR: 196 lines, all 80 arcs come out as G3 with I/J, and there is no <code>K</code> word in the output.</li>
+</ul>
+<p><strong>Other models, main vs PR.</strong> Both versions ran in one process on the same documents:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Arcs with K</th>
+<th>Non-zero K</th>
+<th>main</th>
+<th>PR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pocket-island-variants (21 ops: every clearing pattern, helix ramps, finishing passes, Profile multi-pass, ramp methods)</td>
+<td>436</td>
+<td>0</td>
+<td>fails at first arc</td>
+<td>posts: 436 G2/G3 + 13 CG helixes</td>
+</tr>
+<tr>
+<td>class-tray A (Adaptive + Profile with Lead In/Out)</td>
+<td>4</td>
+<td>0</td>
+<td>fails at the Lead In/Out arc</td>
+<td>posts: 33 G2/G3 + 14 CG</td>
+</tr>
+<tr>
+<td>class-tray B (same, on a work plane)</td>
+<td>4</td>
+<td>0</td>
+<td>fails at the Lead In/Out arc</td>
+<td>posts: same as A</td>
+</tr>
+<tr>
+<td>TWP block (tilted work planes)</td>
+<td>~180</td>
+<td>0</td>
+<td>fails earlier for an unrelated reason (tilted plane on a 3-axis machine), same on both</td>
+<td>same</td>
+</tr>
+<tr>
+<td>issue part rotated 33° about Z, raised 0.1 mm</td>
+<td>80</td>
+<td>0</td>
+<td>(same as above)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Every K that CAM wrote was exactly 0, on tilted work planes too. So the exact <code>== 0</code> compare is enough for real CAM output.</p>
+<p><strong>Output equality.</strong> With K0 the PR's output is the same as main's output for the same arc without K:</p>
+<ul>
+<li>flat arc: <code>N160 G2 X-5.000 Y0.000 Z10.000 F6000.000 I-5.000 J0.000</code> (identical)</li>
+<li>helix (Z changes): <code>CG,,5.000,0.000,-5.000,0.000,T,1,2.000</code> / <code>CG,,5.000,0.000,-5.000,0.000,T,-1,2.000</code> (identical)</li>
+<li><code>K0.5</code> is still refused with the same CAMValueError, and <code>K-0.0</code> is accepted.</li>
+</ul>
+<p><strong>Backport.</strong> The author asks for 26.3. The pass-through G2/G3 still holds <code>K0</code> in its command. The base post drops the plane-normal center word (K on G17), and that code is also on <code>releases/FreeCAD-26-3</code>, so the backport will not print <code>K0</code> either.</p>
+<p><strong>Unit tests.</strong> The full CAM suite passes on the PR: 2410 tests, OK (11 skipped, 4 expected failures), including all of TestOpenSBPPost. The PR adds no test.</p>
+<p><strong>GUI.</strong> The PR changes no panel, operation or toolpath, so there was no GUI check or video. Posting through the GUI dialog was not run (this harness never posts through the GUI). The post module was called directly with a plain 3-axis machine config.</p>
+<h2>Findings</h2>
+<p>None that block the PR.</p>
+<h3>Optional</h3>
+<ul>
+<li>No unit test covers K0 (a flat arc, a helix going to CG, and a nonzero K still refused). One next to <code>test_G2_G3_noz</code> would keep #35016 from coming back.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>Nothing. The only behavior change is the K0 one the description names.</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#35016 (opensbp refuses K0 on G2/G3): <strong>fixed</strong>. It reproduced on main from the issue's steps (Offset pocket on a PartDesign arc pocket) and posts cleanly on the PR.</li>
+</ul>
+<h2>Files</h2>
+<ul>
+<li><code>issue35016-offset-pocket-arcs.FCStd</code>: the issue's part with its Job and the Offset pocket.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>
