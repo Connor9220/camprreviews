@@ -1,0 +1,64 @@
+<section class="review" id="review-3" data-job="34487-7917529582" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 3</span><span class="meta">2026-12-21 10:59 · PR head 8bd00cebab9 · main 2105c6d8b34 · requested by @sliptonic</span></summary>
+<div class="body">
+
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2514 tests · OK (skipped=11, expected failures=4)</code></p>
+
+<div class="shots"><figure class="shot"><a href="3/contract_catches_m2_m30_t.png"><img src="3/contract_catches_m2_m30_t.png" alt="Mutation probe: when the base post is made to crash on M30, M2, the bare T word or G1, the contract&#x27;s per-command check now fails for each one."></a><figcaption>Mutation probe: when the base post is made to crash on M30, M2, the bare T word or G1, the contract&#x27;s per-command check now fails for each one.</figcaption></figure><figure class="shot"><a href="3/zero_tests_pass.png"><img src="3/zero_tests_pass.png" alt="The two Job zero tests from #34709 that raised NameError in the last review now pass with this PR on main (Dynapath and Heidenhain, 115 tests, OK)."></a><figcaption>The two Job zero tests from #34709 that raised NameError in the last review now pass with this PR on main (Dynapath and Heidenhain, 115 tests, OK).</figcaption></figure></div>
+
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li><strong>The blocker from the last review is fixed.</strong> The two Job zero tests from #34709 that failed with NameError on main now pass, and the full CAM test suite passes.</li>
+<li><strong>The per-command check now covers program end and tool words.</strong> A post that crashes on M2, M30 or a bare T word now fails the contract.</li>
+<li><strong>Each command now gets its own post</strong>, so state left by one command can no longer make a failure show up on another.</li>
+<li>No new problems. Ready to merge.</li>
+</ul>
+<h2>What was checked</h2>
+<p>This re-review covers head <code>8bd00ce</code>. The last review covered <code>385e3df</code>. campr applied the PR to main <code>2105c6d8b34</code> and built it. The PR changes only test code, the CAM tests README and the CMake test lists, so it has no toolpath or GUI change to A/B or GUI-check.</p>
+<p>The two older commits were rebased. Their patches are the same as the ones reviewed in <code>385e3df</code>, apart from context lines that moved with main's SPDX header change (#34937). The new commit changes three test files.</p>
+<p>Full CAM suite with the PR on main: <strong>2514 tests, OK</strong> (11 skipped, 4 expected failures).</p>
+<h2>Earlier findings, rechecked</h2>
+<table>
+<thead>
+<tr>
+<th>Earlier finding</th>
+<th>Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blocker: <code>TestDynapathPost.test_second_reference_plane_is_measured_from_the_zero</code> and <code>TestHeidenhainPost.test_blk_form_is_measured_from_the_zero</code> raise NameError (<code>PostTestMocks</code> not imported)</td>
+<td><strong>Fixed.</strong> The import is back in both files. Both tests pass (115 tests in the two classes, OK).</td>
+</tr>
+<tr>
+<td>From the code: one post reused for every command, so state a post keeps on itself could blame the wrong command</td>
+<td><strong>Fixed.</strong> <code>test_each_command_is_converted_or_refused</code> builds a new post for each command. Probe: the base post was patched to set a flag on G4 and crash on M3 if the flag was set. The check passed, so no state carries over from one command to the next.</td>
+</tr>
+<tr>
+<td>From the code: M2, M30 and the T word never sent</td>
+<td><strong>Fixed.</strong> The command list now has M2/M02, M30 and <code>T2</code>. Probe: patching the base post to raise <code>ValueError</code> on each of M30, M2, T2 and G1 in turn makes the check fail with 2 subtest errors each (the default machine and the &quot;each output option&quot; machine). Without the patch it passes.</td>
+</tr>
+<tr>
+<td>From the code: a post that only changes its defaults skips the per-command check</td>
+<td>Unchanged, as designed. Already reported; not repeated in the reply.</td>
+</tr>
+</tbody>
+</table>
+<p>The command check costs little: the whole <code>TestPostContract</code> module runs in 2.4 s, and the 11 per-command tests take 2.3 s of that.</p>
+<h2>Code review (<code>/code-review medium</code>)</h2>
+<p>Four items, all optional. None was kept:</p>
+<ul>
+<li>Posts are found by a text match on <code>POST_TYPE=&quot;machine&quot;</code>, so an unusual spelling would be missed. No shipped post is affected, and earlier runs already noted this weak spot.</li>
+<li>Every post is loaded when the CAM tests are imported. There is no measurable cost (suite time is the same as in the last run), and a post that fails to load is reported by its own contract class.</li>
+<li>&quot;A new post per command is slow&quot;: measured at 2.3 s in total. Not a problem.</li>
+<li>Posts that only change defaults skip the pipeline checks, and any CAMError counts as a refusal. Already reported in both earlier reviews. The dialect tests pin which commands each post refuses.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<p>Nothing new since the last review. The new commit only changes tests.</p>
+<h2>Media</h2>
+<p>Two screenshots taken inside the PR's FreeCAD: the two Job zero tests passing, and the mutation probe showing that the per-command check catches a crash on M2, M30, T and G1. There is no video because the PR changes no toolpath or GUI.</p>
+</div>
+</div>
+</details>
+</section>
