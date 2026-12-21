@@ -1,0 +1,100 @@
+<section class="review" id="review-1" data-job="33193-local-20261221-115816" data-state="final">
+<details class="run"<!--open-->>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-21 12:17 · PR head 368e6a9d83e · main 63c1d79e2c7 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>GUI change for core, not CAM: new LargeComboBox (searchable grid dropdown) in src/Gui, used in DlgAddProperty, DlgToolbars, general prefs, property editor, PartDesign hole, BIM project manager, Start. Build and exercise those dropdowns; CAM tests are only a regression check.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2410 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>Hole Size dropdown on the PR: after typing in the search box, Down does not move the highlight and Enter takes the first match; only Tab into the list makes the arrow keys work</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="1/arrow_keys_no_move.png"><img src="1/arrow_keys_no_move.png" alt="Typed M1, then pressed Down twice: the highlight is still on the first match (M1x0.25)"></a><figcaption>Typed M1, then pressed Down twice: the highlight is still on the first match (M1x0.25)</figcaption></figure><figure class="shot"><a href="1/hole_size_list.png"><img src="1/hole_size_list.png" alt="PR: the PartDesign Hole Size dropdown opens as a searchable list (40 ISO sizes, 590 px tall; the 400 px height cap is not applied)"></a><figcaption>PR: the PartDesign Hole Size dropdown opens as a searchable list (40 ISO sizes, 590 px tall; the 400 px height cap is not applied)</figcaption></figure><figure class="shot"><a href="1/property_editor_grid.png"><img src="1/property_editor_grid.png" alt="PR: an enum property with more than 10 values (Hole Thread Size) opens as a searchable 2-column grid in the Property View; picking a cell sets the property"></a><figcaption>PR: an enum property with more than 10 values (Hole Thread Size) opens as a searchable 2-column grid in the Property View; picking a cell sets the property</figcaption></figure><figure class="shot"><a href="1/start_language_grid.png"><img src="1/start_language_grid.png" alt="PR: the Start page language selector opens as a 3-column grid (no search box); arrow keys and Escape work here"></a><figcaption>PR: the Start page language selector opens as a 3-column grid (no search box); arrow keys and Escape work here</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/hole-thread-size.FCStd">hole-thread-size.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Arrow keys don't work in the new searchable dropdowns.</strong> Once you type in the search box (which gets the focus on every open), Up/Down don't move the highlight, and Enter always takes the first match. This affects the Hole size, Add Property type, BIM building use and long enum properties in the Property View. The old dropdown handled arrow keys.</li>
+<li>The grid and search work otherwise: the Start page language grid, the Hole size list, the BIM building-use grid and the Property View enum grid all open, filter and set the value.</li>
+<li>&quot;Fixes #27661&quot; is too strong: two of the issue's four dropdowns (BIM Create Profile, Customize category) are not changed.</li>
+</ul>
+<h2>What was tested</h2>
+<p>The requester asked for a core GUI review: build and exercise the new LargeComboBox dropdowns. The CAM suite was only a regression check.</p>
+<p>All checks ran on the review tree's FreeCAD (PR build) on its own test display, with the real mouse and keyboard (gui_steps, mouse mode).</p>
+<table>
+<thead>
+<tr>
+<th>Dropdown</th>
+<th>How</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PartDesign Hole &gt; Size (searchable list)</td>
+<td>Real panel, 40 ISO sizes</td>
+<td>Opens, filters, Enter and click select, property updates. <strong>Arrow keys don't move the highlight</strong> (finding 1)</td>
+</tr>
+<tr>
+<td>Property View enum with more than 10 values (Hole Thread Size)</td>
+<td>Real Property View</td>
+<td>Opens once on its own, then a 2-column grid (20 rows per column). A real click on a cell set <code>ThreadSize</code> and closed the editor</td>
+</tr>
+<tr>
+<td>Start page &gt; First Start Setup &gt; Language (grid, no search, 3 columns)</td>
+<td>Real Start page</td>
+<td>Opens; Down/Right move through the grid; Escape closes it without changing the language. (I didn't pick a language, so the test instance's settings stay unchanged)</td>
+</tr>
+<tr>
+<td>BIM Project Manager &gt; Primary function (grid, 5 columns, searchable)</td>
+<td>The PR's <code>.ui</code> loaded from source with the real <code>BuildingTypes</code> list</td>
+<td>Opens above the field, filters (&quot;hospital&quot; → &quot;Other - Hospital&quot;), Enter selects</td>
+</tr>
+<tr>
+<td>Add Property &gt; Type (editable, searchable list with a disabled separator)</td>
+<td>The PR's <code>DlgAddProperty.ui</code> loaded from source with a matching model</td>
+<td>Opens and filters. <strong>The disabled separator row can be clicked</strong> (optional finding 2)</td>
+</tr>
+<tr>
+<td>Customize &gt; Toolbars &gt; workbench box; Preferences &gt; General &gt; Language</td>
+<td>Not tested</td>
+<td>The harness build didn't recompile these dialogs (see below)</td>
+</tr>
+</tbody>
+</table>
+<p>Harness limitation: the campr build didn't recompile <code>DlgAddProperty.cpp</code>, <code>DlgToolbarsImp.cpp</code> or <code>DlgSettingsGeneral.cpp</code> after their <code>.ui</code> headers changed, and it didn't rebuild the BIM Qt resource. So the running build still shows plain dropdowns in Add Property, Toolbars and Preferences, and in the BIM dialog opened from its command. I couldn't rebuild here, so I tested Add Property and BIM by loading the PR's <code>.ui</code> files directly. Toolbars and the Preferences language selector were not tested. The Preferences selector is set up the same way as the Start page selector (grid, no search, 3 columns), which was tested.</p>
+<p>Unit tests: the CAM suite passes on the PR build (2410 tests, OK). I couldn't run the new <code>LargeComboBox_Tests_run</code> Qt test in this environment. It tests search and Enter, grid click and Escape, but not arrow-key navigation.</p>
+<p>Code review: <code>/code-review medium</code> reported 8 items. Two are kept below; the rest were dropped because they were style, cosmetic, or had no caller in this PR.</p>
+<h2>Defects</h2>
+<h3>1. Arrow keys don't move the highlight in a searchable popup (blocks the PR)</h3>
+<p>Every searchable LargeComboBox puts the focus in the search box when it opens. The search box ignores Up/Down/PageUp/PageDown, so those keys reach <code>LargeComboBoxPopup::keyPressEvent</code>. That function handles only Return, Escape and printable text and passes the rest to <code>QFrame</code>, which drops them. The highlight never moves, and Return takes whatever is current (the top match after any typing). The old QComboBox popup supported arrow keys, so keyboard users lose a way to pick an item. That covers the Hole size, Add Property type, BIM building use and every Property View enum with more than 10 values. The only way out is Tab into the list, which nothing hints at.</p>
+<p>Repro (on the attached <code>hole-thread-size.FCStd</code>):</p>
+<ol>
+<li>Edit the Hole, open the Size dropdown.</li>
+<li>Type <code>M3</code>, press Down twice. The highlight stays on M3x0.5.</li>
+<li>Press Enter. Size becomes M3x0.5, not the row the user moved to.</li>
+</ol>
+<p><strong>Fix:</strong> in <code>LargeComboBoxPopup::keyPressEvent</code>, send the navigation keys (Up, Down, PageUp, PageDown, and Home/End when the search text is empty) to the visible list or grid view instead of dropping them.</p>
+<h2>From the code (not reproduced)</h2>
+<p>None.</p>
+<h2>Optional</h2>
+<ul>
+<li>Disabled rows can be picked: <code>LargeComboBoxPopup::selectItem</code> doesn't check <code>Qt::ItemIsEnabled</code>. Clicking the &quot;──────&quot; separator in Add Property puts it in the Type field. The dialog then shows &quot;Invalid type name&quot;.</li>
+<li><code>popupMaximumHeight</code> (400) is applied only when the list is taller than the screen, so the Hole Size list still opens 590 px tall for 40 sizes (<code>LargeComboBoxPopup::updatePopupSize</code>).</li>
+<li>The generated Python binding (<code>LargeComboBoxPy</code>) is never registered, so <code>FreeCADGui</code> has no LargeComboBox type; register it or drop the <code>.pyi</code>/<code>PyImp</code>.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>The Property View now uses a searchable grid (20 rows per column) for every enum property with more than 10 values, and opens it once on its own when the editor gets focus (tested).</li>
+<li>Six dropdowns are converted and none is named in the description: PartDesign Hole Size (tested), Start page language (tested), BIM Project Manager building use (tested from the <code>.ui</code>), Add Property type (tested from the <code>.ui</code>), Customize &gt; Toolbars workbench box (not tested), Preferences &gt; General language (not tested).</li>
+<li>The Start page and Preferences language selectors drop the search box (<code>searchable</code> false) and use a fixed 3-column grid (Start tested).</li>
+<li>New <code>Gui::LargeComboBox</code> custom widget available to <code>.ui</code> files loaded from Python through FreeCAD's UI loader (tested: the BIM <code>.ui</code> loads it with its grid settings).</li>
+<li>New Python binding <code>LargeComboBoxPy</code> (not registered, so not reachable; tested).</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#27661: <strong>not fixed</strong> (2 of 4). Item 1 (Start page language) is now a grid (tested). Item 2 (Hole size) is now searchable but still a full-length list, 590 px for 40 sizes (tested). Item 3 (BIM Create Profile) and item 4 (Customize category box) are unchanged: <code>BimProfile.py</code> still builds plain QComboBoxes, and <code>DlgToolbars.ui</code> converts <code>workbenchBox</code>, not <code>categoryBox</code>. &quot;Part of #27661&quot; would fit better than &quot;Fixes&quot;.</li>
+</ul>
+<h2>Files</h2>
+<ul>
+<li><code>hole-thread-size.FCStd</code>: body with a threaded ISO metric Hole (40 sizes) used for the Hole panel and Property View tests.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>

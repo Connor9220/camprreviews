@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="campr-job" content="33193-local-20261221-115816">
+<title>PR #33193 campr</title>
+<meta property="og:title" content="PR #33193: Gui: Big dropdowns with search bar and grid">
+<meta property="og:image" content="1/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161d; --surface:#1a2029; --ink:#e4e8ef; --muted:#9aa5b6; --line:#2c3440; --accent:#7fa8e0; --soft:#1f2d42; color-scheme:dark; } }
+*,*::before,*::after { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "IBM Plex Sans", system-ui, sans-serif; padding-inline:16px; padding-block:28px 48px; }
+.wrap { max-width:960px; margin:0 auto; display:grid; gap:22px; }
+.eyebrow { font:12px "IBM Plex Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; flex-wrap:wrap; gap:6px 14px; }
+a { color:var(--accent); }
+h1 { margin:0; font-size:clamp(22px,3.2vw,30px); line-height:1.2; font-weight:600; text-wrap:balance; }
+h2 { font-size:13px; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+.req, .tests { margin:0; color:var(--muted); }
+code { font-family:"IBM Plex Mono", ui-monospace, monospace; font-size:.92em; }
+.notes { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.notes p { margin:0; white-space:pre-wrap; }
+.draft { border:2px dashed #c77d1a; border-radius:8px; padding:12px 16px; display:grid; gap:10px; }
+.draft h2 { color:#c77d1a; margin:0; }
+.draft > p { margin:0; color:var(--muted); }
+.player { margin:0; background:#000; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
+.player video { display:block; width:100%; height:auto; max-width:100%; }
+figcaption { padding:8px 12px; font-size:13.5px; color:var(--muted); background:var(--surface); }
+.chapters { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.chapter { display:grid; grid-template-columns:52px minmax(0,1fr); gap:12px; width:100%; text-align:left; background:none; border:0; border-radius:6px; padding:8px 10px; color:inherit; font:inherit; cursor:pointer; }
+.chapter:hover, .chapter[aria-current="true"] { background:var(--soft); }
+.chapter:focus-visible { outline:2px solid var(--accent); }
+.t { font-family:"IBM Plex Mono", monospace; font-size:13px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.cap { display:block; font-weight:500; }
+.det { display:block; color:var(--muted); font-size:13.5px; }
+.shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+.shot { margin:0; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:var(--surface); }
+.shot img { display:block; width:100%; }
+.summary { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:4px 20px; overflow-wrap:anywhere; }
+.verdict.ready { color:#1a7f37; }
+.verdict.wait { color:#c77d1a; }
+.summary pre { overflow-x:auto; background:var(--bg); padding:10px; border-radius:6px; }
+.summary table { border-collapse:collapse; display:block; overflow-x:auto; }
+.summary th, .summary td { border:1px solid var(--line); padding:4px 8px; }
+footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:14px; }
+.toc { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:12px 16px; }
+.toc ol { list-style:none; margin:0; padding:0; display:grid; gap:4px; }
+.toc a { display:grid; grid-template-columns:150px minmax(0,1fr); gap:12px; text-decoration:none; color:inherit; padding:4px 6px; border-radius:6px; }
+.toc a:hover, .toc a:focus-visible { background:var(--soft); }
+.review { border-top:1px solid var(--line); padding-top:18px; scroll-margin-top:12px; }
+.run { display:grid; gap:18px; }
+.run > summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 14px; }
+.run > summary::-webkit-details-marker { display:none; }
+.run > summary::before { content:"▸"; color:var(--accent); }
+.run[open] > summary::before { content:"▾"; }
+.rn { font-size:20px; font-weight:600; }
+.meta { font:12px "IBM Plex Mono", ui-monospace, monospace; color:var(--muted); }
+.body { display:grid; gap:18px; margin-top:14px; }
+@media (max-width:480px) { .toc a { grid-template-columns:1fr; gap:0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header style="display:grid;gap:6px">
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/33193">FreeCAD PR #33193</a><span>1 review</span></div>
+<h1>Gui: Big dropdowns with search bar and grid</h1>
+</header>
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-1"><span class="t">2026-12-21 12:17</span><span>Review 1 · head 368e6a9 · requested by @Connor9220</span></a></li></ol></nav>
+<section class="review" id="review-1" data-job="33193-local-20261221-115816" data-state="final">
+<details class="run" open>
+<summary><span class="rn">Review 1</span><span class="meta">2026-12-21 12:17 · PR head 368e6a9d83e · main 63c1d79e2c7 · requested by @Connor9220</span></summary>
+<div class="body">
+<section class="notes"><h2>Requested by @Connor9220</h2><p>GUI change for core, not CAM: new LargeComboBox (searchable grid dropdown) in src/Gui, used in DlgAddProperty, DlgToolbars, general prefs, property editor, PartDesign hole, BIM project manager, Start. Build and exercise those dropdowns; CAM tests are only a regression check.</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2410 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-1" src="1/demo.mp4" controls preload="metadata" playsinline poster="1/poster.jpg"></video><figcaption>Hole Size dropdown on the PR: after typing in the search box, Down does not move the highlight and Enter takes the first match; only Tab into the list makes the arrow keys work</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="1/arrow_keys_no_move.png"><img src="1/arrow_keys_no_move.png" alt="Typed M1, then pressed Down twice: the highlight is still on the first match (M1x0.25)"></a><figcaption>Typed M1, then pressed Down twice: the highlight is still on the first match (M1x0.25)</figcaption></figure><figure class="shot"><a href="1/hole_size_list.png"><img src="1/hole_size_list.png" alt="PR: the PartDesign Hole Size dropdown opens as a searchable list (40 ISO sizes, 590 px tall; the 400 px height cap is not applied)"></a><figcaption>PR: the PartDesign Hole Size dropdown opens as a searchable list (40 ISO sizes, 590 px tall; the 400 px height cap is not applied)</figcaption></figure><figure class="shot"><a href="1/property_editor_grid.png"><img src="1/property_editor_grid.png" alt="PR: an enum property with more than 10 values (Hole Thread Size) opens as a searchable 2-column grid in the Property View; picking a cell sets the property"></a><figcaption>PR: an enum property with more than 10 values (Hole Thread Size) opens as a searchable 2-column grid in the Property View; picking a cell sets the property</figcaption></figure><figure class="shot"><a href="1/start_language_grid.png"><img src="1/start_language_grid.png" alt="PR: the Start page language selector opens as a 3-column grid (no search box); arrow keys and Escape work here"></a><figcaption>PR: the Start page language selector opens as a 3-column grid (no search box); arrow keys and Escape work here</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="1/hole-thread-size.FCStd">hole-thread-size.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict wait">Not ready to merge</span></h2>
+<ul>
+<li><strong>Arrow keys don't work in the new searchable dropdowns.</strong> Once you type in the search box (which gets the focus on every open), Up/Down don't move the highlight, and Enter always takes the first match. This affects the Hole size, Add Property type, BIM building use and long enum properties in the Property View. The old dropdown handled arrow keys.</li>
+<li>The grid and search work otherwise: the Start page language grid, the Hole size list, the BIM building-use grid and the Property View enum grid all open, filter and set the value.</li>
+<li>&quot;Fixes #27661&quot; is too strong: two of the issue's four dropdowns (BIM Create Profile, Customize category) are not changed.</li>
+</ul>
+<h2>What was tested</h2>
+<p>The requester asked for a core GUI review: build and exercise the new LargeComboBox dropdowns. The CAM suite was only a regression check.</p>
+<p>All checks ran on the review tree's FreeCAD (PR build) on its own test display, with the real mouse and keyboard (gui_steps, mouse mode).</p>
+<table>
+<thead>
+<tr>
+<th>Dropdown</th>
+<th>How</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PartDesign Hole &gt; Size (searchable list)</td>
+<td>Real panel, 40 ISO sizes</td>
+<td>Opens, filters, Enter and click select, property updates. <strong>Arrow keys don't move the highlight</strong> (finding 1)</td>
+</tr>
+<tr>
+<td>Property View enum with more than 10 values (Hole Thread Size)</td>
+<td>Real Property View</td>
+<td>Opens once on its own, then a 2-column grid (20 rows per column). A real click on a cell set <code>ThreadSize</code> and closed the editor</td>
+</tr>
+<tr>
+<td>Start page &gt; First Start Setup &gt; Language (grid, no search, 3 columns)</td>
+<td>Real Start page</td>
+<td>Opens; Down/Right move through the grid; Escape closes it without changing the language. (I didn't pick a language, so the test instance's settings stay unchanged)</td>
+</tr>
+<tr>
+<td>BIM Project Manager &gt; Primary function (grid, 5 columns, searchable)</td>
+<td>The PR's <code>.ui</code> loaded from source with the real <code>BuildingTypes</code> list</td>
+<td>Opens above the field, filters (&quot;hospital&quot; → &quot;Other - Hospital&quot;), Enter selects</td>
+</tr>
+<tr>
+<td>Add Property &gt; Type (editable, searchable list with a disabled separator)</td>
+<td>The PR's <code>DlgAddProperty.ui</code> loaded from source with a matching model</td>
+<td>Opens and filters. <strong>The disabled separator row can be clicked</strong> (optional finding 2)</td>
+</tr>
+<tr>
+<td>Customize &gt; Toolbars &gt; workbench box; Preferences &gt; General &gt; Language</td>
+<td>Not tested</td>
+<td>The harness build didn't recompile these dialogs (see below)</td>
+</tr>
+</tbody>
+</table>
+<p>Harness limitation: the campr build didn't recompile <code>DlgAddProperty.cpp</code>, <code>DlgToolbarsImp.cpp</code> or <code>DlgSettingsGeneral.cpp</code> after their <code>.ui</code> headers changed, and it didn't rebuild the BIM Qt resource. So the running build still shows plain dropdowns in Add Property, Toolbars and Preferences, and in the BIM dialog opened from its command. I couldn't rebuild here, so I tested Add Property and BIM by loading the PR's <code>.ui</code> files directly. Toolbars and the Preferences language selector were not tested. The Preferences selector is set up the same way as the Start page selector (grid, no search, 3 columns), which was tested.</p>
+<p>Unit tests: the CAM suite passes on the PR build (2410 tests, OK). I couldn't run the new <code>LargeComboBox_Tests_run</code> Qt test in this environment. It tests search and Enter, grid click and Escape, but not arrow-key navigation.</p>
+<p>Code review: <code>/code-review medium</code> reported 8 items. Two are kept below; the rest were dropped because they were style, cosmetic, or had no caller in this PR.</p>
+<h2>Defects</h2>
+<h3>1. Arrow keys don't move the highlight in a searchable popup (blocks the PR)</h3>
+<p>Every searchable LargeComboBox puts the focus in the search box when it opens. The search box ignores Up/Down/PageUp/PageDown, so those keys reach <code>LargeComboBoxPopup::keyPressEvent</code>. That function handles only Return, Escape and printable text and passes the rest to <code>QFrame</code>, which drops them. The highlight never moves, and Return takes whatever is current (the top match after any typing). The old QComboBox popup supported arrow keys, so keyboard users lose a way to pick an item. That covers the Hole size, Add Property type, BIM building use and every Property View enum with more than 10 values. The only way out is Tab into the list, which nothing hints at.</p>
+<p>Repro (on the attached <code>hole-thread-size.FCStd</code>):</p>
+<ol>
+<li>Edit the Hole, open the Size dropdown.</li>
+<li>Type <code>M3</code>, press Down twice. The highlight stays on M3x0.5.</li>
+<li>Press Enter. Size becomes M3x0.5, not the row the user moved to.</li>
+</ol>
+<p><strong>Fix:</strong> in <code>LargeComboBoxPopup::keyPressEvent</code>, send the navigation keys (Up, Down, PageUp, PageDown, and Home/End when the search text is empty) to the visible list or grid view instead of dropping them.</p>
+<h2>From the code (not reproduced)</h2>
+<p>None.</p>
+<h2>Optional</h2>
+<ul>
+<li>Disabled rows can be picked: <code>LargeComboBoxPopup::selectItem</code> doesn't check <code>Qt::ItemIsEnabled</code>. Clicking the &quot;──────&quot; separator in Add Property puts it in the Type field. The dialog then shows &quot;Invalid type name&quot;.</li>
+<li><code>popupMaximumHeight</code> (400) is applied only when the list is taller than the screen, so the Hole Size list still opens 590 px tall for 40 sizes (<code>LargeComboBoxPopup::updatePopupSize</code>).</li>
+<li>The generated Python binding (<code>LargeComboBoxPy</code>) is never registered, so <code>FreeCADGui</code> has no LargeComboBox type; register it or drop the <code>.pyi</code>/<code>PyImp</code>.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<ul>
+<li>The Property View now uses a searchable grid (20 rows per column) for every enum property with more than 10 values, and opens it once on its own when the editor gets focus (tested).</li>
+<li>Six dropdowns are converted and none is named in the description: PartDesign Hole Size (tested), Start page language (tested), BIM Project Manager building use (tested from the <code>.ui</code>), Add Property type (tested from the <code>.ui</code>), Customize &gt; Toolbars workbench box (not tested), Preferences &gt; General language (not tested).</li>
+<li>The Start page and Preferences language selectors drop the search box (<code>searchable</code> false) and use a fixed 3-column grid (Start tested).</li>
+<li>New <code>Gui::LargeComboBox</code> custom widget available to <code>.ui</code> files loaded from Python through FreeCAD's UI loader (tested: the BIM <code>.ui</code> loads it with its grid settings).</li>
+<li>New Python binding <code>LargeComboBoxPy</code> (not registered, so not reachable; tested).</li>
+</ul>
+<h2>Issues</h2>
+<ul>
+<li>#27661: <strong>not fixed</strong> (2 of 4). Item 1 (Start page language) is now a grid (tested). Item 2 (Hole size) is now searchable but still a full-length list, 590 px for 40 sizes (tested). Item 3 (BIM Create Profile) and item 4 (Customize category box) are unchanged: <code>BimProfile.py</code> still builds plain QComboBoxes, and <code>DlgToolbars.ui</code> converts <code>workbenchBox</code>, not <code>categoryBox</code>. &quot;Part of #27661&quot; would fit better than &quot;Fixes&quot;.</li>
+</ul>
+<h2>Files</h2>
+<ul>
+<li><code>hole-thread-size.FCStd</code>: body with a threaded ISO metric Hole (40 sizes) used for the Hole panel and Property View tests.</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<footer>Automated reviews by Billy Huddleston's campr harness: FreeCAD built from source with the PR applied, GUI checks on an off-screen display, reviews written by Claude. <a href="https://connor9220.github.io/camprreviews/">All reviewed PRs</a></footer>
+</div>
+<script>
+document.querySelectorAll(".chapter").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.vid);
+  if (v) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); }
+}));
+document.querySelectorAll("video").forEach(v => {
+  const btns = [...document.querySelectorAll(`.chapter[data-vid="${v.id}"]`)];
+  if (!btns.length) return;
+  v.addEventListener("timeupdate", () => {
+    let i = 0;
+    btns.forEach((b, k) => { if (v.currentTime + 0.05 >= +b.dataset.t) i = k; });
+    btns.forEach((b, k) => b.setAttribute("aria-current", k === i ? "true" : "false"));
+  });
+});
+// a link to #review-N opens that review
+const open = () => { const s = document.querySelector(location.hash + " details"); if (s) s.open = true; };
+if (/^#review-\d+$/.test(location.hash)) open();
+window.addEventListener("hashchange", () => { if (/^#review-\d+$/.test(location.hash)) open(); });
+</script>
+</body>
+</html>
