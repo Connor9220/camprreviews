@@ -68,18 +68,11 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <h1>CAM: Dressups refactoring 1 - Viewprovider and Task panel</h1>
 </header>
 <nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-11"><span class="t">2026-12-21 11:26</span><span>Review 11 · head 76409b4 · requested by @tarman3</span></a></li><li><a href="#review-10"><span class="t">2026-12-18 08:20</span><span>Review 10 · head c332e31 · requested by @tarman3</span></a></li><li><a href="#review-9"><span class="t">2026-12-18 01:43</span><span>Review 9 · head 9ff3beb · requested by @tarman3</span></a></li><li><a href="#review-8"><span class="t">2026-12-17 17:04</span><span>Review 8 · head 80ab09c · requested by @tarman3</span></a></li><li><a href="#review-7"><span class="t">2026-12-17 15:46</span><span>Review 7 · head edb5ed7 · requested by @tarman3</span></a></li><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-11" data-job="35095-7917530611" data-state="draft">
+<section class="review" id="review-11" data-job="35095-7917530611" data-state="final">
 <details class="run" open>
 <summary><span class="rn">Review 11</span><span class="meta">2026-12-21 11:26 · PR head 76409b4b4f6 · main 2105c6d8b34 · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>You're right about Qt 6.7: main already connects <code>checkStateChanged</code> with no fallback in the Inspect, Custom, Engrave and Helix panels, so that finding is withdrawn.</li>
-<li>The PR code is unchanged since the last review (rebased only). On the new main, the dressup panels still save on OK and revert on Cancel, and deleting a dressup returns its base op to the same place in the Job.</li>
-<li>No new defects. CAM unit tests pass.</li>
-</ul>
-<p>Also checked against main's new recursive group delete: deleting the Operations group with its contents gives the same result on main and on this PR.</p>
-</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>Check again
+<section class="notes"><h2>Requested by @tarman3</h2><p>Check again
 
 About issue from review: **Checkbox hookups need Qt 6.7+ (blocking)**
 We already have a lot of gui code which will raise errors on QT6.6</p></section>

@@ -1,15 +1,8 @@
-<section class="review" id="review-11" data-job="35095-7917530611" data-state="draft">
+<section class="review" id="review-11" data-job="35095-7917530611" data-state="final">
 <details class="run"<!--open-->>
 <summary><span class="rn">Review 11</span><span class="meta">2026-12-21 11:26 · PR head 76409b4b4f6 · main 2105c6d8b34 · requested by @tarman3</span></summary>
 <div class="body">
-<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
-<ul>
-<li>You're right about Qt 6.7: main already connects <code>checkStateChanged</code> with no fallback in the Inspect, Custom, Engrave and Helix panels, so that finding is withdrawn.</li>
-<li>The PR code is unchanged since the last review (rebased only). On the new main, the dressup panels still save on OK and revert on Cancel, and deleting a dressup returns its base op to the same place in the Job.</li>
-<li>No new defects. CAM unit tests pass.</li>
-</ul>
-<p>Also checked against main's new recursive group delete: deleting the Operations group with its contents gives the same result on main and on this PR.</p>
-</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>Check again
+<section class="notes"><h2>Requested by @tarman3</h2><p>Check again
 
 About issue from review: **Checkbox hookups need Qt 6.7+ (blocking)**
 We already have a lot of gui code which will raise errors on QT6.6</p></section>
