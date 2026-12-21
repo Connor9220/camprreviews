@@ -1,5 +1,15 @@
 [
  {
+  "pr": 35095,
+  "run": 11,
+  "job": "35095-7917530611",
+  "title": "CAM: Dressups refactoring 1 - Viewprovider and Task panel",
+  "date": "2026-12-21 11:26",
+  "requester": "tarman3",
+  "poster": true,
+  "head": "76409b4b4f6"
+ },
+ {
   "pr": 34487,
   "run": 3,
   "job": "34487-7917529582",

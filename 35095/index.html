@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="campr-job" content="35095-7841063233">
+<meta name="campr-job" content="35095-7917530611">
 <title>PR #35095 campr</title>
 <meta property="og:title" content="PR #35095: CAM: Dressups refactoring 1 - Viewprovider and Task panel">
-<meta property="og:image" content="10/poster.jpg">
+<meta property="og:image" content="11/poster.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 :root { --bg:#f3f5f8; --surface:#fff; --ink:#1b2330; --muted:#5b6678; --line:#d9dee7; --accent:#2f5d9e; --soft:#e3ebf6; color-scheme:light; }
@@ -64,12 +64,114 @@ footer { color:var(--muted); font-size:13px; border-top:1px solid var(--line); p
 <body>
 <div class="wrap">
 <header style="display:grid;gap:6px">
-<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>10 reviews</span></div>
+<div class="eyebrow"><a href="https://github.com/FreeCAD/FreeCAD/pull/35095">FreeCAD PR #35095</a><span>11 reviews</span></div>
 <h1>CAM: Dressups refactoring 1 - Viewprovider and Task panel</h1>
 </header>
-<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-10"><span class="t">2026-12-18 08:20</span><span>Review 10 · head c332e31 · requested by @tarman3</span></a></li><li><a href="#review-9"><span class="t">2026-12-18 01:43</span><span>Review 9 · head 9ff3beb · requested by @tarman3</span></a></li><li><a href="#review-8"><span class="t">2026-12-17 17:04</span><span>Review 8 · head 80ab09c · requested by @tarman3</span></a></li><li><a href="#review-7"><span class="t">2026-12-17 15:46</span><span>Review 7 · head edb5ed7 · requested by @tarman3</span></a></li><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
-<section class="review" id="review-10" data-job="35095-7841063233" data-state="final">
+<nav class="toc" aria-label="Reviews"><h2>Reviews, newest first</h2><ol><li><a href="#review-11"><span class="t">2026-12-21 11:26</span><span>Review 11 · head 76409b4 · requested by @tarman3</span></a></li><li><a href="#review-10"><span class="t">2026-12-18 08:20</span><span>Review 10 · head c332e31 · requested by @tarman3</span></a></li><li><a href="#review-9"><span class="t">2026-12-18 01:43</span><span>Review 9 · head 9ff3beb · requested by @tarman3</span></a></li><li><a href="#review-8"><span class="t">2026-12-17 17:04</span><span>Review 8 · head 80ab09c · requested by @tarman3</span></a></li><li><a href="#review-7"><span class="t">2026-12-17 15:46</span><span>Review 7 · head edb5ed7 · requested by @tarman3</span></a></li><li><a href="#review-6"><span class="t">2026-12-17 13:31</span><span>Review 6 · head 3697f66 · requested by @tarman3</span></a></li><li><a href="#review-5"><span class="t">2026-12-17 12:29</span><span>Review 5 · head ed8a75a · requested by @tarman3</span></a></li><li><a href="#review-4"><span class="t">2026-12-16 11:36</span><span>Review 4 · head 55c7085 · requested by @tarman3</span></a></li><li><a href="#review-3"><span class="t">2026-12-16 04:16</span><span>Review 3 · head 3f1e134 · requested by @tarman3</span></a></li><li><a href="#review-2"><span class="t">2026-12-16 02:29</span><span>Review 2 · head 5aad0be · requested by @tarman3</span></a></li><li><a href="#review-1"><span class="t">2026-12-16 01:08</span><span>Review 1 · head f0c0490 · requested by @tarman3</span></a></li></ol></nav>
+<section class="review" id="review-11" data-job="35095-7917530611" data-state="draft">
 <details class="run" open>
+<summary><span class="rn">Review 11</span><span class="meta">2026-12-21 11:26 · PR head 76409b4b4f6 · main 2105c6d8b34 · requested by @tarman3</span></summary>
+<div class="body">
+<section class="draft"><h2>Draft: not posted to the pr yet</h2><p>This review is waiting for approval. The comment below is what would be posted.</p><div class="summary"><p><strong>TL;DR</strong></p>
+<ul>
+<li>You're right about Qt 6.7: main already connects <code>checkStateChanged</code> with no fallback in the Inspect, Custom, Engrave and Helix panels, so that finding is withdrawn.</li>
+<li>The PR code is unchanged since the last review (rebased only). On the new main, the dressup panels still save on OK and revert on Cancel, and deleting a dressup returns its base op to the same place in the Job.</li>
+<li>No new defects. CAM unit tests pass.</li>
+</ul>
+<p>Also checked against main's new recursive group delete: deleting the Operations group with its contents gives the same result on main and on this PR.</p>
+</div></section><section class="notes"><h2>Requested by @tarman3</h2><p>Check again
+
+About issue from review: **Checkbox hookups need Qt 6.7+ (blocking)**
+We already have a lot of gui code which will raise errors on QT6.6</p></section>
+<p class="tests">CAM unit tests with the PR applied: <code>Ran 2410 tests · OK (skipped=11, expected failures=4)</code></p>
+<figure class="player"><video id="vid-11" src="11/demo.mp4" controls preload="metadata" playsinline poster="11/poster.jpg"></video><figcaption>PR build: Lead In/Out Rapid plunge ticked then Cancel (reverted), Boundary Inside unticked then OK (saved), Mirror dressup deleted (its base op returns to the Job in the same slot)</figcaption></figure>
+<div class="shots"><figure class="shot"><a href="11/after_demo.png"><img src="11/after_demo.png" alt="After the demo: Mirror dressup gone, its base operation P_Grid shown again; Boundary path recomputed with Inside off"></a><figcaption>After the demo: Mirror dressup gone, its base operation P_Grid shown again; Boundary path recomputed with Inside off</figcaption></figure><figure class="shot"><a href="11/boundary_panel.png"><img src="11/boundary_panel.png" alt="PR build: Boundary panel on the shared edit panel. Retract threshold and Constrained to inside sit under the body group; P_Grid is back in Operations where the deleted Mirror was"></a><figcaption>PR build: Boundary panel on the shared edit panel. Retract threshold and Constrained to inside sit under the body group; P_Grid is back in Operations where the deleted Mirror was</figcaption></figure><figure class="shot"><a href="11/setup_dressups.png"><img src="11/setup_dressups.png" alt="Test setup: the all-dressups file with only Lead In/Out (blue), Boundary (orange) and Mirror (green) shown, model at 80% transparency"></a><figcaption>Test setup: the all-dressups file with only Lead In/Out (blue), Boundary (orange) and Mirror (green) shown, model at 80% transparency</figcaption></figure></div>
+<section class="notes"><h2>Test model</h2><ul><li><a href="11/dressup-delete.FCStd">dressup-delete.FCStd</a></li><li><a href="11/dressup-panels.FCStd">dressup-panels.FCStd</a></li></ul></section>
+<div class="summary"><h2>TL;DR - <span class="verdict ready">Ready to merge</span></h2>
+<ul>
+<li>The earlier Qt 6.7 checkbox finding is withdrawn. Main already connects that same signal with no fallback in several CAM panels (Inspect, Custom, Engrave, Helix), so CAM already needs Qt 6.7+ and this PR adds no new requirement.</li>
+<li>The PR's code hasn't changed since the last review; it was only rebased. On the new base, the dressup panels still open, save on OK and undo on Cancel. Deleting a dressup still puts its base operation back into the Job in the same place.</li>
+<li>No new defects. CAM unit tests pass (2410 run, OK).</li>
+</ul>
+<h2>The requester's question: Qt 6.7+ checkbox signal</h2>
+<p>The last run flagged <code>connectWidget(..., signal=&quot;checkStateChanged&quot;)</code> as blocking because <code>QCheckBox.checkStateChanged</code> only exists from Qt 6.7. On main 2105c6d8b34, CAM already connects that signal with no <code>hasattr</code> fallback in:</p>
+<ul>
+<li><code>Path/Main/Gui/Inspect.py:176-177</code></li>
+<li><code>Path/Op/Gui/Custom.py:110</code></li>
+<li><code>Path/Op/Gui/Engrave.py:179-180</code></li>
+<li><code>Path/Op/Gui/Helix.py:166-170</code></li>
+</ul>
+<p>On Qt &lt; 6.7 those panels fail the same way, so the CAM GUI already needs Qt 6.7+. This PR doesn't make that worse, and the finding is withdrawn.</p>
+<h2>What changed since the last run</h2>
+<p>The last run reviewed head c332e3107c1. The tree now has the PR (head 76409b4b4f6) rebased onto main 2105c6d8b34. Every file the PR touches is byte-identical to the last reviewed head except three. In each of those, the difference comes from main, not the PR:</p>
+<ul>
+<li><code>Path/Dressup/Boundary.py</code>: main's guard on restoring rapid moves</li>
+<li><code>Path/Dressup/Gui/Tags.py</code>: main's notice text</li>
+<li><code>CMakeLists.txt</code>: main's SPDX line</li>
+</ul>
+<p>Main now passes a <code>group_recursive_deletion</code> marker to the dressup view providers when a group is deleted with its contents. The PR's shared <code>onDelete</code> in <code>Path/Dressup/Gui/Base.py</code> already handles it, and the PR adds an <code>args and</code> guard to the same check in <code>Array.py</code> and <code>Boundary.py</code>. That interaction is what this run tested.</p>
+<h2>Checked, fine</h2>
+<p>All of this was done in the PR's FreeCAD GUI on the all-dressups file from the earlier runs (<code>dressup-panels.FCStd</code>), driven through the panel widgets with the mouse (see the video).</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lead In/Out: tick Rapid plunge, Cancel</td>
+<td>RapidPlunge back to False</td>
+</tr>
+<tr>
+<td>Boundary: untick Inside, OK</td>
+<td>Inside False, path recomputed, no errors</td>
+</tr>
+<tr>
+<td>Boundary panel layout (new Retract threshold row)</td>
+<td>Laid out correctly under the body group</td>
+</tr>
+<tr>
+<td>Delete Mirror dressup (Delete key)</td>
+<td>Dressup removed; base op P_Grid back in Operations at index 5 (the Mirror's slot), visible</td>
+</tr>
+<tr>
+<td>Delete Lead In/Out dressup (Std_Delete)</td>
+<td>Base op R_RampHelix back at index 16 (the dressup's slot), visible</td>
+</tr>
+<tr>
+<td>Delete the Operations group with &quot;Yes&quot; (recursive delete)</td>
+<td>Main vs PR: identical result (see below)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Recursive group delete, main vs PR.</strong> The same GUI script ran in safe mode on main's full build (2105c6d8b34) and on the PR build. It opens the file, selects Operations, runs Std_Delete and answers &quot;Yes&quot;. Both builds removed the same 29 objects, and both left the same 12 dressup base operations in the document with no parent group. Since main does exactly the same, the PR doesn't cause it; it could be its own issue.</p>
+<p>This PR changes no toolpath code, so there is no cam-ab path comparison.</p>
+<h2>Code review (medium)</h2>
+<p>Ten candidates, none new and blocking:</p>
+<ul>
+<li>The Qt 6.7 signal is withdrawn (see above).</li>
+<li>The Boundary .ui &quot;second top-level layout&quot; claim is wrong: the panel lays out correctly (screenshot).</li>
+<li>Seven are in code the earlier runs already covered, which hasn't changed, so they aren't repeated: Cancel on a new dressup, <code>init</code> left set by <code>Create(..., mode=2)</code>, <code>abort()</code> not closing the dialog, Transform (edit mode 1), the Dogbone bone list not following Style/Side until Apply, the unused <code>mode</code> argument, and <code>attach()</code> stopping at the first group.</li>
+<li>One new nit (Dogbone custom length has no minimum) was dropped under the re-review rule.</li>
+</ul>
+<h2>Not in the PR description</h2>
+<p>No new user-facing changes since the last run.</p>
+<h2>Unit tests</h2>
+<p><code>TestCAMApp</code> on the PR build: 2410 tests run, OK (11 skipped, 4 expected failures). That includes main's new <code>TestPathJobRemove</code> (Array and Boundary bases removed with the Job). No new tests in the PR.</p>
+<h2>Files</h2>
+<ul>
+<li><code>dressup-panels.FCStd</code>: the all-dressups file used for the panel checks and the video (unchanged copy from the earlier runs).</li>
+<li><code>dressup-delete.FCStd</code>: the same file, used for the delete checks (unchanged on disk).</li>
+</ul>
+</div>
+</div>
+</details>
+</section>
+
+<section class="review" id="review-10" data-job="35095-7841063233" data-state="final">
+<details class="run">
 <summary><span class="rn">Review 10</span><span class="meta">2026-12-18 08:20 · PR head c332e3107c1 · main f9e797b56e1 · requested by @tarman3</span></summary>
 <div class="body">
 
